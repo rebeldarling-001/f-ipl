@@ -9975,16 +9975,27 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
       }
     }
 
+    (function () {
+      var st = document.createElement('style');
+      st.textContent = '@keyframes xsSpin{to{transform:rotate(360deg)}}.xs-spin{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:50%;border:2px solid rgba(var(--gold-rgb),.3);border-top-color:var(--gold);animation:xsSpin .8s linear infinite}';
+      document.head.appendChild(st);
+    })();
     $('mResultShotFile').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file || !editingMatchId) return;
       const statusEl = $('mResultShotStatus');
+      const _saveBtn = $('mSave');
+      let _upT = null;
       const prevUrl = editingResultShotUrl && !editingResultShotUrl.startsWith('blob:') ? editingResultShotUrl : null;
       // Instant local preview while the upload runs in the background
       const localUrl = URL.createObjectURL(file);
       editingResultShotUrl = localUrl;
       renderResultShotPreview();
-      statusEl.textContent = 'Uploading…';
+      /* spinner + seconds counter, and Save Match is locked until the upload finishes */
+      const _t0 = Date.now();
+      statusEl.innerHTML = '<span class="xs-spin"></span>Uploading… <b id="xsUpSec">0</b>s — wait, don\'t tap Save yet';
+      _upT = setInterval(function () { const b = document.getElementById('xsUpSec'); if (b) b.textContent = Math.floor((Date.now() - _t0) / 1000); }, 500);
+      if (_saveBtn) _saveBtn.disabled = true;
       try {
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const path = `results/${editingMatchId}-${Date.now()}.${ext}`;
@@ -10006,6 +10017,9 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
         }
         editingResultShotUrl = prevUrl;
         renderResultShotPreview();
+      } finally {
+        clearInterval(_upT);
+        if (_saveBtn) _saveBtn.disabled = false;
       }
     });
 
