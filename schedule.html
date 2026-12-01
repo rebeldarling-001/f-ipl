@@ -8623,6 +8623,12 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
           .eq('season', 12);
         if (_loadErr || !data) throw (_loadErr || new Error('no data'));
         _loadBanner(false);
+        /* a row deleted by admin (custom match, rest day) must disappear on every phone too */
+        if (data.length) {
+          const _ids = {}; data.forEach(r => { _ids[r.match_id] = 1; });
+          Object.keys(matchData).forEach(k => { if (!_ids[k]) delete matchData[k]; });
+          for (let i = FIXTURES.length - 1; i >= 0; i--) { if (FIXTURES[i].isCustom && !_ids[FIXTURES[i].id]) FIXTURES.splice(i, 1); }
+        }
         if (data) data.forEach(r => {
           let ps = {};
           try { ps = typeof r.player_scores === 'string' ? JSON.parse(r.player_scores || '{}') : (r.player_scores || {}); } catch (e) { }
@@ -8738,9 +8744,48 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
     let _rtDebounce = null;
     function scheduleRealtimeRefresh() {
       clearTimeout(_rtDebounce);
-      _rtDebounce = setTimeout(() => { loadMatchData().then(renderAll); }, 250);
+      _rtDebounce = setTimeout(function run() {
+        /* a load already in flight would silently drop this update: try again shortly */
+        if (isLoadingMatchData) { _rtDebounce = setTimeout(run, 400); return; }
+        loadMatchData().then(function () { try { renderAll(); } catch (e) { } });
+      }, 250);
     }
-    sb.channel('sched-rt').on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_schedule' }, scheduleRealtimeRefresh).subscribe();
+    /* rosters / player kills changed (admin saved a match): reload them and redraw */
+    var _rtRosterDebounce = null;
+    function scheduleRosterRefresh() {
+      clearTimeout(_rtRosterDebounce);
+      _rtRosterDebounce = setTimeout(function run() {
+        var m = document.getElementById('matchModal');
+        if (m && m.classList.contains('show')) { _rtRosterDebounce = setTimeout(run, 1000); return; } /* don't redraw while admin is editing */
+        Promise.resolve(loadRosters()).then(function () { try { renderAll(); } catch (e) { } });
+      }, 700);
+    }
+    /* self-healing realtime subscription: reconnects if the connection drops */
+    var _rtLive = false, _rtChs = {};
+    function startRT(key, table, handler) {
+      try { if (_rtChs[key]) sb.removeChannel(_rtChs[key]); } catch (e) { }
+      _rtChs[key] = sb.channel('rt-' + key + '-' + Date.now())
+        .on('postgres_changes', { event: '*', schema: 'public', table: table }, handler)
+        .subscribe(function (status) {
+          if (key === 'sched') _rtLive = (status === 'SUBSCRIBED');
+          if (status === 'SUBSCRIBED') handler(); /* catch anything missed while disconnected */
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            console.warn('[realtime] ' + table + ' ' + status + ' — retrying');
+            setTimeout(function () { startRT(key, table, handler); }, 4000);
+          }
+        });
+    }
+    function startAllRT() {
+      startRT('sched', 'ffxipl_s12_schedule', scheduleRealtimeRefresh);
+      startRT('rosters', 'ffxipl_s12_season_rosters', scheduleRosterRefresh);
+    }
+    startAllRT();
+    /* phone woke up / tab visible again / network back: reconnect and resync right away */
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (!_rtLive) startAllRT(); scheduleRealtimeRefresh(); scheduleRosterRefresh(); } });
+    addEventListener('online', function () { startAllRT(); });
+    addEventListener('pageshow', function () { scheduleRealtimeRefresh(); });
+    /* safety net: if realtime isn't connected, poll every 8s while the page is open */
+    setInterval(function () { if (!document.hidden && !_rtLive) { scheduleRealtimeRefresh(); scheduleRosterRefresh(); } }, 8000);
 
     // Realtime — a captain sale/correction on the franchise-auction page writes to
     // ffxipl_s12_teams instantly; reflect it here immediately, no refresh needed.
