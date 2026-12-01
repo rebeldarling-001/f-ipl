@@ -8830,6 +8830,9 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
     function calcStandings(sim) {
       const pts = {};
       Object.keys(TEAM_META).forEach(t => pts[t] = { mp: 0, w: 0, l: 0, rw: 0, rl: 0, pts: 0 });
+      const h2h = {}; /* h2h[x][y] = how many times team x beat team y */
+      const _hw = (x, y) => (h2h[x] && h2h[x][y]) || 0;
+      const _h2hAdd = (x, y) => { (h2h[x] = h2h[x] || {})[y] = _hw(x, y) + 1; };
       FIXTURES.forEach(f => {
         const s = getMatchState(f.id);
         if (sim && s.status !== 'completed') {
@@ -8838,7 +8841,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
           if (pts[f.tA] && pts[f.tB] && (w === f.tA || w === f.tB)) {
             const l = w === f.tA ? f.tB : f.tA;
             pts[f.tA].mp++; pts[f.tB].mp++;
-            pts[w].w++; pts[w].pts += 2; pts[l].l++;
+            pts[w].w++; pts[w].pts += 2; pts[l].l++; _h2hAdd(w, l);
           }
           return;
         }
@@ -8847,14 +8850,14 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
         pts[f.tA].mp++; pts[f.tB].mp++;
         pts[f.tA].rw += sa; pts[f.tA].rl += sb;
         pts[f.tB].rw += sb; pts[f.tB].rl += sa;
-        if (sa > sb) { pts[f.tA].w++; pts[f.tA].pts += 2; pts[f.tB].l++; }
-        else if (sb > sa) { pts[f.tB].w++; pts[f.tB].pts += 2; pts[f.tA].l++; }
+        if (sa > sb) { pts[f.tA].w++; pts[f.tA].pts += 2; pts[f.tB].l++; _h2hAdd(f.tA, f.tB); }
+        else if (sb > sa) { pts[f.tB].w++; pts[f.tB].pts += 2; pts[f.tA].l++; _h2hAdd(f.tB, f.tA); }
         // sa===sb can't happen in this format — first to 8 always wins — but if
         // a score is ever entered as equal, no points are awarded to either side
         // until it's corrected, rather than silently granting a fake draw point.
       });
       return Object.entries(pts).map(([id, s]) => ({ id, ...s, rd: s.rw - s.rl }))
-        .sort((a, b) => b.pts - a.pts || b.rd - a.rd || b.w - a.w);
+        .sort((a, b) => b.pts - a.pts || b.rd - a.rd || b.rw - a.rw || (_hw(b.id, a.id) - _hw(a.id, b.id)) || b.w - a.w);
     }
 
     // ════════════════════════════════════════════════
@@ -12179,9 +12182,9 @@ html body .st-row.xe-mine{outline:1px solid rgba(var(--gold-rgb),.55);outline-of
     var left=Math.max(0,PER-t.mp),wr=t.mp?Math.round(t.w/t.mp*100):0,best=t.pts+left*2,val='-',cl='',lab=i<5?'Lead on 6th':'Behind 5th',note='';
     function pl(n){return n+' pt'+(n===1?'':'s')}
     if(i<5&&r[5]){var g=t.pts-r[5].pts;val=(g>0?'+':'')+g;cl=g>0?'g':'';
-      note=g>0?'In the top 5, '+pl(g)+' ahead of 6th place.':'In the top 5, level on points with 6th place (round difference decides).'}
+      note=g>0?'In the top 5, '+pl(g)+' ahead of 6th place.':'In the top 5, level on points with 6th place (round difference, rounds won, then head-to-head, decides).'}
     else if(i>=5&&r[4]){var g2=r[4].pts-t.pts;val=g2>0?'-'+g2:'0';cl=g2>0?'r':'';
-      note=g2>0?'Needs '+pl(g2)+' more to catch 5th place.':'Level on points with 5th place (round difference decides).'}
+      note=g2>0?'Needs '+pl(g2)+' more to catch 5th place.':'Level on points with 5th place (round difference, rounds won, then head-to-head, decides).'}
     var det=d.createElement('div');det.className='xe-det';
     det.innerHTML='<div><b>'+wr+'%</b><small>Win rate</small></div><div><b>'+left+'</b><small>Matches left</small></div>'+
       '<div><b class="'+cl+'">'+val+'</b><small>'+lab+'</small></div>'+
