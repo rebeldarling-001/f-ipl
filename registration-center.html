@@ -6311,7 +6311,8 @@ mo.observe(g,{childList:true});mark()})();
 /* ===== Approval emails via Google Apps Script (free) =====
    Paste the Web app URL of each Gmail's script below. The 2nd one is the backup:
    it is used automatically if the 1st fails or hits its daily limit. */
-var XIPL_MAIL_ENDPOINTS = ['https://script.google.com/macros/s/AKfycbz1XHDydAgfFgthqd8-e8UH1bvlUlbBLlxrJkFyeWt75M-nGr3amdo1iSjG9OjWcXc9/exec', 'https://script.google.com/macros/s/AKfycbw33NsWvgVunCubmksQOTf_xA6O_lxqUPEpnTK9Miu0s2tYWhPx5r_mXfWdzVpnewg6IA/exec'];
+/* ORDER: 1st = freefirexipl@gmail.com, 2nd (backup) = rebeldarling001@gmail.com */
+var XIPL_MAIL_ENDPOINTS = ['https://script.google.com/macros/s/AKfycbw33NsWvgVunCubmksQOTf_xA6O_lxqUPEpnTK9Miu0s2tYWhPx5r_mXfWdzVpnewg6IA/exec', 'https://script.google.com/macros/s/AKfycbz1XHDydAgfFgthqd8-e8UH1bvlUlbBLlxrJkFyeWt75M-nGr3amdo1iSjG9OjWcXc9/exec'];
 var XIPL_MAIL_SECRET = 'xipl-s12-k7q2';
 function xiplToast(msg, bad) {
     var t = document.createElement('div');
@@ -6326,17 +6327,12 @@ async function xiplNotifyApproved(id) {
         if (!p || !p.email) { xiplToast('Approved. No email saved for this player — message them on WhatsApp.', true); return; }
         var urls = XIPL_MAIL_ENDPOINTS.filter(function (u) { return u && u.indexOf('PASTE_') !== 0; });
         if (!urls.length) { xiplToast('Approved. Email not set up yet.', true); return; }
-        /* alternate which Gmail account goes first so both get used; the other is still the fallback */
-        var start = 0;
-        try { start = (parseInt(localStorage.getItem('xipl_mail_n') || '0', 10) + 1) % urls.length; localStorage.setItem('xipl_mail_n', String(start)); }
-        catch (e) { start = Math.floor(Math.random() * urls.length); }
-        for (var k = 0; k < urls.length; k++) {
-            var i = (start + k) % urls.length;
+        for (var i = 0; i < urls.length; i++) {
             try {
                 var res = await fetch(urls[i], { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ secret: XIPL_MAIL_SECRET, to: p.email, name: p.real_name, ign: p.ign, uid: p.uid, level: p.level }) });
                 var j = await res.json();
-                if (j && j.ok) { xiplToast('Approved. Email sent to ' + p.email + ' (account ' + (i + 1) + ')'); return; }
+                if (j && j.ok) { xiplToast('Approved. Email sent to ' + p.email + (i ? ' (backup account)' : '')); return; }
             } catch (e) { console.warn('Mail account ' + (i + 1) + ' failed, trying next', e); }
         }
         xiplToast('Approved, but the email could not be sent. Message them on WhatsApp.', true);
