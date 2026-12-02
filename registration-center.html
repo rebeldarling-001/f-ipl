@@ -6327,13 +6327,15 @@ async function xiplNotifyApproved(id) {
         if (!p || !p.email) { xiplToast('Approved. No email saved for this player — message them on WhatsApp.', true); return; }
         var urls = XIPL_MAIL_ENDPOINTS.filter(function (u) { return u && u.indexOf('PASTE_') !== 0; });
         if (!urls.length) { xiplToast('Approved. Email not set up yet.', true); return; }
+        var errs = [];
         for (var i = 0; i < urls.length; i++) {
             try {
                 var res = await fetch(urls[i], { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ secret: XIPL_MAIL_SECRET, to: p.email, name: p.real_name, ign: p.ign, uid: p.uid, level: p.level }) });
                 var j = await res.json();
-                if (j && j.ok) { xiplToast('Approved. Email sent to ' + p.email + (i ? ' (backup account)' : '')); return; }
-            } catch (e) { console.warn('Mail account ' + (i + 1) + ' failed, trying next', e); }
+                if (j && j.ok) { xiplToast('Approved. Email sent to ' + p.email + (j.from ? ' from ' + j.from : '') + (i ? ' (backup - link 1 failed: ' + errs.join('; ') + ')' : '')); return; }
+                errs.push((j && j.error) || 'unknown error');
+            } catch (e) { errs.push(String(e && e.message || e)); console.warn('Mail link ' + (i + 1) + ' failed, trying next', e); }
         }
         xiplToast('Approved, but the email could not be sent. Message them on WhatsApp.', true);
     } catch (e) { console.error(e); }
