@@ -2318,6 +2318,23 @@ box-shadow: 0 0 18px rgba(var(--gold-rgb), .3)
 @media (min-width:600px){.jt{padding:26px 16px 22px}.jt-node{width:46px;height:46px}.jt-rail{top:49px}.jt-name{font-size:17px}.jt-sub{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.eb-dot::after,.jt-step.now .jt-node::before,.jt-step.now .jt-node::after,.jt-spark,.jt.in::after{animation:none!important}.jt-fill{width:22%!important;animation:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="hide-tier-tabs">/* Tier tab row (All / Diamond / Gold / Silver / Bronze) removed. The search bar and sort/filter button are untouched. */#plChips,#plChips.pl-chips{display:none!important;margin:0!important;padding:0!important;height:0!important;border:0!important;box-shadow:none!important}</style>
+<style id="premium-v10">
+/* clear names */
+#panel-players .player-row-name{font-size:17px!important;font-weight:800!important;color:#fff!important;letter-spacing:.01em;line-height:1.2;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+#panel-players .player-row-ign{font-weight:700!important;letter-spacing:.04em}
+/* premium polish */
+#panel-players .player-row{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+#panel-players .player-row:active{transform:scale(.98)}
+@media(hover:hover){#panel-players .player-row:hover{transform:translateY(-3px);border-color:rgba(var(--gold-rgb),.55)!important;box-shadow:0 16px 32px -14px var(--glow,rgba(var(--gold-rgb),.55))}}
+#plSearchWrap{transition:box-shadow .25s ease}
+#plSearchWrap:focus-within{box-shadow:0 0 0 1px rgba(var(--gold-rgb),.6),0 0 26px -6px rgba(var(--gold-rgb),.6)}
+#plStats .pl-stat b{background:linear-gradient(180deg,#fff6d6,var(--gold) 70%,var(--gold-deep));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(var(--gold-rgb),.35))}
+.pr-crown{position:absolute;top:10px;right:12px;z-index:3;padding:3px 9px;border-radius:100px;font:800 9px 'Sora',sans-serif;letter-spacing:.12em;color:#1a1204;background:linear-gradient(135deg,var(--gold-pale),var(--gold) 55%,var(--gold-deep));box-shadow:0 6px 16px -6px rgba(var(--gold-rgb),.9);animation:prCrown 2.6s ease-in-out infinite}
+@keyframes prCrown{50%{box-shadow:0 6px 22px -2px rgba(var(--gold-rgb),1)}}
+@media(prefers-reduced-motion:reduce){.pr-crown{animation:none}}
+</style>
 </head>
 
 <body>
@@ -2708,6 +2725,10 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                         <label class="field-label">WhatsApp Number <span class="req">*</span></label>
                         <input class="field-input" type="tel" id="f_whatsapp" required placeholder="10-digit WhatsApp number">
                     </div>
+                    <div class="field-group">
+                        <label class="field-label">Gmail Address <span style="font-weight:600;opacity:.75;text-transform:none;letter-spacing:0">(enter a valid Gmail — your slot confirmation will be sent here)</span> <span class="req">*</span></label>
+                        <input class="field-input" type="email" id="f_email" required autocomplete="email" inputmode="email" placeholder="yourname@gmail.com">
+                    </div>
 
                     <div class="field-group">
                         <label class="field-label">Free Fire Profile Screenshot <span class="req">*</span></label>
@@ -2757,7 +2778,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
     <!-- ===================== REGISTERED PLAYERS PANEL ===================== -->
     <section id="panel-players" class="rc-panel" style="padding-top:16px; padding-left:0; padding-right:0;">
         <div class="pl-head" style="padding:0 20px;">
-            <div class="eyebrow">APPROVED ROSTER</div>
+            <div class="eyebrow">OFFICIAL PLAYER LIST</div>
             <h2 class="sec-title">Registered <b>players</b></h2>
             <p class="sec-desc">Every approved Level 50+ player is automatically eligible for the Play-Ins. Tap any player card with a 📷 to view their profile screenshot.</p>
             <div class="pl-stats" id="plStats">
@@ -2765,7 +2786,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                 <div class="pl-stat"><b id="plS2">—</b><small>Top Level</small></div>
                 <div class="pl-stat"><b id="plS3">—</b><small>Avg Level</small></div>
             </div>
-            <div class="eyebrow pl-sub-eyebrow">LEVEL BADGES</div>
+            <div class="eyebrow pl-sub-eyebrow">RANK LADDER</div>
             <p class="rank-legend-note" style="margin-bottom:0;">Every approved player also gets a <b>rank badge</b> based on their Free Fire level — a visual prestige indicator only, <b>not a tournament prize or trophy</b>.</p>
             <div class="rank-legend-grid" id="rankLegendGrid"></div>
         </div>
@@ -2778,7 +2799,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
         </div>
         <div class="players-toolbar pl-chips" id="plChips"></div>
         <div class="pl-row players-count">
-            <div class="players-count" id="playersCount">Loading…</div>
+            <div class="players-count" id="playersCount"></div>
             <button type="button" class="pl-sort" id="plSort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span id="plSortLbl">Slot order</span></button>
         </div>
         <div class="players-grid" id="playersGrid"></div>
@@ -2994,7 +3015,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
             </div>
             <div class="success-status-badge"><span class="success-status-dot"></span> Pending Admin Approval</div>
             <div class="success-actions">
-                <button type="button" class="btn btn-ghost" id="successViewPlayers">View Roster</button>
+                <button type="button" class="btn btn-ghost" id="successViewPlayers">View Players</button>
                 <button type="button" class="btn btn-primary" id="successClose">Done</button>
             </div>
         </div>
@@ -3594,6 +3615,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                     uid: document.getElementById('f_uid').value.trim(),
                     level: parseInt(levelInput.value, 10),
                     whatsapp: document.getElementById('f_whatsapp').value.trim(),
+                    email: document.getElementById('f_email').value.trim(),
                     profile_screenshot_url: profileUrl,
                     payment_screenshot_path: paymentPath,
                     status: 'pending'
@@ -3782,10 +3804,10 @@ setTimeout(() => {
         // avatar circle instead of the screenshot. Each 10-level band (up to 80–90, the top band)
         // gets a visually distinct, increasingly premium look as level rises.
         const RANK_TIERS = [
-            { min: 80, max: null, name: 'APEX',     range: '80+', emoji: '👑', c1: '#f0d9ff', c2: '#7b2ff7', glow: 'rgba(160, 90, 255, 0.75)', premium: true  }, // 80–90 — royal purple, top tier
-            { min: 70, max: 79,   name: 'ELITE',    range: '70–80', emoji: '⚡', c1: '#ffe08a', c2: '#c9931a', glow: 'rgba(255, 200, 60, 0.6)',  premium: false }, // 70–80 — gold
-            { min: 60, max: 69,   name: 'PRO', range: '60–70', emoji: '⚔️', c1: '#a9d8ff', c2: '#1f6fb2', glow: 'rgba(60, 150, 255, 0.5)',  premium: false }, // 60–70 — steel blue
-            { min: 50, max: 59,   name: 'CLASS',  range: '50–60', emoji: '🔥', c1: '#ffcf9e', c2: '#c2540f', glow: 'rgba(255, 130, 50, 0.45)', premium: false }, // 50–60 — ember
+            { min: 80, max: null, name: 'APEX', label: 'Diamond',     range: '80+', emoji: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4.5 5.5L12 21 2.5 9.5z"/><path d="M2.5 9.5h19M9 4l3 5.5L15 4M12 9.5V21"/></svg>', c1: '#f0d9ff', c2: '#7b2ff7', glow: 'rgba(160, 90, 255, 0.75)', premium: true  }, // 80–90 — royal purple, top tier
+            { min: 70, max: 79,   name: 'ELITE', label: 'Gold',    range: '70–79', emoji: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7-4.5L19 9M5 14l7-4.5L19 14M5 19l7-4.5L19 19"/></svg>', c1: '#ffe08a', c2: '#c9931a', glow: 'rgba(255, 200, 60, 0.6)',  premium: false }, // 70–80 — gold
+            { min: 60, max: 69,   name: 'PRO', label: 'Silver', range: '60–69', emoji: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-5 7 5M5 18l7-5 7 5"/></svg>', c1: '#e8eef8', c2: '#6f84a3', glow: 'rgba(150, 175, 215, 0.5)',  premium: false }, // 60–70 — steel blue
+            { min: 50, max: 59,   name: 'CLASS', label: 'Bronze',  range: '50–59', emoji: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-6 7 6"/></svg>', c1: '#ffcf9e', c2: '#c2540f', glow: 'rgba(255, 130, 50, 0.45)', premium: false }, // 50–60 — ember
         ];
         function getRankTier(level) {
             const lvl = Number(level) || 0;
@@ -3799,15 +3821,7 @@ setTimeout(() => {
             const el = document.getElementById('rankLegendGrid');
             if (!el) return;
             const ordered = [...RANK_TIERS].reverse(); // low → high
-            el.innerHTML = ordered.map(t => `
-                <div class="rank-legend-card" style="--tc:${t.c1}; --tg:${t.glow.replace(/[\d.]+\)$/, '0.16)')}; --tg-line:${t.glow.replace(/[\d.]+\)$/, '0.4)')};">
-                    <div class="rank-legend-badge${t.premium ? ' tier-premium' : ''}" style="background: radial-gradient(circle at 35% 30%, ${t.c1}, ${t.c2}); box-shadow: 0 3px 8px rgba(0,0,0,0.35), 0 0 12px ${t.glow}; --tier-ring: ${t.glow};">${t.emoji}</div>
-                    <div class="rank-legend-text">
-                        <div class="rank-legend-name" style="color:${t.c1}">${t.name}</div>
-                        <div class="rank-legend-range">LVL ${t.range}</div>
-                    </div>
-                </div>
-            `).join('');
+            el.innerHTML = ordered.map(t => `<div class="rl" data-t="${t.name}" style="--c1:${t.c1};--c2:${t.c2};--glow:${t.glow};"><div class="rl-badge">${t.emoji}</div><b>${t.label}</b><small>Lv ${t.range}</small><em></em></div>`).join('');
         })();
 
         const PL_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
@@ -3817,7 +3831,7 @@ setTimeout(() => {
             playersGrid.classList.toggle('pl-anim', !!animate);
             if (!list.length) {
                 const q = playersSearch.value.trim();
-                playersGrid.innerHTML = '<div class="empty-state"><b>' + (allApprovedPlayers.length ? 'No match found' : 'Roster is empty') + '</b>' +
+                playersGrid.innerHTML = '<div class="empty-state"><b>' + (allApprovedPlayers.length ? 'No match found' : 'No players approved yet') + '</b>' +
                     (allApprovedPlayers.length ? (q ? 'Nothing matches “' + escapeHtml(q) + '”. Try a different name, IGN or UID.' : 'No players in this rank yet.') : 'No approved players yet. Check back after admin approval.') + '</div>';
                 return;
             }
@@ -3839,7 +3853,7 @@ setTimeout(() => {
                     </div>
                     <div class="player-row-right">
                         <div class="pr-lvl"><small>LVL</small><b>${escapeHtml(String(p.level))}</b></div>
-                        <span class="player-row-tier" style="color:${tier.c1}">${tier.name}</span>
+                        <span class="player-row-tier" style="color:${tier.c1}">${tier.label}</span>
                     </div>
                 </div>
             `;
@@ -3874,7 +3888,7 @@ setTimeout(() => {
             const counts = {};
             allApprovedPlayers.forEach(p => { const k = getRankTier(p.level).name; counts[k] = (counts[k] || 0) + 1; });
             const chip = (key, label, n, t) => `<button type="button" class="pl-chip${plTier === key ? ' on' : ''}" data-tier="${key}"${t ? ` style="--cc:${t.c1}; --cg:${t.glow};"` : ''}>${t ? '<i></i>' : ''}${label} <em>${n}</em></button>`;
-            el.innerHTML = chip('all', 'All', allApprovedPlayers.length, null) + RANK_TIERS.map(t => chip(t.name, t.name, counts[t.name] || 0, t)).join('');
+            el.innerHTML = chip('all', 'All', allApprovedPlayers.length, null) + RANK_TIERS.map(t => chip(t.name, t.label, counts[t.name] || 0, t)).join('');
             el.querySelectorAll('.pl-chip').forEach(b => b.addEventListener('click', () => {
                 plTier = b.dataset.tier;
                 el.querySelectorAll('.pl-chip').forEach(x => x.classList.toggle('on', x === b));
@@ -3890,10 +3904,11 @@ setTimeout(() => {
                 (!q || (p.real_name || '').toLowerCase().includes(q) || (p.ign || '').toLowerCase().includes(q) || String(p.uid || '').toLowerCase().includes(q))
             );
             if (plSort === 'level') list = list.slice().sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0) || a._slot - b._slot);
+            if (plSort === 'name') list = list.slice().sort((a, b) => String(a.real_name || '').localeCompare(String(b.real_name || '')));
             const total = allApprovedPlayers.length;
             playersCount.textContent = list.length === total
-                ? `${total} approved player${total === 1 ? '' : 's'} · eligible for Play-Ins`
-                : `Showing ${list.length} of ${total}`;
+                ? ''
+                : `${list.length} of ${total} players`;
             renderPlayers(list, animate);
         }
 
@@ -3921,7 +3936,7 @@ setTimeout(() => {
 
         async function loadRegisteredPlayers() {
             if (playersLoaded) return;
-            playersCount.textContent = 'Loading…';
+            playersCount.textContent = '';
             playersGrid.classList.remove('pl-anim');
             playersGrid.innerHTML = '<div class="pl-skel"></div><div class="pl-skel"></div><div class="pl-skel"></div><div class="pl-skel"></div>';
             if (!sb) {
@@ -3936,6 +3951,7 @@ setTimeout(() => {
                 playersLoaded = true;
                 plBuildStats();
                 plBuildChips();
+                if (window.xiplRosterReady) window.xiplRosterReady(allApprovedPlayers, getRankTier);
                 applyPlayerFilters(true);
             } catch (err) {
                 console.error(err);
@@ -3950,6 +3966,7 @@ setTimeout(() => {
 
         playersSearch.addEventListener('input', () => applyPlayerFilters(false));
         document.getElementById('plClear').addEventListener('click', () => { playersSearch.value = ''; applyPlayerFilters(false); playersSearch.focus(); });
+        window.xiplSetSort = function (v) { plSort = v; applyPlayerFilters(true); };
         document.getElementById('plSort').addEventListener('click', () => {
             plSort = plSort === 'slot' ? 'level' : 'slot';
             document.getElementById('plSortLbl').textContent = plSort === 'slot' ? 'Slot order' : 'Highest level';
@@ -4137,6 +4154,7 @@ setTimeout(() => {
                     try {
                         const { error } = await sb.from(TABLE).update({ status: newStatus }).eq('id', id);
                         if (error) throw error;
+                        if (newStatus === 'approved') xiplNotifyApproved(id);
                         playersLoaded = false; // refresh Registered Players next time it's viewed
                         refreshRegistrationCap();
                         loadAdminList();
@@ -5487,6 +5505,838 @@ function closedState(){document.documentElement.classList.toggle('pm-closed-page
 closedState();new MutationObserver(closedState).observe(card,{attributes:true,attributeFilter:['style']});
 $('pmGo').onclick=function(){var b=$('regFullViewPlayersBtn');if(b)b.click()};
 })();
+</script>
+<!-- ===== PREMIUM POLISH LAYER (additive; no existing logic touched) ===== -->
+<style id="premium-polish">.rc-tabs{background:rgba(var(--bg-rgb),.9);border:1px solid var(--line);border-radius:16px;padding:5px;gap:4px;margin-inline:12px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.rc-tab{border-radius:12px;transition:background .25s,color .25s,box-shadow .25s}
+.rc-tab.active{background:linear-gradient(135deg,var(--gold-pale),var(--gold) 55%,var(--gold-deep));color:var(--on-accent);box-shadow:0 6px 18px rgba(var(--gold-rgb),.35)}
+.rc-tab:not(.active):hover{background:rgba(var(--gold-rgb),.1)}
+#regFormCard{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(160deg,var(--card-a),var(--card-b));box-shadow:var(--shadow-gold),0 24px 60px rgba(0,0,0,.35)}
+#regFormCard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-pale),var(--gold),transparent)}
+.pp-progress{display:flex;align-items:center;gap:10px;margin:2px 0 18px}
+.pp-progress .bar{flex:1;height:6px;border-radius:99px;background:rgba(var(--gold-rgb),.14);overflow:hidden}
+.pp-progress .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-pale));transition:width .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px rgba(var(--gold-rgb),.6)}
+.pp-progress span{font:700 11px 'Space Mono',monospace;color:var(--ink-dim);min-width:74px;text-align:right}
+.pp-progress.done span{color:var(--gold)}
+.field-input{border-radius:14px;transition:border-color .2s,box-shadow .25s,background .2s}
+.field-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--gold-rgb),.16),0 8px 24px rgba(var(--gold-rgb),.12)}
+.field-group{position:relative}
+.field-input.pp-ok{border-color:rgba(70,200,120,.7)}
+.field-input.pp-bad{border-color:var(--live);box-shadow:0 0 0 3px rgba(var(--live-rgb),.14)}
+.pp-hint{font:600 11px 'Rajdhani',sans-serif;margin-top:6px;min-height:0;color:var(--live);display:none}
+.pp-hint.show{display:block}
+.field-input.pp-ok~.pp-tick,.pp-tick.on{opacity:1}
+.pp-tick{position:absolute;right:14px;bottom:13px;width:18px;height:18px;border-radius:50%;background:rgba(70,200,120,.18);color:#46c878;font-size:11px;display:grid;place-items:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.file-drop{border-radius:16px;transition:transform .2s,border-color .2s,background .2s,box-shadow .25s}
+.file-drop:hover,.file-drop.pp-drag{transform:translateY(-2px);border-color:var(--gold);background:rgba(var(--gold-rgb),.07);box-shadow:0 10px 28px rgba(var(--gold-rgb),.15)}
+.file-drop.pp-has{border-style:solid;border-color:rgba(70,200,120,.65)}
+.pp-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none}
+.pay-box{border-radius:20px;background:radial-gradient(120% 120% at 50% 0,rgba(var(--gold-rgb),.14),transparent 60%),var(--surface);border:1px solid rgba(var(--gold-rgb),.3)}
+.pay-amt{text-shadow:0 0 28px rgba(var(--gold-rgb),.45)}
+#submitBtn,#payUpiBtn,#adminLoginBtn{position:relative;overflow:hidden;border-radius:14px;letter-spacing:.04em;transition:transform .2s,box-shadow .25s}
+#submitBtn::after,#payUpiBtn::after{content:"";position:absolute;inset:0 auto 0 -60%;width:40%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);transition:left .7s}
+#submitBtn:hover::after,#payUpiBtn:hover::after{left:130%}
+#submitBtn:active,#payUpiBtn:active{transform:scale(.98)}
+#submitBtn.pp-ready{box-shadow:0 0 0 1px var(--gold),0 12px 34px rgba(var(--gold-rgb),.45)}
+.submit-msg{border-radius:12px}
+.pl-search{border-radius:14px;transition:box-shadow .25s,border-color .2s}
+.pl-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--gold-rgb),.14)}
+.pl-stat{border-radius:16px;background:linear-gradient(160deg,var(--card-a),var(--card-b));border:1px solid var(--line)}
+.pl-stat b{text-shadow:0 0 22px rgba(var(--gold-rgb),.4)}
+.pp-empty{grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--ink-dim);font:600 14px 'Rajdhani',sans-serif}
+.guide-steps{position:relative}
+.guide-step{border-radius:18px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.guide-step:hover{transform:translateX(4px);border-color:rgba(var(--gold-rgb),.45);box-shadow:var(--shadow-gold)}
+.guide-step-num{background:linear-gradient(135deg,var(--gold-pale),var(--gold-deep));color:var(--on-accent);box-shadow:0 0 18px rgba(var(--gold-rgb),.4)}
+.guide-note{border-radius:16px;border:1px solid rgba(var(--gold-rgb),.3);background:linear-gradient(135deg,rgba(var(--gold-rgb),.1),transparent)}
+.admin-gate{border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card-a),var(--card-b));box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.admin-filter{border-radius:99px;transition:all .22s}
+.admin-filter.active{background:linear-gradient(135deg,var(--gold-pale),var(--gold));color:var(--on-accent);box-shadow:0 6px 16px rgba(var(--gold-rgb),.3)}
+.pp-admin-tools{padding:0 20px;margin:12px 0 4px;display:flex;gap:8px;flex-wrap:wrap}
+.pp-admin-tools input{flex:1;min-width:180px}
+.pp-admin-tools button{flex:none;padding:10px 14px;font-size:12px;border-radius:12px}
+#adminList>*{border-radius:18px;transition:transform .2s,border-color .2s,box-shadow .25s}
+#adminList>*:hover{border-color:rgba(var(--gold-rgb),.45);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.admin-danger-zone{border-radius:18px}
+.confirm-box{border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+::selection{background:rgba(var(--gold-rgb),.35)}
+.pp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:9999;padding:11px 18px;border-radius:99px;background:var(--surface-2);color:var(--ink);border:1px solid rgba(var(--gold-rgb),.5);box-shadow:0 14px 40px rgba(0,0,0,.5);font:700 13px 'Rajdhani',sans-serif;transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.pp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){.rc-tabs{margin-inline:8px}
+.rc-tab{font-size:12px;padding-inline:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+</style>
+<script id="premium-polish-js">
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},q=function(s,r){return(r||document).querySelector(s)};
+function toast(t){var e=q('.pp-toast');if(!e){e=document.createElement('div');e.className='pp-toast';e.setAttribute('role','status');document.body.appendChild(e)}
+e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},2200)}
+
+/* 1. Live validation + progress meter on the registration form */
+var form=$('regForm');
+if(form){
+var rules={
+f_real_name:{ok:function(v){return v.trim().length>=3},msg:'Enter your full real name.'},
+f_ign:{ok:function(v){return v.trim().length>=2},msg:'Enter your in-game name.'},
+f_uid:{ok:function(v){return /^\d{8,12}$/.test(v.trim())},msg:'UID is 8-12 digits, numbers only.'},
+f_level:{ok:function(v){return +v>=50},msg:'Minimum level is 50.'},
+f_whatsapp:{ok:function(v){return /^[6-9]\d{9}$/.test(v.replace(/[\s+\-]/g,'').replace(/^91/,''))},msg:'Enter a valid 10-digit WhatsApp number.'}
+};
+var files=['f_profile_shot','f_payment_shot'];
+var total=Object.keys(rules).length+files.length;
+var pg=document.createElement('div');pg.className='pp-progress';
+pg.innerHTML='<div class="bar"><i></i></div><span>0 / '+total+' done</span>';
+form.insertBefore(pg,form.firstChild);
+Object.keys(rules).forEach(function(id){
+var el=$(id);if(!el)return;
+var h=document.createElement('div');h.className='pp-hint';h.id='pph_'+id;el.parentNode.appendChild(h);
+var t=document.createElement('i');t.className='pp-tick';t.textContent='✓';el.parentNode.appendChild(t);
+el.addEventListener('input',function(){check(el,true)});
+el.addEventListener('blur',function(){check(el,true,true)});
+});
+function check(el,touch,blur){
+var r=rules[el.id],v=el.value,good=r.ok(v),h=$('pph_'+el.id),tk=el.parentNode.querySelector('.pp-tick');
+el.classList.toggle('pp-ok',good&&!!v);
+var bad=!good&&!!v&&(blur||el.id!=='f_uid'||v.length>12);
+el.classList.toggle('pp-bad',bad);
+if(h){h.textContent=bad?r.msg:'';h.classList.toggle('show',bad)}
+if(tk)tk.classList.toggle('on',good&&!!v);
+update();
+}
+function update(){
+var n=0;Object.keys(rules).forEach(function(id){var el=$(id);if(el&&rules[id].ok(el.value))n++});
+files.forEach(function(id){var el=$(id);if(el&&el.files&&el.files.length)n++});
+pg.querySelector('i').style.width=(n/total*100)+'%';
+pg.querySelector('span').textContent=n===total?'Ready to submit':n+' / '+total+' done';
+pg.classList.toggle('done',n===total);
+var b=$('submitBtn');if(b)b.classList.toggle('pp-ready',n===total);
+}
+form.addEventListener('reset',function(){setTimeout(update,0)});
+
+/* 2. Upload zones: drag & drop, thumbnail preview, size guard */
+['dropProfile','dropPayment'].forEach(function(id,i){
+var z=$(id),inp=$(files[i]);if(!z||!inp)return;
+['dragenter','dragover'].forEach(function(ev){z.addEventListener(ev,function(e){e.preventDefault();z.classList.add('pp-drag')})});
+['dragleave','drop'].forEach(function(ev){z.addEventListener(ev,function(e){e.preventDefault();z.classList.remove('pp-drag')})});
+z.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;
+if(f.type.indexOf('image/')!==0){toast('Please drop an image file');return}
+try{var dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}});
+inp.addEventListener('change',function(){
+var f=inp.files&&inp.files[0],old=z.querySelector('.pp-thumb');if(old)old.remove();
+if(!f){z.classList.remove('pp-has');update();return}
+if(f.size>8*1024*1024){toast('Image is over 8 MB, pick a smaller one');inp.value='';z.classList.remove('pp-has');update();return}
+var im=document.createElement('img');im.className='pp-thumb';im.alt='Preview';im.src=URL.createObjectURL(f);
+im.onload=function(){URL.revokeObjectURL(im.src)};
+z.insertBefore(im,z.firstChild);z.classList.add('pp-has');update();
+});
+});
+
+/* 3. Submit guard: scroll to the first invalid field instead of failing silently */
+form.addEventListener('submit',function(){
+var bad=null;Object.keys(rules).forEach(function(id){var el=$(id);if(!bad&&el&&!rules[id].ok(el.value)){bad=el;check(el,true,true)}});
+if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});
+},true);
+update();
+}
+
+/* 4. Copy UPI id with one tap */
+var upi=$('payUpi');
+if(upi)upi.addEventListener('click',function(){var t=upi.textContent.trim();if(!t)return;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('UPI ID copied')},function(){toast('Press and hold to copy')})});
+if(upi)upi.style.cursor='copy';
+
+/* 5. Players: empty-state message when search finds nothing */
+var grid=$('playersGrid');
+if(grid)new MutationObserver(function(){
+var real=[].some.call(grid.children,function(c){return !c.classList.contains('pp-empty')});
+var e=grid.querySelector('.pp-empty');
+if(!real&&!e&&$('playersSearch')&&$('playersSearch').value){var d=document.createElement('div');d.className='pp-empty';d.textContent='No players match that search. Try a name, IGN or UID.';grid.appendChild(d)}
+else if(real&&e)e.remove();
+}).observe(grid,{childList:true});
+
+/* 6. Admin: instant search across the loaded list + quick-clear */
+var list=$('adminList');
+if(list){
+var bar=document.createElement('div');bar.className='pp-admin-tools';
+bar.innerHTML='<input class="field-input" id="ppAdminSearch" type="search" placeholder="Search registrations" aria-label="Search registrations"><button type="button" class="btn btn-ghost" id="ppAdminTop">Refresh</button>';
+list.parentNode.insertBefore(bar,list);
+$('ppAdminSearch').addEventListener('input',function(){
+var s=this.value.trim().toLowerCase();
+[].forEach.call(list.children,function(c){c.style.display=!s||c.textContent.toLowerCase().indexOf(s)>-1?'':'none'});
+});
+$('ppAdminTop').addEventListener('click',function(){var f=document.querySelector('.admin-filter.active');if(f)f.click();toast('Refreshing')});
+}
+
+/* 7. Tab deep-links (#players, #guide, #admin) + keyboard arrows */
+var tabs=[].slice.call(document.querySelectorAll('.rc-tab'));
+tabs.forEach(function(t){t.setAttribute('role','tab');t.tabIndex=0;
+t.addEventListener('click',function(){try{history.replaceState(null,'','#'+t.dataset.panel)}catch(e){}});
+t.addEventListener('keydown',function(e){
+if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}
+if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var v=tabs.filter(function(x){return x.offsetParent});var i=v.indexOf(t)+(e.key==='ArrowRight'?1:-1);var n=v[(i+v.length)%v.length];n.focus();n.click()}
+})});
+var h=(location.hash||'').slice(1),tt=tabs.filter(function(t){return t.dataset.panel===h&&t.offsetParent})[0];
+if(tt)setTimeout(function(){tt.click()},400);
+})();
+</script>
+
+<!-- ===== PLAYERS SECTION REDESIGN (style + light enhancement) ===== -->
+<style id="players-premium">#plStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+#plStats .pl-stat{position:relative;overflow:hidden;padding:16px 10px 13px;text-align:center;border-radius:18px;border:1px solid rgba(var(--gold-rgb),.22);background:radial-gradient(120% 90% at 50% 0,rgba(var(--gold-rgb),.16),transparent 65%),linear-gradient(165deg,var(--card-a),var(--card-b))}
+#plStats .pl-stat::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#plStats .pl-stat b{display:block;font:400 34px/1 'Anton',sans-serif;letter-spacing:.02em;color:var(--gold-pale)}
+#plStats .pl-stat small{display:block;margin-top:7px;font:700 10px 'Barlow Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim)}
+.pp-mix{margin:14px 20px 0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--gold-rgb),.04)}
+.pp-mix-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;background:rgba(255,255,255,.04)}
+.pp-mix-bar i{display:block;min-width:4px;background:linear-gradient(90deg,var(--c2),var(--c1));box-shadow:0 0 10px var(--glow);transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.pp-mix-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:600 11px 'Rajdhani',sans-serif;color:var(--ink-dim)}
+.pp-mix-key span{display:inline-flex;align-items:center;gap:6px}
+.pp-mix-key s{width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--glow)}
+.pp-mix-key b{color:var(--ink)}
+.rank-legend-card{border-radius:16px;background:linear-gradient(160deg,var(--tg),transparent 70%),var(--surface);border-color:var(--tg-line)}
+.players-toolbar .pl-search{height:48px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.pl-sort{border-radius:12px;border:1px solid var(--line);background:rgba(var(--gold-rgb),.08);color:var(--gold);transition:all .2s}
+.pl-sort:hover{background:rgba(var(--gold-rgb),.16);border-color:var(--gold)}
+.empty-state{padding:44px 18px;border:1px dashed var(--line);border-radius:20px;background:rgba(var(--gold-rgb),.04);margin:0 20px}
+.empty-state b{display:block;margin-bottom:6px;font:700 17px 'Rajdhani',sans-serif;color:var(--ink)}
+.pl-skel{height:84px;border-radius:20px;background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:200% 100%;animation:ppSk 1.3s linear infinite}
+@keyframes ppSk{to{background-position:-200% 0}}
+@media (max-width:520px){#plStats .pl-stat b{font-size:28px}
+.pp-mix{margin-inline:14px}
+}
+
+</style>
+<script id="players-premium-js">
+(function(){
+var grid=document.getElementById('playersGrid'),stats=document.getElementById('plStats');
+if(!grid||!stats)return;
+var T=[['apex','APEX','80+','#f0d9ff','#7b2ff7','rgba(160,90,255,.7)'],['elite','ELITE','70-79','#ffe08a','#c9931a','rgba(255,200,60,.55)'],['pro','PRO','60-69','#a9d8ff','#1f6fb2','rgba(60,150,255,.5)'],['class','CLASS','50-59','#ffcf9e','#c2540f','rgba(255,130,50,.45)']];
+var box=document.createElement('div');box.className='pp-mix';box.id='ppMix';box.hidden=true;
+stats.parentNode.insertBefore(box,stats.nextSibling);
+var busy=false;
+function build(){
+if(busy)return;busy=true;
+var rows=grid.querySelectorAll('.player-row'),n=rows.length;
+if(!n){box.hidden=true;busy=false;return}
+var c={};T.forEach(function(t){c[t[0]]=0});
+rows.forEach(function(r){T.forEach(function(t){if(r.classList.contains('pr-'+t[0]))c[t[0]]++})});
+box.hidden=false;
+box.innerHTML='<div class="pp-mix-bar" role="img" aria-label="Players by rank">'+T.filter(function(t){return c[t[0]]}).map(function(t){return '<i style="flex-grow:'+c[t[0]]+';--c1:'+t[3]+';--c2:'+t[4]+';--glow:'+t[5]+'"></i>'}).join('')+'</div><div class="pp-mix-key">'+T.filter(function(t){return c[t[0]]}).map(function(t){return '<span style="--c1:'+t[3]+';--glow:'+t[5]+'"><s></s>'+t[1]+' <b>'+c[t[0]]+'</b></span>'}).join('')+'</div>';
+busy=false;
+}
+new MutationObserver(function(){requestAnimationFrame(build)}).observe(grid,{childList:true});
+build();
+})();
+</script>
+
+<!-- ===== V3: compact premium roster, admin console, performance pass ===== -->
+<style id="premium-v3">button,.btn,.rc-tab,.admin-filter,.admin-btn,.pl-sort,.file-drop{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.admin-row{content-visibility:auto;contain-intrinsic-size:auto 84px}
+.rc-tabs{position:static!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(var(--bg-rgb),.9)!important}
+@media (hover:none),(pointer:coarse){.guide-step:hover,.file-drop:hover{transform:none!important}
+#submitBtn::after,#payUpiBtn::after{display:none}
+
+}
+html.xp .pp-mix-bar i,html.lite .pp-mix-bar i{box-shadow:none}
+html.xp #adminList .admin-row{box-shadow:none!important}
+.pp-astats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 20px;margin:14px 0 0}
+.pp-astat{padding:12px 6px 10px;border-radius:16px;text-align:center;border:1px solid var(--line);background:linear-gradient(180deg,var(--card-a),var(--card-b))}
+.pp-astat b{display:block;font:400 25px/1 'Anton',sans-serif;color:var(--ink)}
+.pp-astat small{display:block;margin-top:6px;font:700 9px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.pp-astat.p b{color:var(--gold)}
+.pp-astat.a b{color:#5fd97e}
+.pp-astat.r b{color:var(--live)}
+.pp-slots{padding:0 20px;margin-top:10px}
+.pp-slots-h{display:flex;justify-content:space-between;font:700 11px 'Rajdhani',sans-serif;color:var(--ink-dim);margin-bottom:6px}
+.pp-slots-h b{color:var(--gold-pale)}
+.pp-slots-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.pp-slots-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#2f9e55,#5fd97e);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.admin-filter em{font:700 10px 'Space Mono',monospace;font-style:normal;margin-left:7px;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.1)}
+.admin-filter.active em{background:rgba(0,0,0,.16)}
+.admin-header{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.admin-header::-webkit-scrollbar{display:none}
+.admin-filter{flex:none;white-space:nowrap}
+.pp-admin-tools input{height:46px;border-radius:14px}
+.pp-admin-tools button{height:46px;border-radius:14px}
+#adminList{gap:12px}
+#adminList .admin-row{position:relative;overflow:hidden;padding:16px 16px 16px 19px;border-radius:20px;border:1px solid rgba(var(--gold-rgb),.14);background:linear-gradient(180deg,var(--card-a),var(--card-b));box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#adminList .admin-row::before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:3px;border-radius:0 6px 6px 0;background:var(--gold)}
+#adminList .admin-row:has(.status-pill.approved)::before{background:#5fd97e}
+#adminList .admin-row:has(.status-pill.rejected)::before{background:var(--live)}
+#adminList .admin-row-name{font:700 17px/1.2 'Rajdhani',sans-serif}
+#adminList .admin-row-sub{margin-top:3px;font-size:11px;color:var(--ink-dim)}
+#adminList .status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;font-size:9.5px}
+#adminList .status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+#adminList .admin-row-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+#adminList .admin-row-grid>div{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);font:700 9px 'Space Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);min-width:0}
+#adminList .admin-row-grid b{display:block;margin-top:4px;font:700 13.5px 'Rajdhani',sans-serif;letter-spacing:.01em;text-transform:none;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#adminList .admin-shots{flex-wrap:wrap;margin-top:10px}
+#adminList .admin-shot-link{min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;font:700 12px 'Rajdhani',sans-serif;letter-spacing:.04em}
+#adminList .admin-shot-link.pp-wa{border-color:rgba(37,211,102,.4);color:#4be08a;background:rgba(37,211,102,.08)}
+#adminList .admin-row-actions{margin-top:12px;gap:10px}
+#adminList .admin-btn{min-height:48px;border-radius:14px;font:800 12.5px 'Rajdhani',sans-serif;letter-spacing:.1em;transition:transform .15s,filter .2s}
+#adminList .admin-btn:active{transform:scale(.97)}
+#adminList .admin-btn.approve{background:linear-gradient(135deg,#46c878,#2a9a55);color:#06220f}
+#adminList .admin-btn.reject{background:transparent;color:var(--live);border:1.5px solid rgba(var(--live-rgb),.55)}
+.admin-list .loader{padding:34px 16px;border:1px dashed var(--line);border-radius:20px;background:rgba(var(--gold-rgb),.04);color:var(--ink-dim)}
+.pp-empty-a b{display:block;margin:8px 0 4px;font:700 17px 'Rajdhani',sans-serif;color:var(--ink)}
+.pp-adv-t{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);margin:22px 20px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(var(--gold-rgb),.05);color:var(--ink-dim);font:700 12px 'Space Mono',monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.pp-adv-t i{font-style:normal;transition:transform .25s}
+.pp-adv-t[aria-expanded=true] i{transform:rotate(180deg)}
+.pp-adv{display:none}
+.pp-adv.open{display:block;animation:ppIn .25s ease}
+@keyframes ppIn{from{opacity:0;transform:translateY(-6px)}}
+#adminPanelWrap .admin-danger-zone{border-radius:18px;background:rgba(var(--live-rgb),.05)}
+@media (max-width:520px){.pp-astats,.pp-slots{padding-inline:14px}
+.pp-astats{gap:6px}
+.pp-astat b{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.pp-adv.open{animation:none}
+}
+@media (max-width:700px){.players-toolbar,.players-count,.pp-mix{padding-left:20px!important;padding-right:20px!important}
+.pp-mix{margin-inline:20px;padding:12px 14px!important}
+.pl-chips{scroll-padding-left:20px}
+
+}
+@media (min-width:701px){.pp-mix{margin-inline:0}
+}
+
+</style>
+<script id="premium-v3-js">
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* roster: level bar width from level (50..90 -> 20..100%) */
+var g=$('playersGrid');
+function lv(){if(!g)return;g.querySelectorAll('.player-row').forEach(function(r){if(r._lv)return;var b=r.querySelector('.pr-lvl b');if(!b)return;var v=+b.textContent||50;r.style.setProperty('--lv',Math.max(8,Math.min(100,(v-40)*2)));r._lv=1})}
+if(g){new MutationObserver(function(){requestAnimationFrame(lv)}).observe(g,{childList:true});lv()}
+
+/* admin console */
+var list=$('adminList'),wrap=$('adminPanelWrap');
+if(!list||!wrap)return;
+var hdr=wrap.querySelector('.admin-header');
+var st=document.createElement('div');st.id='ppAStats';
+st.innerHTML='<div class="pp-astats"><div class="pp-astat"><b data-k="all">0</b><small>Total</small></div><div class="pp-astat p"><b data-k="pending">0</b><small>Pending</small></div><div class="pp-astat a"><b data-k="approved">0</b><small>Approved</small></div><div class="pp-astat r"><b data-k="rejected">0</b><small>Rejected</small></div></div><div class="pp-slots"><div class="pp-slots-h"><span>Play-In slots</span><b id="ppSlotTxt">0 / 40</b></div><div class="pp-slots-bar"><i id="ppSlotBar"></i></div></div>';
+hdr.parentNode.insertBefore(st,hdr);
+hdr.querySelectorAll('.admin-filter').forEach(function(f){var e=document.createElement('em');e.textContent='0';e.dataset.c=f.dataset.status;f.appendChild(e)});
+var tm=null,busy=false;
+function counts(){
+if(busy||wrap.style.display==='none')return;
+var c={all:0,pending:0,approved:0,rejected:0};
+try{
+if(typeof sb==='undefined'||!sb||typeof TABLE==='undefined')return;
+busy=true;
+sb.from(TABLE).select('status').then(function(r){busy=false;if(!r||!r.data)return;
+r.data.forEach(function(x){c.all++;if(c[x.status]!==undefined)c[x.status]++});
+Object.keys(c).forEach(function(k){var a=st.querySelector('[data-k="'+k+'"]');if(a)a.textContent=c[k];var m=hdr.querySelector('em[data-c="'+k+'"]');if(m)m.textContent=c[k]});
+$('ppSlotTxt').textContent=Math.min(40,c.approved)+' / 40';$('ppSlotBar').style.width=Math.min(100,c.approved/40*100)+'%';
+},function(){busy=false});
+}catch(e){busy=false}
+}
+/* quick actions + friendly empty state on every list render */
+function decorate(){
+var lo=list.querySelector('.loader');
+if(lo&&/Nothing here/i.test(lo.textContent)){var f=hdr.querySelector('.admin-filter.active'),n=f?f.dataset.status:'';lo.className='loader pp-empty-a';lo.innerHTML='<span style="font-size:26px">📭</span><b>No '+(n&&n!=='all'?n+' ':'')+'registrations</b>Nothing to review here right now.'}
+list.querySelectorAll('.admin-row').forEach(function(r){
+if(r._pp)return;r._pp=1;
+var sh=r.querySelector('.admin-shots');if(!sh)return;
+var b=[].slice.call(r.querySelectorAll('.admin-row-grid b'))[1];
+var d=b?b.textContent.replace(/\D/g,''):'';
+if(d.length===10)d='91'+d;
+if(d.length>=11){var a=document.createElement('a');a.className='admin-shot-link pp-wa';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+d;a.textContent='WhatsApp';sh.appendChild(a)}
+});
+clearTimeout(tm);tm=setTimeout(counts,350);
+}
+new MutationObserver(function(){requestAnimationFrame(decorate)}).observe(list,{childList:true});
+new MutationObserver(function(){if(wrap.style.display!=='none')counts()}).observe(wrap,{attributes:true,attributeFilter:['style']});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.admin-btn'))setTimeout(counts,1200)});
+
+/* advanced tools tucked away to prevent accidental taps */
+var z=[].slice.call(wrap.querySelectorAll('.admin-danger-zone'));
+if(z.length){
+var box=document.createElement('div');box.className='pp-adv';
+var t=document.createElement('button');t.type='button';t.className='pp-adv-t';t.setAttribute('aria-expanded','false');t.innerHTML='<span>Advanced tools</span><i>▾</i>';
+z[0].parentNode.insertBefore(t,z[0]);z[0].parentNode.insertBefore(box,z[0]);
+z.forEach(function(x){box.appendChild(x)});
+t.addEventListener('click',function(){var o=box.classList.toggle('open');t.setAttribute('aria-expanded',o)});
+}
+decorate();
+})();
+</script>
+
+<!-- ===== V5: collectible player cards (2-up grid) ===== -->
+<style id="premium-v5">
+.players-grid.players-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important;gap:12px!important;padding:16px 20px 8px!important;margin:0 auto!important;width:100%!important;max-width:1080px;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+@media (min-width:701px){.players-grid.players-grid{padding:16px 0 8px!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}}
+.players-grid>.loader,.players-grid>.empty-state,.players-grid>.pp-empty{grid-column:1/-1}
+.players-grid .pl-skel{height:176px;border-radius:20px}
+
+.players-grid .player-row{display:grid!important;grid-template-columns:1fr auto 1fr;grid-template-areas:"lvl av slot" "info info info" "tier tier tier";align-items:start;column-gap:6px;row-gap:0;padding:14px 12px 13px!important;border-radius:20px!important;border:1px solid rgba(255,255,255,.08)!important;background:linear-gradient(165deg,var(--card-a),var(--card-b))!important;box-shadow:inset 0 2px 0 var(--c1),0 10px 22px rgba(0,0,0,.28)!important;text-align:center;content-visibility:auto;contain-intrinsic-size:auto 176px;transition:transform .2s ease}
+.players-grid .player-row::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;border-radius:inherit;background:radial-gradient(110% 70% at 50% 0,var(--glow),transparent 70%);box-shadow:none;opacity:.24;pointer-events:none}
+.players-grid .player-row::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;width:auto;height:auto;transform:none;border-radius:inherit;background:linear-gradient(118deg,transparent 38%,rgba(255,255,255,.055) 50%,transparent 62%);opacity:1;pointer-events:none}
+.players-grid .player-row.pr-apex{background:linear-gradient(165deg,var(--card-a),var(--card-b))!important;border:1px solid rgba(160,90,255,.4)!important}
+.players-grid .player-row.pr-apex::before{opacity:.34}
+.players-grid .player-row.pp-top{border-color:rgba(var(--gold-rgb),.55)!important}
+.players-grid .player-row.pp-top .pr-slot::before{content:"★ ";color:var(--gold)}
+@media (hover:hover) and (pointer:fine){.players-grid .player-row:hover{transform:translateY(-3px)}}
+.players-grid .player-row.has-photo:active{transform:scale(.97)}
+
+.players-grid .player-row-right,.players-grid .player-row-lvlwrap{display:contents!important}
+.players-grid .pr-lvl{grid-area:lvl;justify-self:start;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:3px;margin-top:2px;background:none;box-shadow:none;width:auto;height:auto}
+.players-grid .pr-lvl b{font:400 31px/1 'Anton',sans-serif;color:var(--c1)}
+.players-grid .pr-lvl small{font:700 7.5px 'Space Mono',monospace;letter-spacing:.2em;color:var(--ink-faint);opacity:1}
+.players-grid .player-row .pr-slot{grid-area:slot;justify-self:end;position:static!important;width:auto;margin-top:3px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font:700 10px 'Space Mono',monospace!important;letter-spacing:.04em;color:var(--ink-faint)!important}
+.players-grid .player-row-avatar{grid-area:av;justify-self:center;width:56px!important;height:56px!important;font-size:25px!important}
+.players-grid .pr-cam{right:-3px;bottom:-3px;width:17px;height:17px}
+.players-grid .player-row-info{grid-area:info;margin-top:13px;min-width:0;text-align:center}
+.players-grid .player-row-name{font:700 15px/1.2 'Rajdhani',sans-serif!important}
+.players-grid .player-row-ign{margin-top:3px!important;font-size:10px!important;color:var(--ink-dim)}
+.players-grid .player-row-tier{grid-area:tier;justify-self:center;margin-top:11px;padding:4px 13px!important;border:1px solid var(--glow)!important;border-radius:99px!important;background:rgba(0,0,0,.28)!important;font-size:8px!important;letter-spacing:.24em!important;color:var(--c1)!important}
+@media (hover:none),(pointer:coarse){.player-row-avatar.tier-premium::after{animation:none!important}}
+html.xp .players-grid .player-row{box-shadow:inset 0 2px 0 var(--c1)!important}
+
+.pl-search{height:52px!important;border-radius:18px!important;background:linear-gradient(180deg,var(--card-a),var(--card-b))!important}
+.pl-row.players-count{line-height:1.7;font-size:9px;letter-spacing:.1em}
+.pl-sort{padding:9px 13px;background:rgba(var(--gold-rgb),.08)}
+</style>
+<script id="premium-v5-js">
+(function(){
+var g=document.getElementById('playersGrid');if(!g)return;
+var raf=0;
+function mark(){
+raf=0;
+var ch=document.getElementById('plChips'),act=ch&&ch.querySelector('.active'),all=!act||ch.firstElementChild===act,q=document.getElementById('playersSearch');
+var rows=[].slice.call(g.querySelectorAll('.player-row'));
+rows.forEach(function(r){r.classList.remove('pp-top')});
+if(!all||(q&&q.value.trim())||rows.length<3)return;
+rows.map(function(r,i){var b=r.querySelector('.pr-lvl b');return{r:r,i:i,lv:+(b&&b.textContent)||0}}).sort(function(a,b){return b.lv-a.lv||a.i-b.i}).slice(0,3).forEach(function(x){x.r.classList.add('pp-top')});
+}
+function q(){if(!raf)raf=requestAnimationFrame(mark)}
+new MutationObserver(q).observe(g,{childList:true});q();
+})();
+</script>
+
+<!-- ===== V6: premium finish for player cards ===== -->
+<style id="premium-v6">
+.players-grid .player-row{
+ --edge:linear-gradient(155deg,color-mix(in srgb,var(--c1) 75%,transparent),rgba(255,255,255,.07) 38%,rgba(255,255,255,.035) 62%,color-mix(in srgb,var(--c2) 80%,transparent));
+ --card-bg:
+  linear-gradient(90deg,transparent,var(--c1),transparent) 50% 0/46% 2px no-repeat padding-box,
+  radial-gradient(120% 55% at 50% 105%,rgba(0,0,0,.4),transparent 72%) padding-box,
+  repeating-linear-gradient(135deg,rgba(255,255,255,.024) 0 1px,transparent 1px 7px) padding-box,
+  linear-gradient(165deg,var(--card-a),var(--card-b)) padding-box,
+  var(--edge) border-box;
+ border:1px solid transparent!important;background:var(--card-bg)!important;box-shadow:0 12px 26px rgba(0,0,0,.34)!important;padding:16px 12px 14px!important}
+.players-grid .player-row.pr-apex{border:1px solid transparent!important;background:var(--card-bg)!important;box-shadow:0 12px 26px rgba(0,0,0,.34),0 0 30px -10px var(--glow)!important}
+.players-grid .player-row.pp-top{--edge:linear-gradient(155deg,var(--gold-pale),rgba(var(--gold-rgb),.35) 42%,rgba(var(--gold-rgb),.2) 60%,var(--gold-deep));border-color:transparent!important;box-shadow:0 12px 26px rgba(0,0,0,.34),0 0 30px -10px rgba(var(--gold-rgb),.6)!important}
+html.xp .players-grid .player-row,html.xp .players-grid .player-row.pr-apex,html.xp .players-grid .player-row.pp-top{box-shadow:none!important}
+
+/* Emblem: double metallic ring around the avatar */
+.players-grid .player-row-avatar{width:58px!important;height:58px!important}
+.players-grid .player-row-avatar::after{inset:-5px;border:0!important;border-radius:50%;opacity:1;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--c1) 38%,var(--c2) 70%,var(--c1));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))}
+
+/* Level: metal-gradient numerals */
+.players-grid .pr-lvl b{background:linear-gradient(180deg,#fff 0%,var(--c1) 48%,var(--c2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* Rank label: refined divider instead of a pill */
+.players-grid .player-row-tier{display:flex!important;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:13px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font-size:8.5px!important;letter-spacing:.3em!important}
+.players-grid .player-row-tier::before,.players-grid .player-row-tier::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--c1));opacity:.55}
+.players-grid .player-row-tier::after{transform:scaleX(-1)}
+.players-grid .player-row-name{letter-spacing:.015em}
+</style>
+
+<!-- ===== V7: row-wise premium roster, view switch, typography, player sheet ===== -->
+<style id="premium-v7">
+/* Typography */
+.players-grid .player-row-name{font:600 15px/1.2 'Sora','Rajdhani',sans-serif!important;letter-spacing:-.005em}
+.players-grid .pr-lvl b{font:800 28px/1 'Oxanium','Anton',sans-serif}
+.players-grid .pr-lvl small,.players-grid .player-row .pr-slot,.players-grid .player-row-tier{font-family:'Sora','Space Mono',sans-serif!important}
+.players-grid .player-row .pr-slot{font-weight:600!important;font-size:9.5px!important;letter-spacing:.1em}
+.players-grid .player-row-tier{font-weight:700!important}
+
+/* ROW-WISE (default): one wide premium row per player */
+.players-grid.players-grid:not(.pp-cards){grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))!important;gap:10px!important}
+.players-grid:not(.pp-cards) .player-row{grid-template-columns:auto 52px 1fr auto;grid-template-areas:"av slot tier lvl" "av info info lvl";column-gap:12px;row-gap:4px;align-items:center;text-align:left;padding:14px 18px 14px 16px!important;contain-intrinsic-size:auto 96px}
+.players-grid:not(.pp-cards) .player-row::before{background:radial-gradient(75% 150% at 0% 50%,var(--glow),transparent 70%);opacity:.22}
+.players-grid:not(.pp-cards) .player-row.pr-apex::before{opacity:.32}
+.players-grid:not(.pp-cards) .player-row-avatar{grid-area:av;justify-self:start;margin-left:5px}
+.players-grid:not(.pp-cards) .player-row .pr-slot{grid-area:slot;justify-self:start;margin:0;align-self:end}
+.players-grid:not(.pp-cards) .player-row-tier{grid-area:tier;justify-self:stretch;justify-content:flex-start;margin:0;width:auto;align-self:end}
+.players-grid:not(.pp-cards) .player-row-tier::before{display:none}
+.players-grid:not(.pp-cards) .player-row-tier::after{transform:none;background:linear-gradient(90deg,var(--c1),transparent);opacity:.5}
+.players-grid:not(.pp-cards) .player-row-info{grid-area:info;margin:0;text-align:left;align-self:start}
+.players-grid:not(.pp-cards) .player-row-name{font-size:17px!important}
+.players-grid:not(.pp-cards) .pr-lvl{grid-area:lvl;justify-self:end;align-items:flex-end;margin:0}
+.players-grid:not(.pp-cards) .pr-lvl b{font-size:36px}
+.players-grid:not(.pp-cards) .pr-lvl small{font-size:8px}
+
+/* View switch */
+.pp-seg{flex:none;display:flex;align-items:center;gap:2px;height:52px;padding:4px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card-a),var(--card-b))}
+.pp-seg button{width:40px;height:42px;border:0;border-radius:14px;background:transparent;color:var(--ink-dim);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.pp-seg button svg{width:18px;height:18px}
+.pp-seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--gold-pale),var(--gold));color:#1a1206}
+.players-toolbar .pl-search{flex:1;min-width:0}
+
+/* Player sheet */
+.pp-sheet{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center}
+.pp-sheet[hidden]{display:none}
+.pp-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.66);animation:ppFade .25s ease both}
+.pp-sheet-card{--edge:linear-gradient(155deg,color-mix(in srgb,var(--c1) 75%,transparent),rgba(255,255,255,.07) 40%,color-mix(in srgb,var(--c2) 80%,transparent));position:relative;width:100%;max-width:460px;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px));border:1px solid transparent;border-bottom:0;border-radius:30px 30px 0 0;text-align:center;background:radial-gradient(90% 50% at 50% 0,var(--glow),transparent 72%) padding-box,linear-gradient(165deg,var(--card-a),var(--card-b)) padding-box,var(--edge) border-box;animation:ppUp .34s cubic-bezier(.2,.8,.2,1) both}
+@media (min-width:701px){.pp-sheet{align-items:center}.pp-sheet-card{border-bottom:1px solid transparent;border-radius:30px;animation-name:ppPop}}
+@keyframes ppUp{from{transform:translateY(100%)}}@keyframes ppPop{from{opacity:0;transform:scale(.94)}}@keyframes ppFade{from{opacity:0}}
+.pp-sheet-card:focus{outline:none}.pp-sheet-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-dim);font-size:15px;cursor:pointer}
+.pp-sh-av{position:relative;width:86px;height:86px;margin:6px auto 18px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 30px var(--glow)}
+.pp-sh-av::after{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--c1) 38%,var(--c2) 70%,var(--c1));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.pp-sh-name{margin:0;font:700 22px/1.2 'Sora','Rajdhani',sans-serif;color:var(--ink)}
+.pp-sh-ign{margin-top:6px;font:700 12px 'Space Mono',monospace;color:var(--ink-dim)}
+.pp-sh-ign b{color:var(--gold-deep);letter-spacing:.1em;margin-right:6px}
+.pp-sh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 14px}
+.pp-sh-stats div{padding:12px 6px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.pp-sh-stats b{display:block;font:800 24px/1 'Oxanium','Anton',sans-serif;color:var(--c1)}
+.pp-sh-stats small{display:block;margin-top:7px;font:600 8px 'Sora',sans-serif;letter-spacing:.2em;color:var(--ink-faint)}
+.pp-sh-next{margin:0 2px 14px;text-align:left;font:600 11px 'Sora',sans-serif;color:var(--ink-dim)}
+.pp-sh-bar{height:6px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.pp-sh-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--c2),var(--c1));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.pp-sh-ok{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid rgba(95,217,126,.35);background:rgba(95,217,126,.08);color:#5fd97e;font:700 10px 'Sora',sans-serif;letter-spacing:.08em}
+.pp-sh-actions{display:flex;gap:10px;margin-top:18px}
+.pp-sh-actions button{flex:1;min-height:50px;border-radius:16px;font:700 12px 'Sora',sans-serif;letter-spacing:.06em;cursor:pointer}
+.pp-sh-shot{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
+.pp-sh-share{border:0;background:linear-gradient(135deg,var(--gold-pale),var(--gold) 55%,var(--gold-deep));color:#1a1206}
+.pp-sh-actions button[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.pp-sheet-card,.pp-sheet-bg{animation:none}}
+</style>
+<script id="premium-v7-js">
+(function(){
+var $=function(i){return document.getElementById(i)},g=$('playersGrid');if(!g)return;
+function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function toast(t){var e=document.querySelector('.pp-toast');if(!e){e=document.createElement('div');e.className='pp-toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('show')},2000)}
+
+/* view switch: rows (default) / cards */
+var KEY='ppRosterView',tb=document.querySelector('.players-toolbar');
+var seg=document.createElement('div');seg.className='pp-seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Player list layout');
+seg.innerHTML='<button type="button" data-v="rows" aria-label="Row view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button type="button" data-v="cards" aria-label="Card view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>';
+if(tb)tb.appendChild(seg);
+function view(v,save){g.classList.toggle('pp-cards',v==='cards');[].forEach.call(seg.children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});if(save){try{localStorage.setItem(KEY,v)}catch(e){}}}
+var v0='rows';try{v0=localStorage.getItem(KEY)||'rows'}catch(e){}
+view(v0,false);
+seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;view(b.dataset.v,true);buzz()});
+var si=$('playersSearch');if(si)si.placeholder='Name, IGN or UID';
+
+/* accessible rows */
+function a11y(){g.querySelectorAll('.player-row').forEach(function(r){if(r._a)return;r._a=1;r.tabIndex=0;r.setAttribute('role','button')})}
+new MutationObserver(function(){requestAnimationFrame(a11y)}).observe(g,{childList:true});a11y();
+
+/* player sheet */
+var sh=null,last=null,RK=[[80,'Diamond'],[70,'Gold'],[60,'Silver'],[50,'Bronze']];
+function build(){
+sh=document.createElement('div');sh.className='pp-sheet';sh.hidden=true;sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Player profile');
+sh.innerHTML='<div class="pp-sheet-bg"></div><div class="pp-sheet-card"><button type="button" class="pp-sheet-x" aria-label="Close">✕</button><div class="pp-sh-av"></div><h3 class="pp-sh-name"></h3><div class="pp-sh-ign"><b>IGN</b><span></span></div><div class="pp-sh-stats"><div><b data-k="lvl"></b><small>LEVEL</small></div><div><b data-k="rank"></b><small>RANK</small></div><div><b data-k="slot"></b><small>SLOT</small></div></div><div class="pp-sh-next"><span></span><div class="pp-sh-bar"><i></i></div></div><div class="pp-sh-ok">Verified · Season 12 Play-Ins</div><div class="pp-sh-actions"><button type="button" class="pp-sh-shot" hidden>View screenshot</button><button type="button" class="pp-sh-share">Share</button></div></div>';
+document.body.appendChild(sh);
+sh.querySelector('.pp-sheet-bg').addEventListener('click',close);
+sh.querySelector('.pp-sheet-x').addEventListener('click',close);
+sh.querySelector('.pp-sh-share').addEventListener('click',share);
+sh.querySelector('.pp-sh-shot').addEventListener('click',function(){var u=sh._url,n=sh._n;close();if(typeof openLightbox==='function')openLightbox(u,n)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)close()});
+}
+function q(r,s){var e=r.querySelector(s);return e?e.textContent.trim():''}
+function open(r){
+if(!sh)build();
+var cs=getComputedStyle(r),lvl=+q(r,'.pr-lvl b')||0,rank=q(r,'.player-row-tier'),slot=q(r,'.pr-slot').replace('#','').replace('★','').trim(),name=q(r,'.player-row-name'),ign=q(r,'.player-row-ign').replace(/^IGN\s*/i,'');
+var av=r.querySelector('.player-row-avatar'),em=av?av.innerHTML.replace(/<span class="pr-cam">[\s\S]*?<\/span>/,''):'';
+var card=sh.querySelector('.pp-sheet-card');
+['--c1','--c2','--glow'].forEach(function(k){card.style.setProperty(k,cs.getPropertyValue(k))});
+sh.querySelector('.pp-sh-av').innerHTML=em;
+sh.querySelector('.pp-sh-name').textContent=name;
+sh.querySelector('.pp-sh-ign span').textContent=ign;
+sh.querySelector('[data-k=lvl]').textContent=lvl;sh.querySelector('[data-k=rank]').textContent=rank;sh.querySelector('[data-k=slot]').textContent='#'+slot;
+var nx=null,cur=50;for(var i=RK.length-1;i>=0;i--){if(lvl>=RK[i][0])cur=RK[i][0]}
+for(var j=RK.length-1;j>=0;j--){if(RK[j][0]>lvl){nx=RK[j];break}}
+var lo=cur<=lvl&&lvl>=50?cur:50,pct=100,txt='Highest rank reached';
+if(nx){var floor=lvl>=50?lo:50;pct=Math.max(4,Math.min(100,(lvl-floor)/(nx[0]-floor)*100));txt=(nx[0]-lvl)+' level'+(nx[0]-lvl>1?'s':'')+' to '+nx[1]}
+sh.querySelector('.pp-sh-next span').textContent=txt;
+var bar=sh.querySelector('.pp-sh-bar i');bar.style.width='0';
+sh._url=r.dataset.full||'';sh._n=r.dataset.name||name;sh._share='Player: '+name+' (IGN: '+ign+') · Level '+lvl+' '+rank+' · Slot #'+slot+' — approved for FREEFIREXIPL Play-Ins';
+sh.querySelector('.pp-sh-shot').hidden=!sh._url;
+last=document.activeElement;sh.hidden=false;document.documentElement.style.overflow='hidden';
+requestAnimationFrame(function(){bar.style.width=pct+'%'});
+card.tabIndex=-1;try{card.focus({preventScroll:true})}catch(e){}buzz();
+}
+function close(){if(!sh||sh.hidden)return;sh.hidden=true;document.documentElement.style.overflow='';if(last&&last.focus)try{last.focus({preventScroll:true})}catch(e){}}
+function share(){var t=sh._share;
+if(navigator.share){navigator.share({text:t}).catch(function(){})}
+else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Copied to clipboard')},function(){toast('Could not copy')})}
+else toast('Sharing not supported here')}
+g.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.player-row');if(!r)return;e.stopPropagation();open(r)},true);
+g.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('player-row')){e.preventDefault();open(e.target)}});
+})();
+</script>
+
+
+<style id="premium-v8">
+/* ---- roster controls: quiet, official ---- */
+#panel-players .pl-row{display:none!important}
+#panel-players .pl-row:has(#playersCount:not(:empty)){display:flex!important;padding-top:12px!important}
+#panel-players .pl-row .players-count::before{display:none}
+#panel-players .pl-row .players-count{font:600 12px 'Sora',sans-serif;letter-spacing:.01em;text-transform:none;color:var(--ink-faint)}
+#panel-players .pl-sort{display:none}
+#panel-players .players-toolbar:not(.pl-chips){position:relative;display:flex;gap:8px}
+.pl-sortbtn{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card-a),var(--card-b));color:var(--gold);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.pl-sortbtn svg{width:20px;height:20px}
+.pl-sortbtn:hover,.pl-sortbtn[aria-expanded="true"]{border-color:var(--gold);box-shadow:0 0 0 4px rgba(var(--gold-rgb),.12)}
+.pl-sortbtn.on::after{content:"";position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px rgba(var(--gold-rgb),.9)}
+.pl-menu{position:absolute;z-index:40;right:20px;top:calc(100% + 6px);width:216px;padding:6px;border-radius:18px;border:1px solid rgba(var(--gold-rgb),.3);background:linear-gradient(180deg,var(--card-a),var(--card-b)),var(--bg);box-shadow:0 22px 44px -10px rgba(0,0,0,.7);animation:plMenu .18s ease both}
+.pl-menu[hidden]{display:none}
+.pl-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink-dim);font:600 13px 'Sora',sans-serif;cursor:pointer;text-align:left}
+.pl-menu button:hover{background:rgba(var(--gold-rgb),.08)}
+.pl-menu button[aria-checked="true"]{color:var(--gold-pale)}
+.pl-menu button[aria-checked="true"]::after{content:"";width:14px;height:8px;margin-top:-3px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+@keyframes plMenu{from{opacity:0;transform:translateY(-4px)}}
+/* rank tabs */
+#plChips.pl-chips{gap:22px;padding-top:6px!important;padding-bottom:0!important;box-shadow:inset 0 -1px 0 var(--line);margin-top:6px}
+#plChips .pl-chip{position:relative;padding:12px 0 13px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ink-dim);font:600 13px 'Sora',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+#plChips .pl-chip i{display:none}
+#plChips .pl-chip em{margin-left:6px;font:600 11px 'Sora',sans-serif;opacity:.5}
+#plChips .pl-chip.on{color:var(--gold-pale)}
+#plChips .pl-chip.on em{opacity:.8}
+#plChips .pl-chip.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold-pale));box-shadow:0 0 12px rgba(var(--gold-rgb),.7)}
+/* verified seal */
+.player-row-name::after,.pp-sh-name::after{content:"";display:inline-block;width:15px;height:15px;margin-left:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e9b73c' d='M12 1.8l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.2l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z'/%3E%3Cpath d='M8 12.3l2.7 2.7 5.5-5.6' fill='none' stroke='%231a1204' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.pp-sh-ok{font:600 12px 'Sora',sans-serif!important;letter-spacing:.02em!important;text-transform:none!important}
+@media (prefers-reduced-motion:reduce){.pl-menu{animation:none}}
+</style>
+<script id="premium-v8-js">
+(function(){
+var tb=document.querySelector('#panel-players .players-toolbar:not(.pl-chips)'),seg=tb&&tb.querySelector('.pp-seg');
+if(!tb||!window.xiplSetSort)return;
+var b=document.createElement('button');b.type='button';b.className='pl-sortbtn';b.setAttribute('aria-label','Sort players');b.setAttribute('aria-haspopup','true');b.setAttribute('aria-expanded','false');
+b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
+var m=document.createElement('div');m.className='pl-menu';m.hidden=true;m.setAttribute('role','menu');
+var O=[['slot','Slot number'],['level','Highest level'],['name','Name A–Z']],cur='slot';
+m.innerHTML=O.map(function(o){return '<button type="button" role="menuitemradio" data-s="'+o[0]+'">'+o[1]+'</button>'}).join('');
+function paint(){[].forEach.call(m.children,function(x){x.setAttribute('aria-checked',x.dataset.s===cur)});b.classList.toggle('on',cur!=='slot')}
+function close(){m.hidden=true;b.setAttribute('aria-expanded','false')}
+b.addEventListener('click',function(e){e.stopPropagation();var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});
+m.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;cur=x.dataset.s;paint();close();window.xiplSetSort(cur)});
+document.addEventListener('click',function(e){if(!m.contains(e.target))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+tb.insertBefore(b,seg||null);tb.appendChild(m);paint();
+})();
+</script>
+
+<style id="premium-v9">
+#ppMix{display:none!important}
+/* rank ladder */
+#rankLegendGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;position:relative;margin:12px 0 0!important;padding:18px 4px 14px;border-radius:22px;border:1px solid rgba(var(--gold-rgb),.22);background:linear-gradient(180deg,var(--card-a),var(--card-b))}
+#rankLegendGrid::before{content:"";position:absolute;left:12.5%;right:12.5%;top:40px;height:2px;border-radius:2px;background:linear-gradient(90deg,#c2540f,#1f6fb2,#c9931a,#7b2ff7);opacity:.85}
+.rl{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.rl-badge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 0 4px var(--bg),0 0 18px var(--glow)}
+.rl b{margin-top:10px;font:700 12px 'Sora',sans-serif;color:var(--c1)}
+.rl small{margin-top:3px;font:500 10.5px 'Sora',sans-serif;color:var(--ink-faint)}
+.rl em{margin-top:6px;font:600 10px 'Sora',sans-serif;font-style:normal;color:var(--ink-dim)}
+.rl em:empty{display:none}
+/* highest levels podium */
+.pl-podium{margin:16px 0 0;padding:16px 10px 0;border-radius:22px;border:1px solid rgba(var(--gold-rgb),.25);background:radial-gradient(120% 80% at 50% 0,rgba(var(--gold-rgb),.16),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b));overflow:hidden}
+.pl-podium[hidden]{display:none}
+.pl-pod-t{text-align:center;margin-bottom:16px;font:700 13px 'Sora',sans-serif;color:var(--gold-pale)}
+.pl-pod-g{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end}
+.pl-pod{min-width:0;text-align:center}
+.pl-pod-av{width:54px;height:54px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 18px var(--glow),0 0 0 3px var(--bg),0 0 0 5px var(--m)}
+.pl-pod.f .pl-pod-av{width:66px;height:66px;font-size:30px}
+.pl-pod-n{padding:0 2px;font:600 12px 'Sora',sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-pod-l{margin-top:2px;font:400 26px/1.15 'Anton',sans-serif;color:var(--c1)}
+.pl-pod-r{font:600 10px 'Sora',sans-serif;color:var(--ink-faint)}
+.pl-pod-b{margin-top:10px;height:var(--h);display:grid;place-items:center;border-radius:12px 12px 0 0;border:1px solid color-mix(in srgb,var(--m) 45%,transparent);border-bottom:0;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 34%,transparent),color-mix(in srgb,var(--m) 5%,transparent));font:400 20px 'Anton',sans-serif;color:var(--m)}
+/* tabs follow rank colour */
+#plChips .pl-chip.on{color:var(--cc,var(--gold-pale))}
+#plChips .pl-chip.on::after{background:var(--cc,var(--gold));box-shadow:0 0 12px var(--cg,rgba(var(--gold-rgb),.7))}
+.pp-sh-stats b[data-k=rank]{font-size:14px;letter-spacing:.08em;line-height:24px}
+</style>
+<script id="premium-v9-js">
+window.xiplRosterReady=function(list,getT){
+var esc=window.escapeHtml||function(x){return String(x)},c={};
+list.forEach(function(p){var k=getT(p.level).name;c[k]=(c[k]||0)+1});
+document.querySelectorAll('#rankLegendGrid .rl').forEach(function(e){var n=c[e.dataset.t]||0;e.querySelector('em').textContent=n+(n===1?' player':' players')});
+};
+</script>
+
+<style id="premium-v10">
+#plPodium{display:none!important}
+.rank-legend-note{margin:14px 0 0!important;padding:0!important;border:0!important;background:none!important;font:500 11px/1.6 'Sora',sans-serif!important;color:var(--ink-faint)!important}
+.player-row-avatar>svg,.pl-pod-av>svg,.pp-sh-av>svg{width:50%;height:50%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.pp-sh-av>svg{width:44px;height:44px}
+/* premium card */
+#playersGrid.pp-cards .player-row{grid-template-columns:1fr 1fr!important;grid-template-areas:"slot slot" "av av" "info info" "tier lvl"!important;padding:14px 14px 12px!important}
+#playersGrid.pp-cards .player-row .pr-slot{justify-self:start!important;margin:0 0 10px!important;font:600 11px 'Sora',sans-serif!important;letter-spacing:.05em}
+#playersGrid.pp-cards .player-row-avatar{width:66px!important;height:66px!important;margin:0 auto}
+#playersGrid.pp-cards .player-row-info{margin-top:15px}
+#playersGrid.pp-cards .player-row-name{font:700 15px/1.25 'Sora',sans-serif!important;letter-spacing:0}
+#playersGrid.pp-cards .player-row-ign{margin-top:4px!important;font:500 11px 'Sora',sans-serif!important}
+#playersGrid.pp-cards .player-row-tier,#playersGrid.pp-cards .pr-lvl{margin:15px 0 0!important;padding-top:11px!important;border-top:1px solid rgba(255,255,255,.09)!important;align-self:end}
+#playersGrid.pp-cards .player-row-tier{justify-self:stretch;justify-content:flex-start;gap:7px;width:auto;font:700 11px 'Sora',sans-serif!important;letter-spacing:.06em!important}
+#playersGrid.pp-cards .player-row-tier::before{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--glow);opacity:1}
+#playersGrid.pp-cards .player-row-tier::after{display:none}
+#playersGrid.pp-cards .pr-lvl{justify-self:end;flex-direction:row;align-items:baseline;gap:5px}
+#playersGrid.pp-cards .pr-lvl b{font-size:25px}
+#playersGrid.pp-cards .pr-lvl small{font:600 10px 'Sora',sans-serif;letter-spacing:.08em}
+</style>
+
+<style id="premium-v11">
+/* stats: one glass panel */
+#plStats{gap:0!important;padding:0;border-radius:22px;overflow:hidden;border:1px solid rgba(var(--gold-rgb),.28);background:radial-gradient(120% 120% at 50% 0,rgba(var(--gold-rgb),.14),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b))}
+#plStats .pl-stat{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:18px 6px 15px!important}
+#plStats .pl-stat::after{display:none!important}
+#plStats .pl-stat::before{display:none}
+#plStats .pl-stat:not(:first-child)::before{display:block;content:"";position:absolute;left:0;right:auto;top:22%;bottom:22%;width:1px;height:auto;border-radius:0;background:linear-gradient(transparent,rgba(var(--gold-rgb),.45),transparent);box-shadow:none}
+/* rank ladder: premium medals */
+.pl-sub-eyebrow{margin-top:22px}
+#rankLegendGrid{padding:22px 4px 16px!important;border-color:rgba(var(--gold-rgb),.3)!important;background:radial-gradient(110% 90% at 50% 0,rgba(var(--gold-rgb),.12),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b))!important;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+#rankLegendGrid::before{top:48px!important;background:linear-gradient(90deg,#c2540f,#8ea3c4,#c9931a,#7b2ff7)!important}
+#rankLegendGrid .rl-badge{position:relative;width:52px;height:52px}
+#rankLegendGrid .rl-badge::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--c1) 40%,var(--c2) 72%,var(--c1));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))}
+.rl-badge>svg{width:50%;height:50%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#rankLegendGrid .rl b{margin-top:13px;font-size:13px}
+#rankLegendGrid .rl small{margin-top:4px}
+/* avatar ring = progress to next rank */
+#playersGrid .player-row-avatar::after{inset:-6px!important;background:conic-gradient(var(--c1) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0)!important;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))!important;mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))!important}
+</style>
+<script id="premium-v11-js">
+(function(){var g=document.getElementById('playersGrid');if(!g)return;
+function run(){g.querySelectorAll('.player-row').forEach(function(r){if(r._p)return;r._p=1;var b=r.querySelector('.pr-lvl b'),l=+(b&&b.textContent)||0,f=l>=80?80:l>=70?70:l>=60?60:50;r.style.setProperty('--p',l>=90?1:Math.min(1,Math.max(.1,(l-f+1)/10)))})}
+new MutationObserver(function(){requestAnimationFrame(run)}).observe(g,{childList:true});run()})();
+</script>
+
+<style id="premium-v12">
+/* smoothness: no endless animations, GPU-friendly only */
+.player-row-avatar.tier-premium::after{animation:none!important;transform:none!important;opacity:1!important}
+.player-row{contain:layout style}
+/* profile sheet */
+.pp-sheet-card{touch-action:pan-y;overscroll-behavior:contain}
+.pp-grab{position:absolute;top:9px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:rgba(255,255,255,.22)}
+.pp-nav{position:absolute;top:92px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-dim);cursor:pointer;transition:transform .12s,opacity .2s}
+.pp-nav.p{left:16px}.pp-nav.n{right:16px}
+.pp-nav:active{transform:scale(.9)}
+.pp-nav[disabled]{opacity:.22;pointer-events:none}
+.pp-nav svg{width:18px;height:18px}
+.pp-sh-av::after{background:conic-gradient(var(--c1) calc(var(--p,1)*360deg),rgba(255,255,255,.14) 0)!important}
+.pp-sh-ign{font:600 13px 'Sora',sans-serif!important;display:flex;align-items:center;justify-content:center}
+.pp-sh-ign b{font:700 10px 'Sora',sans-serif!important;letter-spacing:.14em;opacity:.85}
+.pp-sh-stats b{background:linear-gradient(180deg,#fff,var(--c1) 55%,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pp-sh-stats div{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+.pp-sh-next{font:600 12px 'Sora',sans-serif}
+.pp-sh-bar{height:8px}
+.pp-sh-bar i{box-shadow:0 0 12px var(--glow)}
+.pp-sh-ok{border-color:rgba(var(--gold-rgb),.4)!important;background:rgba(var(--gold-rgb),.08)!important;color:var(--gold-pale)!important}
+.pp-sh-ok::before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e9b73c' d='M12 1.8l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.2l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z'/%3E%3Cpath d='M8 12.3l2.7 2.7 5.5-5.6' fill='none' stroke='%231a1204' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.pp-sh-actions button{transition:transform .12s}
+.pp-sh-actions button:active{transform:scale(.97)}
+.pp-sheet-card.swap .pp-sh-av,.pp-sheet-card.swap .pp-sh-name,.pp-sheet-card.swap .pp-sh-ign,.pp-sheet-card.swap .pp-sh-stats{animation:ppSwap .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ppSwap{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.pp-sheet-card.swap *{animation:none!important}}
+</style>
+<script id="premium-v12-js">
+(function(){
+var g=document.getElementById('playersGrid');if(!g)return;
+var cur=null,c,x0,y0,dy=0,drag=false;
+var chev=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>'};
+var COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>',TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function go(d){var n=cur&&cur[d+'ElementSibling'];if(n&&n.classList.contains('player-row'))n.click()}
+function aug(sh){sh._v=1;var k=sh.querySelector('.pp-sheet-card');
+k.insertAdjacentHTML('afterbegin','<i class="pp-grab"></i><button type="button" class="pp-nav p" aria-label="Previous player">'+chev(-1)+'</button><button type="button" class="pp-nav n" aria-label="Next player">'+chev(1)+'</button>');
+k.querySelector('.pp-nav.p').addEventListener('click',function(){go('previous')});
+k.querySelector('.pp-nav.n').addEventListener('click',function(){go('next')});
+}
+g.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.player-row');if(!r)return;cur=r;var sh=document.querySelector('.pp-sheet');if(!sh)return;if(!sh._v)aug(sh);
+var k=sh.querySelector('.pp-sheet-card');k.style.setProperty('--p',r.style.getPropertyValue('--p')||1);
+var p=r.previousElementSibling,n=r.nextElementSibling;
+k.querySelector('.pp-nav.p').disabled=!(p&&p.classList.contains('player-row'));
+k.querySelector('.pp-nav.n').disabled=!(n&&n.classList.contains('player-row'));
+k.classList.remove('swap');void k.offsetWidth;k.classList.add('swap')},true);
+document.addEventListener('touchstart',function(e){c=e.target.closest&&e.target.closest('.pp-sheet-card');if(!c)return;var t=e.touches[0];x0=t.clientX;y0=t.clientY;dy=0;drag=false},{passive:true});
+document.addEventListener('touchmove',function(e){if(!c)return;var t=e.touches[0];dy=t.clientY-y0;if(dy>8&&c.scrollTop<=0&&Math.abs(t.clientX-x0)<dy){drag=true;c.style.animation='none';c.style.transition='none';c.style.transform='translateY('+dy+'px)'}},{passive:true});
+document.addEventListener('touchend',function(e){if(!c)return;var t=e.changedTouches[0],k=c,dx=t.clientX-x0;c=null;
+if(drag){drag=false;k.style.transition='transform .2s cubic-bezier(.2,.8,.2,1)';
+if(dy>110){k.style.transform='translateY(100%)';setTimeout(function(){k.style.transform='';k.style.transition='';k.style.animation='';var x=k.querySelector('.pp-sheet-x');if(x)x.click()},190)}
+else{k.style.transform='';setTimeout(function(){k.style.transition='';k.style.animation=''},210)}return}
+if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(t.clientY-y0)*1.6)go(dx<0?'next':'previous')},{passive:true});
+})();
+</script>
+
+<style id="premium-v13">
+#rankLegendGrid .rl{cursor:pointer;transition:opacity .25s,transform .15s;-webkit-tap-highlight-color:transparent}
+#rankLegendGrid .rl:active{transform:scale(.96)}
+#rankLegendGrid.f .rl:not(.on){opacity:.42}
+#rankLegendGrid .rl.on .rl-badge{box-shadow:0 0 0 4px var(--bg),0 0 26px var(--glow)}
+.rl-hint{margin:10px 0 0;text-align:center;font:500 11px 'Sora',sans-serif;color:var(--ink-faint)}
+#plChips{scroll-margin-top:130px}
+#playersGrid .empty-state{grid-column:1/-1;padding:44px 20px;border-radius:22px;text-align:center;border:1px dashed rgba(var(--gold-rgb),.3);background:radial-gradient(100% 100% at 50% 0,rgba(var(--gold-rgb),.08),transparent 70%);font:500 12.5px/1.6 'Sora',sans-serif;color:var(--ink-dim)}
+#playersGrid .empty-state b{display:block;margin-bottom:6px;font:700 15px 'Sora',sans-serif;color:var(--gold-pale)}
+</style>
+<script id="premium-v13-js">
+(function(){
+var L=document.getElementById('rankLegendGrid'),C=document.getElementById('plChips');if(!L||!C)return;
+function sync(){var o=C.querySelector('.pl-chip.on'),t=o&&o.dataset.tier,f=!!t&&t!=='all';L.classList.toggle('f',f);L.querySelectorAll('.rl').forEach(function(e){e.classList.toggle('on',f&&e.dataset.t===t)})}
+function pick(r){var o=C.querySelector('.pl-chip.on'),same=o&&o.dataset.tier===r.dataset.t,c=C.querySelector('.pl-chip[data-tier="'+(same?'all':r.dataset.t)+'"]');if(!c)return;c.click();sync();C.scrollIntoView({behavior:'smooth',block:'start'})}
+L.querySelectorAll('.rl').forEach(function(e){e.tabIndex=0;e.setAttribute('role','button')});
+L.insertAdjacentHTML('afterend','<p class="rl-hint">Tap a rank to filter the list</p>');
+L.addEventListener('click',function(e){var r=e.target.closest('.rl');if(r)pick(r)});
+L.addEventListener('keydown',function(e){var r=e.target.closest&&e.target.closest('.rl');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(r)}});
+C.addEventListener('click',function(e){if(e.target.closest('.pl-chip')){try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}setTimeout(sync,0)}});
+document.addEventListener('keydown',function(e){var b=document.querySelector('.pp-sheet:not([hidden])');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;var n=b.querySelector('.pp-nav.'+(e.key==='ArrowRight'?'n':'p'));if(n&&!n.disabled)n.click()});
+})();
+</script>
+
+<style id="premium-v14">html,.rc-panel{overflow-anchor:none}.rc-tabs{scroll-margin-top:72px}</style>
+<script id="premium-v14-js">
+(function(){
+var bar=document.querySelector('.rc-tabs');if(!bar)return;
+function dock(){var y=bar.getBoundingClientRect().top;if(y<66)window.scrollTo({top:Math.max(0,window.pageYOffset+y-72),left:0,behavior:'auto'})}
+document.querySelectorAll('.rc-tab').forEach(function(t){t.addEventListener('click',function(){dock();requestAnimationFrame(function(){requestAnimationFrame(dock)})})});
+})();
+</script>
+<script id="premium-v10-js">
+(function(){var g=document.getElementById('playersGrid');if(!g)return;
+function mark(){var rows=[].slice.call(g.querySelectorAll('.player-row'));
+rows.forEach(function(r){var c=r.querySelector('.pr-crown');if(c)c.remove()});
+if(rows.length<3)return;var lv=function(r){var b=r.querySelector('.pr-lvl b');return b?Number(b.textContent)||0:0};
+var max=Math.max.apply(null,rows.map(lv));if(!max)return;
+rows.forEach(function(r){if(lv(r)===max){var c=document.createElement('span');c.className='pr-crown';c.textContent='\u{1F451} TOP LEVEL';r.appendChild(c)}})}
+var t=0,mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){mo.disconnect();mark();mo.observe(g,{childList:true})},120)});
+mo.observe(g,{childList:true});mark()})();
+</script>
+<script id="approval-mail-js">
+/* ===== Approval emails via Google Apps Script (free) =====
+   Paste the Web app URL of each Gmail's script below. The 2nd one is the backup:
+   it is used automatically if the 1st fails or hits its daily limit. */
+var XIPL_MAIL_ENDPOINTS = ['https://script.google.com/macros/s/AKfycbz1XHDydAgfFgthqd8-e8UH1bvlUlbBLlxrJkFyeWt75M-nGr3amdo1iSjG9OjWcXc9/exec', 'https://script.google.com/macros/s/AKfycbw33NsWvgVunCubmksQOTf_xA6O_lxqUPEpnTK9Miu0s2tYWhPx5r_mXfWdzVpnewg6IA/exec'];
+var XIPL_MAIL_SECRET = 'xipl-s12-k7q2';
+function xiplToast(msg, bad) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;max-width:88vw;padding:11px 18px;border-radius:100px;font:700 12px Sora,sans-serif;color:' + (bad ? '#fff' : '#1a1204') + ';background:' + (bad ? '#c0392b' : 'linear-gradient(135deg,#ffe9a8,#e8b43c)') + ';box-shadow:0 12px 30px -10px rgba(0,0,0,.6)';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200);
+}
+async function xiplNotifyApproved(id) {
+    try {
+        var r = await sb.from(TABLE).select('real_name, ign, uid, level, email').eq('id', id).single();
+        var p = r.data;
+        if (!p || !p.email) { xiplToast('Approved. No email saved for this player — message them on WhatsApp.', true); return; }
+        var urls = XIPL_MAIL_ENDPOINTS.filter(function (u) { return u && u.indexOf('PASTE_') !== 0; });
+        if (!urls.length) { xiplToast('Approved. Email not set up yet.', true); return; }
+        for (var i = 0; i < urls.length; i++) {
+            try {
+                var res = await fetch(urls[i], { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ secret: XIPL_MAIL_SECRET, to: p.email, name: p.real_name, ign: p.ign, uid: p.uid, level: p.level }) });
+                var j = await res.json();
+                if (j && j.ok) { xiplToast('Approved. Email sent to ' + p.email + (i ? ' (backup account)' : '')); return; }
+            } catch (e) { console.warn('Mail account ' + (i + 1) + ' failed, trying next', e); }
+        }
+        xiplToast('Approved, but the email could not be sent. Message them on WhatsApp.', true);
+    } catch (e) { console.error(e); }
+}
 </script>
 </body>
 
