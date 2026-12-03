@@ -2451,6 +2451,20 @@ footer .brand-text { font-size: 15px !important; }
 footer .foot-copy { margin: 10px auto 0; font-size: 10.5px; line-height: 1.7; letter-spacing: .04em; color: var(--ink-faint); }
 @media (max-width: 599px) { footer { padding-bottom: max(84px, calc(60px + env(safe-area-inset-bottom))); } }
 </style>
+<style id="smooth-perf">
+/* Performance pass: remove the costliest effects on phones / touch / reduced-motion. Desktop look unchanged. */
+@media (max-width: 900px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .2s !important;
+    scroll-behavior: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html, body { overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+}
+</style>
 </head>
 
 <body>

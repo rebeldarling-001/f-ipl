@@ -10927,7 +10927,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
       function ls(c, v) { try { c.letterSpacing = v + 'px'; } catch (e) { } }
       function fit(c, t, max) { if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; }
       function star(c, cx, cy, R, r) { c.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; c.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } c.closePath(); }
-      function loadImg(src) { return new Promise(function (r) { if (!src) return r(null); var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = src; }); }
+      function loadImg(src) { return new Promise(function (r) { if (!src) return r(null); var L = window.XIPL_LOGOS || {}, key = String(src).replace(/^.*\//, '').replace(/\.[a-z]+$/i, '').toUpperCase(); if (!/^data:/.test(src) && L[key]) src = L[key]; var i = new Image(); if (/^https?:/.test(src)) i.crossOrigin = 'anonymous'; i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = src; }); }
       function logo(c, img, code, color, x, y, sz, win, dim) {
         var cx = x + sz / 2, cy = y + sz / 2, R = sz / 2, g;
         c.save(); c.globalAlpha = dim ? .5 : 1;

@@ -2843,7 +2843,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                 <div class="guide-step-body">
                     <div class="guide-step-title">Profile screenshot</div>
                     <div class="guide-step-desc">Show your name, UID and level clearly.</div>
-                    <img class="guide-step-img" src="sample-profile-shot.png" alt="Example profile screenshot" onerror="this.style.display='none'">
+                    
                 </div>
             </div>
             <div class="guide-step">
@@ -2851,7 +2851,7 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                 <div class="guide-step-body">
                     <div class="guide-step-title">Pay ₹12</div>
                     <div class="guide-step-desc">Pay by GPay, PhonePe or Paytm, then upload the payment screenshot.</div>
-                    <img class="guide-step-img" src="sample-payment-shot.png" alt="Example payment screenshot" onerror="this.style.display='none'">
+                    
                 </div>
             </div>
             <div class="guide-step">
@@ -4625,6 +4625,27 @@ setTimeout(() => { if (!successOverlay.classList.contains('show')) { window.__ca
                     refreshUndoButtonState();
                 }
             });
+        })();
+
+        // ---- LIVE UPDATES: refresh stats + approved list when rows change (no page reload) ----
+        (function setupLiveUpdates(){
+            if (!sb || !sb.channel) return;
+            let t = null;
+            const refreshAll = () => {
+                clearTimeout(t);
+                t = setTimeout(() => {
+                    try { if (typeof refreshRegistrationCap === 'function') refreshRegistrationCap(); } catch (e) {}
+                    try { if (typeof loadRegisteredPlayers === 'function') loadRegisteredPlayers(); } catch (e) {}
+                }, 400);
+            };
+            try {
+                sb.channel('registrations-live')
+                  .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, refreshAll)
+                  .subscribe();
+            } catch (e) { console.warn('Live updates unavailable', e); }
+            // Safety net: also re-sync every 60s and when the tab becomes visible again
+            setInterval(() => { if (!document.hidden) refreshAll(); }, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
         })();
     </script>
 
