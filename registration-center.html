@@ -3648,6 +3648,8 @@ x.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
                     status: 'pending'
                 };
 
+                /* rejected players may register again with the same UID: clear their old rejected row first */
+                try { await sb.rpc('clear_rejected_registration', { p_uid: payload.uid }); } catch (e) { console.warn('clear_rejected_registration skipped', e); }
                 const { error } = await sb.from(TABLE).insert(payload);
                 if (error) throw error;
 
@@ -3677,7 +3679,7 @@ setTimeout(() => { if (!successOverlay.classList.contains('show')) { window.__ca
                     showSubmitMsg('Registrations just filled up — all 40 Play-In slots are taken. Thanks for trying, see you next season!', 'err');
                     refreshRegistrationCap();
                 } else if (err && err.code === '23505') {
-                    showSubmitMsg('This Free Fire UID has already registered for Season 12. If this is a mistake, contact the organizers.', 'err');
+                    showSubmitMsg('This Free Fire UID is already registered for Season 12 and is pending or approved. If this is a mistake, contact the organizers.', 'err');
                 } else if (err && (err.message === 'Failed to fetch' || err.name === 'TypeError')) {
                     showSubmitMsg('Network error — check your connection and try submitting again.', 'err');
                 } else {
@@ -8306,6 +8308,91 @@ if(rs){
 })();
 </script>
 
+
+<style id="xipl-journey-css">
+.jt .jt-fill{animation:none!important;width:var(--jtw,0%)!important;transition:width .9s cubic-bezier(.22,1,.36,1)}
+.jt-step.done .jt-node{border-color:transparent;background:linear-gradient(145deg,var(--gold-pale),var(--gold) 55%,var(--gold-deep));box-shadow:0 6px 16px -6px rgba(var(--gold-rgb),.6)}
+.jt-step.done .jt-node b{color:#1a1204;font-size:15px}
+.jt-step.done .jt-name{color:var(--gold-pale)}
+.jt-step.done .jt-sub{color:var(--ink-dim)}
+.jt[data-state="rejected"] .jt-step:first-child .jt-sub{color:#ff6a5a}
+.jt .jt-step.now .jt-node b{color:#1a1204!important}
+.jt.loading .jt-node{animation:jtLoad .9s ease-in-out infinite alternate}
+@keyframes jtLoad{from{filter:brightness(.6)}to{filter:brightness(1.35)}}
+</style>
+<script id="xipl-journey-js">
+(function(){
+var D=document,LS='xipl_uid',jt=D.querySelector('.jt');
+function get(){try{return localStorage.getItem(LS)||''}catch(e){return''}}
+function put(v){try{v?localStorage.setItem(LS,v):localStorage.removeItem(LS)}catch(e){}}
+/* ---- clean form: no leftover ticks, chips or screenshot previews ---- */
+function cleanForm(){
+  var f=D.getElementById('regForm');if(!f)return;
+  f.querySelectorAll('.pp-ok,.pp-bad,.invalid').forEach(function(e){e.classList.remove('pp-ok','pp-bad','invalid')});
+  f.querySelectorAll('.pp-tick.on').forEach(function(e){e.classList.remove('on')});
+  f.querySelectorAll('.pp-hint').forEach(function(e){e.classList.remove('show');e.textContent=''});
+  f.querySelectorAll('.field-group .show').forEach(function(e){e.classList.remove('show')});
+  f.querySelectorAll('.pp-thumb').forEach(function(e){e.remove()});
+  f.querySelectorAll('.pp-has,.has-file').forEach(function(e){e.classList.remove('pp-has','has-file')});
+  var c=f.querySelector('.rf-lvl');if(c){c.className='rf-lvl';c.textContent=''}
+}
+var rf=D.getElementById('regForm');
+if(rf)rf.addEventListener('reset',function(){setTimeout(cleanForm,30)});
+/* ---- journey steps follow the player's status ---- */
+var steps=jt?[].slice.call(jt.querySelectorAll('.jt-step')):[];
+var NUM=['01','02','03'],SUB=['Squad + ₹12 fee','Admin verifies',"You're locked in"],cur='none';
+function paint(s){
+  if(!jt)return;cur=s;
+  var now=s==='approved'?2:s==='pending'?1:0;
+  jt.classList.remove('loading');jt.setAttribute('data-state',s);
+  jt.style.setProperty('--jtw',(now*50)+'%');
+  steps.forEach(function(el,i){
+    el.classList.toggle('now',i===now);el.classList.toggle('done',i<now);
+    el.querySelector('.jt-node b').textContent=i<now?'✓':NUM[i];
+    var t=SUB[i];
+    if(s==='pending'&&i===1)t='Under review';
+    if(s==='approved'&&i===2)t='You are approved';
+    if(s==='rejected'&&i===0)t='Register again';
+    el.querySelector('.jt-sub').textContent=t;
+  });
+  if(s==='rejected'||s==='none')cleanForm();
+}
+async function refresh(){
+  var uid=get();if(!uid){paint('none');return}
+  if(jt)jt.classList.add('loading');
+  try{
+    if(typeof sb==='undefined'||!sb)throw new Error('no db');
+    var r=await sb.rpc('check_registration',{p_uid:uid});
+    if(r&&r.error)throw r.error;
+    var row=r&&r.data&&(Array.isArray(r.data)?r.data[0]:r.data);
+    if(!row){put('');paint('none');return}
+    paint(row.status==='approved'?'approved':row.status==='rejected'?'rejected':'pending');
+  }catch(e){paint(cur)}
+}
+/* new registration: remember the UID, move to step 2, clean form */
+var prev=window.showRegistrationSuccess;
+if(typeof prev==='function')window.showRegistrationSuccess=function(p){
+  if(p&&p.uid){put(String(p.uid));paint('pending')}
+  var r=prev.apply(this,arguments);cleanForm();return r;
+};
+/* Done: go back to the top of the page, not the bottom */
+function top(){window.scrollTo(0,0);D.documentElement.scrollTop=0;D.body.scrollTop=0}
+D.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#rctDone')){top();setTimeout(top,60);setTimeout(top,250)}
+  if(t.closest('.rc-tab[data-panel="players"]'))refresh();
+  if(t.closest('#rcStatus')){[1200,2600].forEach(function(ms){setTimeout(function(){
+    var o=D.getElementById('rcsOut');if(!o)return;var h=o.innerHTML,u=((D.getElementById('rcsUid')||{}).value||'').trim();
+    if(h.indexOf('rcs-ok')>-1){put(u);paint('approved')}
+    else if(/Pending review/.test(h)){put(u);paint('pending')}
+    else if(/not approved/.test(h)){put(u);paint('rejected')}
+  },ms)})}
+});
+D.addEventListener('visibilitychange',function(){if(!D.hidden)refresh()});
+window.xiplJourney={paint:paint,refresh:refresh};
+refresh();
+})();
+</script>
 </body>
 
 </html>
