@@ -7195,14 +7195,8 @@ var nb=D.createElement('div');nb.className='net-bar';nb.setAttribute('role','sta
 function net(msg,ok){nb.textContent=msg;nb.classList.toggle('ok',!!ok);nb.classList.add('show');clearTimeout(nt);nt=setTimeout(function(){nb.classList.remove('show')},ok?2200:6000)}
 addEventListener('offline',function(){net('You are offline — check your internet')});
 addEventListener('online',function(){net('Back online',true)});
-/* draft autosave for the text fields (this tab only, cleared after submit) */
-if(form){
-var ids=['f_real_name','f_ign','f_uid','f_level','f_whatsapp','f_email'],K='xipl_reg_draft';
-try{var d=JSON.parse(sessionStorage.getItem(K)||'{}');ids.forEach(function(id){var el=D.getElementById(id);if(el&&d[id]&&!el.value){el.value=d[id];el.dispatchEvent(new Event('input',{bubbles:true}))}})}catch(e){}
-var st;form.addEventListener('input',function(){clearTimeout(st);st=setTimeout(function(){try{var o={};ids.forEach(function(id){var el=D.getElementById(id);if(el&&el.value)o[id]=el.value});sessionStorage.setItem(K,JSON.stringify(o))}catch(e){}},400)});
-var so=D.getElementById('successOverlay');
-if(so&&window.MutationObserver)new MutationObserver(function(){if(so.classList.contains('show')){try{sessionStorage.removeItem(K)}catch(e){}}}).observe(so,{attributes:true,attributeFilter:['class']});
-}
+/* no draft autosave: a refresh always opens a clean form */
+try{sessionStorage.removeItem('xipl_reg_draft')}catch(e){}
 })();
 </script>
 <style id="admin-premium">
@@ -8384,13 +8378,178 @@ D.addEventListener('click',function(e){
   if(t.closest('#rcStatus')){[1200,2600].forEach(function(ms){setTimeout(function(){
     var o=D.getElementById('rcsOut');if(!o)return;var h=o.innerHTML,u=((D.getElementById('rcsUid')||{}).value||'').trim();
     if(h.indexOf('rcs-ok')>-1){put(u);paint('approved')}
-    else if(/Pending review/.test(h)){put(u);paint('pending')}
-    else if(/not approved/.test(h)){put(u);paint('rejected')}
+    else if(/Pending review|data-s="pending"/.test(h)){put(u);paint('pending')}
+    else if(/not approved|data-s="rejected"/.test(h)){put(u);paint('rejected')}
   },ms)})}
 });
 D.addEventListener('visibilitychange',function(){if(!D.hidden)refresh()});
 window.xiplJourney={paint:paint,refresh:refresh};
 refresh();
+})();
+</script>
+
+<style id="xipl-check-css">
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.rcs-open{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);margin:6px 20px 18px;min-height:52px;border-radius:16px;border:1px solid rgba(var(--gold-rgb),.45);background:linear-gradient(135deg,rgba(var(--gold-rgb),.16),rgba(var(--gold-rgb),.05));color:var(--gold-pale,#fbe4a6);font:800 12px 'Sora',sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,background .2s}
+.rcs-open:active{transform:scale(.98)}
+.rcs-open svg{width:18px;height:18px;flex:none}
+.empty-state .rcs-open{width:100%;margin:12px 0 0}
+.empty-state small{display:block;margin-top:8px;font-weight:500;color:var(--ink-dim)}
+#rcsModal{position:fixed;inset:0;z-index:10200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,2,1,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#rcsModal.on{display:flex;animation:rcsIn .25s ease both}
+@keyframes rcsIn{from{opacity:0}to{opacity:1}}
+@keyframes rcsUp{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+#rcsModal #rcStatus{position:relative;margin:0;width:min(100%,420px);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;animation:rcsUp .3s cubic-bezier(.2,.9,.3,1) both;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#rcsModal .rcs-h{padding-right:40px}
+.rcs-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(0,0,0,.45);color:var(--gold-pale,#fbe4a6);font-size:14px;cursor:pointer;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){#rcsModal.on,#rcsModal #rcStatus{animation:none}}
+</style>
+<script id="xipl-check-js">
+(function(){
+var D=document,rs=D.getElementById('rcStatus'),g=D.getElementById('playersGrid');if(!rs||!g)return;
+var ov=D.createElement('div');ov.id='rcsModal';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Check your registration');
+var x=D.createElement('button');x.type='button';x.className='rcs-x';x.setAttribute('aria-label','Close');x.textContent='\u2715';
+rs.insertBefore(x,rs.firstChild);ov.appendChild(rs);D.body.appendChild(ov);
+var btn=D.createElement('button');btn.type='button';btn.id='rcsOpen';btn.className='rcs-open';
+btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Check my registration</span>';
+g.parentNode.insertBefore(btn,g);
+function open(uid,go){
+  ov.classList.add('on');D.documentElement.classList.add('overlay-open');
+  var i=D.getElementById('rcsUid');
+  if(i&&uid){i.value=uid}
+  setTimeout(function(){if(go&&uid){var b=D.getElementById('rcsGo');if(b)b.click()}else if(i)i.focus({preventScroll:true})},260);
+}
+function close(){ov.classList.remove('on');D.documentElement.classList.remove('overlay-open')}
+btn.addEventListener('click',function(){open()});
+x.addEventListener('click',close);
+ov.addEventListener('click',function(e){if(e.target===ov)close()});
+D.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+/* after submitting: "Check my status" opens the popup with their UID already checked */
+D.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#rctCheck'))setTimeout(function(){var i=D.getElementById('rcsUid');open(i?i.value.trim():'',true)},520);
+});
+/* UID typed in the players search but not in the approved list: offer the status check */
+var ps=D.getElementById('playersSearch');
+if(ps)ps.addEventListener('input',function(){
+  clearTimeout(ps._h);
+  ps._h=setTimeout(function(){
+    var v=ps.value.trim(),old=D.getElementById('rcsHint');if(old)old.remove();
+    if(!/^\d{8,12}$/.test(v))return;
+    var e=g.querySelector('.empty-state');if(!e)return;
+    var n=D.createElement('small');n.textContent='This list only shows approved players. A new registration is still under review.';
+    var b=D.createElement('button');b.type='button';b.id='rcsHint';b.className='rcs-open';b.textContent='Check status of UID '+v;
+    b.addEventListener('click',function(){open(v,true)});
+    e.appendChild(n);e.appendChild(b);
+  },500);
+});
+window.xiplCheck={open:open,close:close};
+/* a refresh or return to the page always starts with an empty form */
+var rf=D.getElementById('regForm');
+addEventListener('pageshow',function(){if(rf)rf.reset()});
+})();
+</script>
+
+<style id="xipl-status-css">
+.xs-load{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0 10px;color:var(--ink-dim);font:600 12.5px 'Sora',sans-serif}
+.xs-spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(var(--gold-rgb),.2);border-top-color:var(--gold,#f0b93d);animation:xsSpin .8s linear infinite}
+@keyframes xsSpin{to{transform:rotate(360deg)}}
+.xs-card{position:relative;margin-top:16px;padding:22px 16px 16px;border-radius:20px;text-align:center;border:1px solid rgba(var(--gold-rgb),.35);background:radial-gradient(120% 80% at 50% 0,rgba(var(--gold-rgb),.14),transparent 70%),rgba(8,5,3,.6);animation:xsRise .55s cubic-bezier(.2,.9,.3,1) both;overflow:hidden}
+@keyframes xsRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.xs-ico{position:relative;width:74px;height:74px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(var(--gold-rgb),.12);border:1.5px solid rgba(var(--gold-rgb),.5);color:var(--gold-pale,#fbe4a6)}
+.xs-ico svg{width:34px;height:34px}
+.xs-ico::before,.xs-ico::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1.5px solid currentColor;opacity:0;animation:xsPing 2.4s ease-out infinite}
+.xs-ico::after{animation-delay:1.2s}
+@keyframes xsPing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.xs-pend .xs-ico svg{animation:xsFlip 3.2s ease-in-out infinite}
+@keyframes xsFlip{0%,55%{transform:rotate(0)}85%,100%{transform:rotate(180deg)}}
+.xs-t{margin:0;font:800 19px/1.2 'Sora',sans-serif;letter-spacing:.02em;color:var(--gold-pale,#fbe4a6)}
+.xs-hi{margin:0 0 4px;font:700 11px 'Sora',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim)}
+.xs-p{margin:8px 0 0;font:500 12.5px/1.55 'Sora',sans-serif;color:var(--ink-dim)}
+.xs-p b{color:var(--ink,#f4ecd8)}
+.xs-chip{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:100px;border:1px solid rgba(var(--gold-rgb),.4);background:rgba(var(--gold-rgb),.1);font:800 11px 'Space Mono',monospace;letter-spacing:.08em;color:var(--gold-pale,#fbe4a6)}
+.xs-steps{display:flex;margin:18px 0 2px;padding:0;list-style:none}
+.xs-steps li{position:relative;flex:1;font:700 9px 'Sora',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint,#6b5f4c)}
+.xs-steps li::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:2px;background:rgba(var(--gold-rgb),.2)}
+.xs-steps li:first-child::before{display:none}
+.xs-steps li.d::before,.xs-steps li.n::before{background:var(--gold,#f0b93d)}
+.xs-steps i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin:0 auto 6px;border-radius:50%;border:2px solid rgba(var(--gold-rgb),.3);background:#0b0805;font:900 11px/1 'Sora',sans-serif;font-style:normal;color:#1a1204}
+.xs-steps .d{color:var(--gold-pale,#fbe4a6)}.xs-steps .d i{background:var(--gold,#f0b93d);border-color:var(--gold,#f0b93d)}
+.xs-steps .n{color:var(--ink,#f4ecd8)}.xs-steps .n i{border-color:var(--gold,#f0b93d);animation:xsGlow 1.6s ease-in-out infinite}
+.xs-steps .n i::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold,#f0b93d)}
+@keyframes xsGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--gold-rgb),.55)}50%{box-shadow:0 0 0 7px rgba(var(--gold-rgb),0)}}
+.xs-rej{border-color:rgba(255,96,80,.55);background:radial-gradient(120% 80% at 50% 0,rgba(255,68,51,.16),transparent 70%),rgba(8,5,3,.6);animation:xsRise .55s cubic-bezier(.2,.9,.3,1) both,xsShake .5s ease .5s 1}
+@keyframes xsShake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.xs-rej .xs-ico{color:#ff6a5a;background:rgba(255,68,51,.12);border-color:rgba(255,96,80,.6)}
+.xs-rej .xs-t{color:#ffb4aa}
+.xs-nf .xs-ico{color:var(--ink-dim)}
+.xs-act{display:block;width:100%;margin-top:16px;min-height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--gold-pale,#fbe4a6),var(--gold,#f0b93d) 55%,var(--gold-deep,#b3811f));color:#1a1204;font:800 12px 'Sora',sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;transition:transform .15s}
+.xs-act:active{transform:scale(.97)}
+/* approved: animated tick + sparkles on the existing pass result */
+.rcs-ok.xs-enh{position:relative;align-items:center;text-align:center;padding:22px 14px 16px;border-color:rgba(70,224,138,.5);background:radial-gradient(120% 90% at 50% 0,rgba(70,224,138,.16),transparent 70%),rgba(8,5,3,.6);animation:xsRise .55s cubic-bezier(.2,.9,.3,1) both;overflow:hidden}
+.rcs-ok.xs-enh b{font-size:18px;letter-spacing:.06em;color:#7dffb0}
+.xs-tick{position:relative;width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:rgba(70,224,138,.14);border:2px solid #46e08a;display:flex;align-items:center;justify-content:center;animation:xsPop .6s cubic-bezier(.2,1.4,.4,1) .15s both}
+.xs-tick svg{width:30px;height:30px;stroke:#7dffb0;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:xsDraw .5s ease .55s forwards}
+@keyframes xsDraw{to{stroke-dashoffset:0}}
+@keyframes xsPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.xs-spk{position:absolute;left:50%;top:44px;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--gold-pale,#fbe4a6);box-shadow:0 0 8px 1px rgba(var(--gold-rgb),.8);opacity:0;animation:xsSpk 1.3s ease-out .5s forwards;pointer-events:none}
+@keyframes xsSpk{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.rcs-prev{animation:xsRise .7s cubic-bezier(.2,.9,.3,1) .25s both}
+.rcs-sw,#rcsDl{animation:xsRise .6s ease .45s both}
+@media (prefers-reduced-motion:reduce){.xs-card,.xs-rej,.rcs-ok.xs-enh,.xs-tick,.xs-tick svg,.xs-ico::before,.xs-ico::after,.xs-pend .xs-ico svg,.xs-spk,.rcs-prev,.rcs-sw,#rcsDl{animation:none!important}.xs-tick svg{stroke-dashoffset:0}}
+/* general smoothness */
+button,.rc-tab,.admin-filter,.pl-sort{transition:transform .15s ease,background .25s ease,box-shadow .25s ease,color .25s ease}
+button:active,.rc-tab:active{transform:scale(.97)}
+</style>
+<script id="xipl-status-js">
+(function(){
+var D=document,out=D.getElementById('rcsOut');if(!out)return;
+var lastRow=null;
+try{if(typeof sb!=='undefined'&&sb&&sb.rpc){var orig=sb.rpc.bind(sb);sb.rpc=function(n,a,o){var q=orig(n,a,o);if(n!=='check_registration')return q;
+  return Promise.resolve(q).then(function(r){try{var d=r&&r.data;lastRow=d?(Array.isArray(d)?d[0]:d):null}catch(e){lastRow=null}return r})}}}catch(e){}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function who(){var n=lastRow&&(lastRow.real_name||lastRow.ign);return n?esc(String(n).trim().split(/\s+/)[0]):''}
+var ICON={
+ pend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 3 6 5 9-2 3-5 4-5 9M17 3c0 5-3 6-5 9 2 3 5 4 5 9"/></svg>',
+ rej:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ nf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M9 9l4 4M13 9l-4 4"/></svg>'};
+function pend(){
+  var n=lastRow&&lastRow.slot_no,cap=(typeof REGISTRATION_CAP!=='undefined'&&REGISTRATION_CAP)||40,w=who();
+  return '<div class="xs-card xs-pend" data-s="pending"><div class="xs-ico">'+ICON.pend+'</div>'+(w?'<p class="xs-hi">Hi '+w+'</p>':'')+'<h3 class="xs-t">Still pending</h3>'
+  +'<p class="xs-p">Your registration is <b>received</b> and the admins are reviewing it. Please check again a little later.</p>'
+  +(n?'<span class="xs-chip">ENTRY '+(n<10?'0'+n:n)+' / '+cap+'</span>':'')
+  +'<ol class="xs-steps"><li class="d"><i>\u2713</i>Received</li><li class="n"><i></i>In review</li><li><i></i>Decision</li></ol></div>';
+}
+function rej(){var w=who();
+  return '<div class="xs-card xs-rej" data-s="rejected"><div class="xs-ico">'+ICON.rej+'</div>'+(w?'<p class="xs-hi">Hi '+w+'</p>':'')+'<h3 class="xs-t">Rejected by admin</h3>'
+  +'<p class="xs-p">The admins could not approve this registration. Common reasons: <b>unclear profile screenshot, payment not verified, wrong UID or level below 50</b>.</p>'
+  +'<p class="xs-p">You can register again with the same UID.</p><button type="button" class="xs-act" data-go="register">Register again</button></div>';
+}
+function nf(){return '<div class="xs-card xs-nf" data-s="none"><div class="xs-ico">'+ICON.nf+'</div><h3 class="xs-t">No registration found</h3><p class="xs-p">Check the UID number once more, or register now if you have not yet.</p><button type="button" class="xs-act" data-go="register">Register now</button></div>'}
+function approved(ok){
+  ok.classList.add('xs-enh');
+  var t=D.createElement('div');t.className='xs-tick';t.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  ok.insertBefore(t,ok.firstChild);
+  for(var i=0;i<12;i++){var a=i/12*6.283,d=70+Math.random()*30,e=D.createElement('i');e.className='xs-spk';
+    e.style.setProperty('--x',Math.round(Math.cos(a)*d)+'px');e.style.setProperty('--y',Math.round(Math.sin(a)*d)+'px');ok.appendChild(e)}
+  var sp=ok.querySelector('span');if(sp)sp.textContent="You're in. Your official pass is ready.";
+}
+function enhance(){
+  if(out.querySelector('.xs-card,.xs-load,.rcs-ok.xs-enh'))return;
+  var ok=out.querySelector('.rcs-ok');if(ok){approved(ok);return}
+  if(out.querySelector('.rcs-pend')){out.innerHTML=pend();return}
+  var m=out.querySelector('.rcs-msg');if(!m)return;var t=m.textContent;
+  if(/Checking/.test(t))out.innerHTML='<div class="xs-load"><div class="xs-spin"></div>Checking your registration\u2026</div>';
+  else if(/not approved/.test(t))out.innerHTML=rej();
+  else if(/No registration found/.test(t))out.innerHTML=nf();
+}
+if(window.MutationObserver)new MutationObserver(enhance).observe(out,{childList:true});
+D.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.xs-act[data-go]');if(!b)return;
+  if(window.xiplCheck)window.xiplCheck.close();
+  var tab=D.querySelector('.rc-tab[data-panel="'+b.getAttribute('data-go')+'"]');if(tab)tab.click();
+  setTimeout(function(){window.scrollTo(0,0)},120);
+});
 })();
 </script>
 </body>
