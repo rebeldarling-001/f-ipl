@@ -6395,16 +6395,18 @@ function xiplNotice(o) {
 function xiplToast(msg, bad) { xiplNotice({ kind: bad ? 'bad' : 'ok', title: msg }); }
 async function xiplNotifyApproved(id) {
     try {
-        var r = await sb.from(TABLE).select('real_name, ign, uid, level, email').eq('id', id).single();
+        var r = await sb.from(TABLE).select('real_name, ign, uid, level, email, slot_no').eq('id', id).single();
         var p = r.data;
         if (!p || !p.email) { xiplNotice({ kind: 'warn', title: 'Player approved', note: 'No email saved for this player — message them on WhatsApp.' }); return; }
         var list = XIPL_MAIL_ENDPOINTS.filter(function (e) { return e && e.url && e.url.indexOf('PASTE_') !== 0; });
         if (!list.length) { xiplNotice({ kind: 'warn', title: 'Player approved', note: 'Email is not set up yet.' }); return; }
+        var passB64 = '';
+        try { if (window.xiplMakePassB64) passB64 = await window.xiplMakePassB64(p); } catch (e) { passB64 = ''; }
         var errs = [];
         for (var i = 0; i < list.length; i++) {
             try {
                 var res = await fetch(list[i].url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ secret: XIPL_MAIL_SECRET, to: p.email, name: p.real_name, ign: p.ign, uid: p.uid, level: p.level }) });
+                    body: JSON.stringify({ secret: XIPL_MAIL_SECRET, to: p.email, name: p.real_name, ign: p.ign, uid: p.uid, level: p.level, pass: passB64 }) });
                 var j = await res.json();
                 if (j && j.ok) {
                     var rows = [['Player', p.ign || p.real_name || '—'], ['Emailed to', p.email], ['Sent from', 'FREEFIREXIPL · ' + list[i].sender]];
@@ -9164,6 +9166,15 @@ rs.addEventListener('click',function(e){
 },true);
 rs.addEventListener('keydown',function(e){if(e.target===inp&&e.key==='Enter'){e.stopPropagation();e.preventDefault();check(false)}},true);
 inp.addEventListener('input',function(){var v=inp.value.replace(/\D/g,'');if(v!==inp.value)inp.value=v});
+/* used by the admin approval email: draws the default gold pass, returns a small JPEG as base64 (or '' on failure) */
+window.xiplMakePassB64=async function(row){
+ try{
+  var c=await drawPass(row,'gold','bg');if(!c)return'';
+  var o=D.createElement('canvas');o.width=864;o.height=1080;var g=o.getContext('2d');
+  g.fillStyle='#070605';g.fillRect(0,0,864,1080);g.drawImage(c,0,0,864,1080);
+  var u=o.toDataURL('image/jpeg',.86);var i=u.indexOf(',');return i>0?u.slice(i+1):'';
+ }catch(e){console.warn('pass image failed',e);return''}
+};
 })();
 </script>
 
