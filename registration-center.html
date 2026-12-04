@@ -6410,6 +6410,7 @@ async function xiplNotifyApproved(id) {
                 var j = await res.json();
                 if (j && j.ok) {
                     var rows = [['Player', p.ign || p.real_name || '—'], ['Emailed to', p.email], ['Sent from', 'FREEFIREXIPL · ' + list[i].sender]];
+                    rows.push(['Pass image', !passB64 ? 'NOT created (old page or draw failed)' : (j.attached ? 'Attached' : 'Created but script did not attach — update script')]);
                     xiplNotice({ kind: i ? 'warn' : 'ok', title: 'Approved — email sent', rows: rows,
                         note: i ? 'Sent through the backup account (' + (errs[0] || 'primary unavailable') + ').' : '' });
                     return;
