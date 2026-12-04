@@ -6395,11 +6395,12 @@ function xiplNotice(o) {
 function xiplToast(msg, bad) { xiplNotice({ kind: bad ? 'bad' : 'ok', title: msg }); }
 async function xiplNotifyApproved(id) {
     try {
-        var r = await sb.from(TABLE).select('real_name, ign, uid, level, email, slot_no').eq('id', id).single();
+        var r = await sb.from(TABLE).select('real_name, ign, uid, level, email').eq('id', id).single();
         var p = r.data;
         if (!p || !p.email) { xiplNotice({ kind: 'warn', title: 'Player approved', note: 'No email saved for this player — message them on WhatsApp.' }); return; }
         var list = XIPL_MAIL_ENDPOINTS.filter(function (e) { return e && e.url && e.url.indexOf('PASTE_') !== 0; });
         if (!list.length) { xiplNotice({ kind: 'warn', title: 'Player approved', note: 'Email is not set up yet.' }); return; }
+        try { var sr = await sb.rpc('check_registration', { p_uid: p.uid }); var srow = sr && sr.data && (Array.isArray(sr.data) ? sr.data[0] : sr.data); if (srow && srow.slot_no) p.slot_no = srow.slot_no; } catch (e) { /* slot is optional on the pass */ }
         var passB64 = '';
         try { if (window.xiplMakePassB64) passB64 = await window.xiplMakePassB64(p); } catch (e) { passB64 = ''; }
         var errs = [];
