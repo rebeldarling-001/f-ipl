@@ -3866,15 +3866,16 @@ setTimeout(() => { if (!successOverlay.classList.contains('show')) { window.__ca
             }
             playersGrid.innerHTML = list.map((p, idx) => {
                 const hasPhoto = !!p.profile_screenshot_url;
-                const rowAttrs = hasPhoto
+                const rowAttrs = (hasPhoto
                     ? `data-full="${escapeHtml(p.profile_screenshot_url)}" data-name="${escapeHtml(p.real_name)}"`
-                    : '';
+                    : '') + ` data-uid="${escapeHtml(p.uid == null ? '' : p.uid)}"`;
                 const tier = getRankTier(p.level);
                 const avatarStyle = `background: radial-gradient(circle at 35% 30%, ${tier.c1}, ${tier.c2}); box-shadow: 0 3px 8px rgba(0,0,0,0.35), 0 0 14px ${tier.glow}; --tier-ring: ${tier.glow};`;
                 const slot = String(p._slot || idx + 1).padStart(2, '0');
                 return `
                 <div class="player-row pr-${tier.name.toLowerCase()} ${hasPhoto ? 'has-photo' : ''}" ${rowAttrs} style="--i:${idx}; --c1:${tier.c1}; --c2:${tier.c2}; --glow:${tier.glow};">
                     <div class="pr-slot">#${slot}</div>
+                    <div class="pr-rule" aria-hidden="true"></div>
                     <div class="player-row-avatar${tier.premium ? ' tier-premium' : ''}" style="${avatarStyle}">${tier.emoji}${hasPhoto ? `<span class="pr-cam">${PL_CAM}</span>` : ''}</div>
                     <div class="player-row-info">
                         <div class="player-row-name">${escapeHtml(p.real_name)}</div>
@@ -7719,10 +7720,12 @@ function build(k){
   var sub=el('p','xf-sub');sub.textContent='Registered player';
   k.querySelector('.pp-sh-name').after(sub);
   var pass=el('div','xf-pass');
-  pass.innerHTML='<div class="xf-row"><span>In-game name</span><b data-f="ign"></b></div><div class="xf-row"><span>Level</span><b data-f="lvl"></b></div><div class="xf-row"><span>Rank</span><b class="rk" data-f="rank"></b></div><div class="xf-row"><span>Play-In spot</span><b class="sp" data-f="spot"></b></div><div class="xf-row"><span>Status</span><b class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>Confirmed</b></div>';
+  pass.innerHTML='<div class="xf-row"><span>In-game name</span><b data-f="ign"></b></div><div class="xf-row"><span>Level</span><b data-f="lvl"></b></div><div class="xf-row"><span>Rank</span><b class="rk" data-f="rank"></b></div><div class="xf-row pp-uidrow" role="button" tabindex="0" aria-label="Copy UID"><span>UID</span><b class="pp-uid" data-f="uid"></b></div><div class="xf-row"><span>Status</span><b class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>Confirmed</b></div>';
   var cap=el('p','xf-cap');cap.textContent='Verified by the tournament admin';pass.after(cap);
   sub.after(pass);
+  var chip=el('div','pp-slotchip');chip.innerHTML='<small>Slot</small><b data-f="slot"></b>';k.insertBefore(chip,k.firstChild);
 }
+var curRow=null;
 function fill(){
   var sh=document.querySelector('.pp-sheet');if(!sh)return;var k=sh.querySelector('.pp-sheet-card');if(!k)return;build(k);
   var cap=(typeof REGISTRATION_CAP!=='undefined'&&REGISTRATION_CAP)||40;
@@ -7731,10 +7734,26 @@ function fill(){
   set('ign',(k.querySelector('.pp-sh-ign span')||{}).textContent||'');
   set('lvl',(k.querySelector('[data-k=lvl]')||{}).textContent||'');
   set('rank',(k.querySelector('[data-k=rank]')||{}).textContent||'');
-  set('spot','#'+(slot<10?'0':'')+slot);
+  set('slot','#'+(slot<10?'0':'')+slot);
+  var u=curRow&&curRow.dataset?String(curRow.dataset.uid||'').trim():'';
+  set('uid',u||'\u2014');
+  var ur=k.querySelector('.pp-uidrow');if(ur)ur.classList.toggle('no-uid',!u);
   var cb=k.querySelector('.xs-copy');if(cb)cb.remove();
 }
-if(g)g.addEventListener('click',function(e){if(!(e.target.closest&&e.target.closest('.player-row')))return;fill();requestAnimationFrame(fill)},true);
+if(g)g.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.player-row');if(!r)return;curRow=r;fill();requestAnimationFrame(fill)},true);
+/* tap the UID row to copy it */
+(function(){
+  function copy(row){
+    var v=((row.querySelector('.pp-uid')||{}).textContent||'').trim();if(!v||v==='\u2014')return;
+    var lab=row.querySelector('span');if(!lab)return;
+    function ok(){lab.textContent='Copied \u2713';row.classList.add('copied');try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+      clearTimeout(row._t);row._t=setTimeout(function(){lab.textContent='UID';row.classList.remove('copied')},1300)}
+    function fb(){var t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+    try{navigator.clipboard.writeText(v).then(ok,fb)}catch(e){fb()}
+  }
+  document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.pp-uidrow');if(r)copy(r)});
+  document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var r=e.target.closest&&e.target.closest('.pp-uidrow');if(r){e.preventDefault();copy(r)}});
+})();
 /* pause looping animations that are off-screen so scrolling and tab changes stay smooth */
 if('IntersectionObserver' in window){
   var io=new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('xf-off',!en.isIntersecting)})},{rootMargin:'80px'});
@@ -8194,6 +8213,9 @@ async function save(){
 /* ---------- thank-you screen after submit (premium, no pass) ---------- */
 var THX_BASE='https://rebeldarling-001.github.io/f-ipl/thanks/',THX_COUNT=17;
 function rndThx(){var n=1+Math.floor(Math.random()*THX_COUNT);return THX_BASE+'thx-'+(n<10?'0':'')+n+'.jpg'}
+/* warm one hero image in the background so it is already cached when the thank-you screen opens */
+var thxPre=null;function thxWarm(){var u=rndThx(),i=new Image();i.onload=function(){thxPre=u};i.src=u}
+(window.requestIdleCallback||function(f){setTimeout(f,1500)})(thxWarm);
 var THX_WORDS=['Thank you','धन्यवाद','நன்றி','ధన్యవాదాలు','ಧನ್ಯವಾದ','നന്ദി','ধন্যবাদ'];
 var TH=null,lastUid='',thxTimer=0,thxIdx=0;
 function thxFit(){var w=$('rctWord'),b=w&&w.parentNode;if(!w||!b)return;var fs=56,max=b.clientWidth-8;w.style.fontSize=fs+'px';while(w.scrollWidth>max&&fs>24){fs-=2;w.style.fontSize=fs+'px'}}
@@ -8202,7 +8224,7 @@ function thanks(){
   if(TH)return TH;
   TH=D.createElement('div');TH.id='rcThanks';TH.setAttribute('role','dialog');TH.setAttribute('aria-modal','true');TH.setAttribute('aria-label','Registration received');
   var emb='';for(var i=0;i<12;i++){var s=2+Math.random()*3.5;emb+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;animation-duration:'+(7+Math.random()*7).toFixed(1)+'s;animation-delay:'+(Math.random()*7).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}
-  TH.innerHTML='<img class="thx-bg" id="rctHero" alt="">'
+  TH.innerHTML='<div class="thx-art" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="thxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#f0b93d"/><stop offset="1" stop-color="#9a6a14"/></linearGradient></defs><path fill="url(#thxG)" d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></div><img class="thx-bg" id="rctHero" alt="">'
   +'<div class="thx-glow"></div><div class="thx-shade"></div><div class="thx-embers">'+emb+'</div><div class="thx-frame"></div>'
   +'<div class="thx-wrap"><div class="thx-in">'
   +'<div class="thx-k thx-r" style="--d:.15s"><i></i>Successfully registered</div>'
@@ -8219,7 +8241,7 @@ function thanks(){
   +'<div class="thx-b thx-r" style="--d:.85s"><button type="button" class="rct-x" id="rctDone">Done</button><button type="button" class="rct-go" id="rctCheck">Check my status</button></div>'
   +'</div></div>';
   D.body.appendChild(TH);
-  $('rctHero').addEventListener('error',function(){TH.classList.add('noimg')});
+  $('rctHero').addEventListener('error',function(){var n=+this.dataset.try||0;this.dataset.try=n+1;if(n<2)this.src=rndThx();else TH.classList.add('noimg')});
   function close(){TH.classList.remove('on');D.body.style.overflow='';clearInterval(thxTimer);thxTimer=0}
   $('rctDone').addEventListener('click',close);
   $('rctCheck').addEventListener('click',function(){
@@ -8246,7 +8268,7 @@ window.showRegistrationSuccess=function(p){
   $('rctCap').textContent=CAP();
   $('rctTick').classList.remove('on');
   var h=$('rctHero');h.classList.remove('ready');el.classList.remove('noimg');
-  h.onload=function(){h.classList.add('ready')};h.src=rndThx();
+  h.dataset.try=0;h.onload=function(){h.classList.add('ready')};h.src=thxPre||rndThx();if(thxPre){thxPre=null;setTimeout(thxWarm,2500)}
   thxIdx=0;var w=$('rctWord');w.textContent=THX_WORDS[0];w.classList.remove('out');
   el.classList.add('on');D.body.style.overflow='hidden';thxFit();
   clearInterval(thxTimer);thxTimer=setInterval(thxSwap,2300);
@@ -8917,18 +8939,18 @@ function approvedHtml(r){
  return'<div class="pz-ap" data-s="approved" style="--tc:'+TEAMS[style].g+'"><div class="pz-aura"></div><div class="pz-dust" aria-hidden="true">'+dust+'</div>'
  +'<div class="pz-top pz-st" style="--d:.05s"><span class="pz-okdot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Approved</b><em>Season 12</em></div>'
  +'<p class="pz-wel pz-st" style="--d:.25s">'+(w?'Welcome to the squad, '+w+'!':'Welcome to the squad!')+'<small>You\u2019re in. Your official pass is ready.</small></p>'
- +'<div class="pz-pw" id="pzPw"><div class="pz-pass busy" id="pzPass" style="--d:.5s"><img id="pzImg" alt="Your official FREEFIREXIPL Season 12 pass"><i class="pz-holo"></i></div></div>'
-   +'<p class="pz-cap pz-st" style="--d:1.65s">Pass theme</p>'
+ +'<div class="pz-pw" id="pzPw"><div class="pz-pass busy" id="pzPass" style="--d:.08s"><img id="pzImg" alt="Your official FREEFIREXIPL Season 12 pass"><i class="pz-holo"></i></div></div>'
+   +'<p class="pz-cap pz-st" style="--d:.7s">Pass theme</p>'
  +'<div class="pz-sws" id="pzSws" role="group" aria-label="Pass theme">'+sws+'</div>'
- +'<div class="pz-seg pz-st" style="--d:1.9s" id="pzSeg" role="group" aria-label="What the theme changes"><button type="button" data-m="bg" class="'+(mode==='bg'?'on':'')+'">Background only</button><button type="button" data-m="full" class="'+(mode==='full'?'on':'')+'">Full card</button></div>'
- +'<div class="pz-btns'+(canShare?' two':'')+' pz-st" style="--d:2s"><button type="button" class="pz-btn main" id="pzDl">Download pass</button>'+(canShare?'<button type="button" class="pz-btn ghost" id="pzSh">Share</button>':'')+'</div>'
- +'<div class="pz-mini pz-st" style="--d:2.1s"><button type="button" id="pzCopy">Copy UID</button><button type="button" id="pzReplay">Replay \u2726</button></div>'
+ +'<div class="pz-seg pz-st" style="--d:.8s" id="pzSeg" role="group" aria-label="What the theme changes"><button type="button" data-m="bg" class="'+(mode==='bg'?'on':'')+'">Background only</button><button type="button" data-m="full" class="'+(mode==='full'?'on':'')+'">Full card</button></div>'
+ +'<div class="pz-btns'+(canShare?' two':'')+' pz-st" style="--d:.9s"><button type="button" class="pz-btn main" id="pzDl">Download pass</button>'+(canShare?'<button type="button" class="pz-btn ghost" id="pzSh">Share</button>':'')+'</div>'
+ +'<div class="pz-mini pz-st" style="--d:1s"><button type="button" id="pzCopy">Copy UID</button><button type="button" id="pzReplay">Replay \u2726</button></div>'
  +'<p class="pz-sr" role="status">Approved. Your official pass is ready.</p></div>';
 }
 function celebrate(r){
  show(approvedHtml(r));
- setTimeout(function(){confetti(TEAMS[style].g)},900);
- setTimeout(function(){chime()},900);
+ setTimeout(function(){confetti(TEAMS[style].g)},450);
+ setTimeout(function(){chime()},450);
  buzz([40,60,40,60,120]);
  repaint(true);
 }
@@ -8945,6 +8967,12 @@ function copyUid(btn){
 
 /* ---------- pass image ---------- */
 function loadImg(src){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
+/* caches: fonts + team logos are prepared in the background so the pass can paint at once */
+var LC={};function logo(q){var L=window.XIPL_LOGOS||{};if(!L[q])return Promise.resolve(null);return LC[q]||(LC[q]=loadImg(L[q]))}
+var fontsP=null;function warmFonts(){if(fontsP)return fontsP;
+ var f=Promise.all([D.fonts.load('400 100px "Anton"'),D.fonts.load('700 30px "Sora"'),D.fonts.load('800 30px "Sora"'),D.fonts.load('800 30px "Space Mono"')]).catch(function(){});
+ return fontsP=Promise.race([f,new Promise(function(r){setTimeout(r,1200)})])}
+(window.requestIdleCallback||function(f){setTimeout(f,350)})(function(){warmFonts();['CSK','MI','RCB','KKR','DC','PBKS','RR','SRH'].forEach(logo)});
 function rrect(x,X,Y,w,h,r){if(x.roundRect){x.beginPath();x.roundRect(X,Y,w,h,r)}else{x.beginPath();x.rect(X,Y,w,h)}}
 function grad(x,X,Y,w,h,deg,stops){var a=deg*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),len=Math.abs(w*dx)+Math.abs(h*dy),cx=X+w/2,cy=Y+h/2;
  var g=x.createLinearGradient(cx-dx*len/2,cy-dy*len/2,cx+dx*len/2,cy+dy*len/2);stops.forEach(function(s){g.addColorStop(s[0],s[1])});return g}
@@ -8952,7 +8980,7 @@ function octa(x,X,Y,w,h){var a=w*.06,b=h*.06;x.beginPath();x.moveTo(X,Y+b);x.lin
 function seeded(s){return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
 async function drawPass(d,k,md){
  var W=1080,H=1350,c=D.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
- try{await Promise.all([D.fonts.load('400 100px "Anton"'),D.fonts.load('700 30px "Sora"'),D.fonts.load('800 30px "Sora"'),D.fonts.load('800 30px "Space Mono"')])}catch(e){}
+ try{await warmFonts()}catch(e){}
  var BEB='"Anton","Bebas Neue",Impact,"Arial Narrow",sans-serif',SORA='"Sora","Segoe UI",Arial,sans-serif',MONO='"Space Mono","Courier New",monospace';
  function T(t,X,Y,font,fill,al,ls){x.font=font;x.fillStyle=fill;x.textAlign=al||'center';x.textBaseline='alphabetic';try{x.letterSpacing=(ls||0)+'px'}catch(e){}
   var ox=(al==='center'||!al)?(ls||0)/2:(al==='right'?(ls||0):0);x.fillText(t,X+ox,Y);try{x.letterSpacing='0px'}catch(e){}}
@@ -8993,7 +9021,7 @@ async function drawPass(d,k,md){
  /* ---- ticket + team logos ---- */
  var PW=540,PH=Math.round(PW/.78),PX=(W-PW)/2,PY=484,unit=PW/14.75;
  var L=window.XIPL_LOGOS||{},lf=['CSK','MI','RCB','KKR'],rt=['DC','PBKS','RR','SRH'];
- var imgs=await Promise.all(lf.concat(rt).map(function(q){return L[q]?loadImg(L[q]):Promise.resolve(null)}));
+ var imgs=await Promise.all(lf.concat(rt).map(function(q){return logo(q)}));
  var ringC=isG?acc:mix(glow,'#ffffff',.22);
  [150,W-150].forEach(function(lx){x.fillStyle=ra(ringC,.28);x.fillRect(lx-1,PY+30,2,PH-60)});
  imgs.forEach(function(im,i){var lx=i<4?150:W-150,ly=PY+62+(i%4)*((PH-124)/3),r=58;
@@ -9027,27 +9055,33 @@ async function drawPass(d,k,md){
  T('FREEFIREXIPL  \u00B7  SEASON 12 PLAY-INS',W/2,PY+PH+78,'700 24px '+SORA,md2,'center',8);
  return c;
 }
+var passCanvas=null,passBlobP=null,pre=null;
+function getBlob(){if(!passCanvas)return Promise.resolve(null);if(!passBlobP){var c=passCanvas;passBlobP=new Promise(function(r){try{c.toBlob(r,'image/png')}catch(e){r(null)}})}return passBlobP}
 async function repaint(first){
  var d=cur.row;if(!d)return;
- var box=$('pzPass'),img=$('pzImg');if(!box||!img)return;
+ var box=$('pzPass');if(!box)return;
  var my=++passTok;box.classList.add('busy');var apx=out.querySelector('.pz-ap');if(apx)apx.style.setProperty('--tc',TEAMS[style].g);
  try{
-  var c=await drawPass(d,style,mode);if(my!==passTok)return;
-  var blob=await new Promise(function(r){c.toBlob(r,'image/png')});if(!blob||my!==passTok)return;
-  var old=passUrl;passBlob=blob;passUrl=URL.createObjectURL(blob);
-  img.onload=function(){if(my!==passTok)return;img.classList.add('on');box.classList.remove('busy');box.classList.remove('shine');void box.offsetWidth;
-   box.classList.add('shine');if(old)setTimeout(function(){URL.revokeObjectURL(old)},3000)};
-  img.src=passUrl;
+  var c;
+  if(first&&pre&&pre.row===d&&pre.style===style&&pre.mode===mode)c=await pre.p;else c=await drawPass(d,style,mode);
+  pre=null;if(my!==passTok||!c)return;
+  passCanvas=c;passBlobP=null;
+  c.className='pz-cv';c.removeAttribute('id');c.setAttribute('role','img');c.setAttribute('aria-label','Your official FREEFIREXIPL Season 12 pass');
+  box.insertBefore(c,box.querySelector('.pz-holo'));
+  void c.offsetWidth;c.classList.add('on');box.classList.add('has-cv');box.classList.remove('busy');
+  box.classList.remove('shine');void box.offsetWidth;box.classList.add('shine');
+  setTimeout(function(){box.querySelectorAll('.pz-cv').forEach(function(o){if(o!==c)o.remove()})},420);
+  setTimeout(getBlob,500);
  }catch(e){box.classList.remove('busy')}
 }
 function fileName(){return'FREEFIREXIPL-S12-pass-'+String((cur.row&&cur.row.ign)||'player').replace(/[^\w-]+/g,'_')+'.png'}
-function download(){
- if(!passBlob)return;var u=URL.createObjectURL(passBlob),a=D.createElement('a');a.href=u;a.download=fileName();D.body.appendChild(a);a.click();a.remove();
+async function download(){
+ var blob=await getBlob();if(!blob)return;var u=URL.createObjectURL(blob),a=D.createElement('a');a.href=u;a.download=fileName();D.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(u)},5000);buzz(25);
 }
 async function share(){
- if(!passBlob)return;
- try{var f=new File([passBlob],fileName(),{type:'image/png'});
+ var blob=await getBlob();if(!blob)return;
+ try{var f=new File([blob],fileName(),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'FREEFIREXIPL Season 12 Play-In Pass'});else download();
  }catch(e){if(!e||e.name!=='AbortError')download()}
 }
@@ -9088,6 +9122,7 @@ async function check(silent){
  busy=true;var my=++token;
  if(!silent){go.disabled=true;show(loadingHtml())}
  var t0=performance.now(),res=await fetchRow(uid);
+ if(res&&res.row&&String(res.row.status||'').toLowerCase()==='approved'){pre={row:res.row,style:style,mode:mode,p:drawPass(res.row,style,mode)};pre.p.catch(function(){})}
  /* never flash: keep the loader up for a moment so the result feels deliberate */
  if(!silent){var wait=520-(performance.now()-t0);if(wait>0)await new Promise(function(r){setTimeout(r,wait)})}
  busy=false;go.disabled=false;
@@ -9186,6 +9221,139 @@ try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
 tt.textContent='UID copied';tt.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){tt.classList.remove('on')},1600)},true);
 }catch(e){}})();
 </script>
+
+<style id="xipl-final-v3">
+/* ===================================================================
+   v3 — box-card divider fix, premium slot badge, UID on the pass
+   =================================================================== */
+
+/* ---------- BOX VIEW: one clean divider, tier + level share one row ---------- */
+.pr-rule{display:none}
+html body #playersGrid.pp-cards .player-row{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"slot slot" "av av" "info info" "rule rule" "tier lvl"!important;
+  align-items:center!important;row-gap:0!important;column-gap:8px!important;
+  padding:12px 14px 15px!important;
+}
+html body #playersGrid.pp-cards .player-row .pr-rule{
+  display:block;grid-area:rule;align-self:center;height:1px;margin:15px 0 13px;border:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c1) 55%,transparent) 22%,color-mix(in srgb,var(--c1) 55%,transparent) 78%,transparent);
+  opacity:.6;
+}
+html body #playersGrid.pp-cards .player-row .player-row-tier{
+  grid-area:tier!important;justify-self:start!important;align-self:center!important;
+  display:flex!important;align-items:center;gap:7px;width:auto!important;min-width:0;
+  margin:0!important;padding:0!important;border:0!important;border-top:0!important;
+  font:700 11px/1 'Sora',sans-serif!important;letter-spacing:.08em!important;
+}
+html body #playersGrid.pp-cards .player-row .pr-lvl{
+  grid-area:lvl!important;justify-self:end!important;align-self:center!important;
+  display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:6px;
+  margin:0!important;padding:0!important;border:0!important;border-top:0!important;
+}
+html body #playersGrid.pp-cards .player-row .pr-lvl b{font-size:26px;line-height:1}
+html body #playersGrid.pp-cards .player-row .player-row-avatar{margin:8px auto 0!important}
+html body #playersGrid.pp-cards .player-row .player-row-info{margin-top:16px!important}
+
+/* ---------- Premium slot badge, top-left of every card ---------- */
+html body #playersGrid.pp-cards .player-row .pr-slot{
+  grid-area:slot!important;justify-self:start!important;align-self:start!important;
+  display:inline-flex!important;align-items:center;gap:6px;box-sizing:border-box;
+  height:25px;margin:0!important;padding:0 10px 0 9px!important;
+  border-radius:9px!important;
+  border:1px solid color-mix(in srgb,var(--c1) 48%,transparent)!important;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c1) 26%,transparent),rgba(0,0,0,.38) 75%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 12px -5px rgba(0,0,0,.75),0 0 16px -7px var(--glow)!important;
+  font:800 12.5px/1 'Oxanium','Sora',sans-serif!important;letter-spacing:.05em!important;
+  font-variant-numeric:tabular-nums;color:#fff!important;text-shadow:0 0 10px var(--glow);
+}
+html body #playersGrid.pp-cards .player-row .pr-slot::before{
+  content:"SLOT"!important;color:var(--c1)!important;opacity:.9;
+  font:700 7px/1 'Sora',sans-serif!important;letter-spacing:.2em;text-shadow:none;margin:0!important;
+}
+/* top-3 cards: the slot badge gets the gold treatment */
+html body #playersGrid.pp-cards .player-row.pp-top .pr-slot{
+  border-color:rgba(var(--gold-rgb),.65)!important;
+  background:linear-gradient(150deg,rgba(var(--gold-rgb),.32),rgba(0,0,0,.4) 75%)!important;
+}
+html body #playersGrid.pp-cards .player-row.pp-top .pr-slot::before{color:var(--gold-pale,#fbe4a6)!important}
+
+/* ---------- Smooth touch feel ---------- */
+html body #playersGrid .player-row{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease!important;-webkit-tap-highlight-color:transparent}
+html body #playersGrid .player-row:active{transform:scale(.975)!important}
+@media (hover:none){html body #playersGrid .player-row:hover{transform:none!important}}
+#playersGrid.xv-sw{animation:xvSw .24s ease-out both}
+@keyframes xvSw{from{opacity:.0;transform:translateY(4px)}}
+
+/* ---------- PLAYER PASS: slot badge (top-left) + UID row ---------- */
+.pp-sheet-card>.pp-slotchip{
+  position:absolute;top:12px;left:14px;z-index:3;box-sizing:border-box;
+  height:38px;min-width:52px;padding:0 11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:13px;
+  border:1px solid color-mix(in srgb,var(--c1,#f0b93d) 52%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c1,#f0b93d) 26%,transparent),rgba(0,0,0,.4) 80%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px -8px rgba(0,0,0,.8),0 0 22px -8px var(--glow,transparent);
+}
+.pp-slotchip small{font:700 7px/1 'Sora',sans-serif;letter-spacing:.26em;padding-left:.26em;text-transform:uppercase;color:var(--c1,#f0b93d);opacity:.92}
+.pp-slotchip b{font:800 16px/1 'Oxanium','Sora',sans-serif;letter-spacing:.05em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff,var(--c1,#f0b93d) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.pp-sheet-card.swap .pp-slotchip{animation:ppSwap .26s cubic-bezier(.2,.8,.2,1) both}
+
+.xf-row.pp-uidrow{cursor:pointer;transition:background .2s ease;-webkit-tap-highlight-color:transparent}
+.xf-row.pp-uidrow:active{background:rgba(var(--gold-rgb),.09)}
+.xf-row.pp-uidrow:focus-visible{outline:2px solid rgba(var(--gold-rgb),.6);outline-offset:-2px}
+.xf-row.pp-uidrow.copied span{color:var(--gold-pale,#fbe4a6)!important}
+.xf-row.pp-uidrow.no-uid{cursor:default;pointer-events:none}
+.xf-row b.pp-uid{display:inline-flex;align-items:center;gap:9px;
+  font:700 16.5px/1 'Oxanium','Sora',sans-serif!important;letter-spacing:.1em!important;font-variant-numeric:tabular-nums;
+  color:var(--gold-pale,#fbe4a6)!important}
+.xf-row:not(.no-uid) b.pp-uid::after{
+  content:"";width:15px;height:15px;opacity:.55;flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbe4a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2.5'/%3E%3Cpath d='M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media (prefers-reduced-motion:reduce){#playersGrid.xv-sw,.pp-sheet-card.swap .pp-slotchip{animation:none!important}}
+</style>
+<script id="xipl-final-v3-js">
+(function(){
+  var g=document.getElementById('playersGrid');if(!g)return;
+  /* soft cross-fade when switching between list and box view */
+  var was=g.classList.contains('pp-cards'),t;
+  new MutationObserver(function(){
+    var now=g.classList.contains('pp-cards');if(now===was)return;was=now;
+    g.classList.remove('xv-sw');void g.offsetWidth;g.classList.add('xv-sw');
+    clearTimeout(t);t=setTimeout(function(){g.classList.remove('xv-sw')},300);
+  }).observe(g,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<style id="xipl-final-v3b">
+/* pass: canvas shows straight away, nicer placeholder, quicker entrance */
+.pz-pass .pz-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s ease}
+.pz-pass .pz-cv.on{opacity:1}
+.pz-pass #pzImg{display:none!important}
+.pz-pass{animation-duration:.6s!important}
+.pz-pass.busy:not(.has-cv){background:radial-gradient(120% 80% at 50% 28%,color-mix(in srgb,var(--tc,#f0b93d) 34%,#0b0805),#0b0805 72%)!important}
+.pz-pass.busy:not(.has-cv)::before{display:grid;place-items:center;content:"PREPARING YOUR PASS";font:700 10px 'Sora',sans-serif;letter-spacing:.3em;color:rgba(251,228,166,.78);text-align:center}
+/* player pass sheet: the close button always wins the tap */
+.pp-sheet-card>.pp-sheet-x{z-index:9!important;touch-action:manipulation}
+.pp-sheet-card>.pp-sheet-x::after{content:"";position:absolute;inset:-8px}
+.pp-sheet-card>.pp-nav{z-index:6!important}
+.pp-sheet-card>.xf-eyebrow,.pp-sheet-card>.pp-grab,.pp-sheet-card>.pp-slotchip,.pp-sheet-card>.pp-sh-ok{pointer-events:none}
+</style>
+
+<style id="xipl-final-v3c">
+/* thank-you screen: built-in artwork shows whenever the photo is missing, slow or blocked */
+#rcThanks .thx-art{position:absolute;left:0;right:0;top:0;height:60%;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+#rcThanks .thx-art::before{content:"";position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;
+ background:repeating-conic-gradient(from 0deg,rgba(var(--gold-rgb),.09) 0 5deg,transparent 5deg 15deg);
+ -webkit-mask:radial-gradient(circle,#000 0,transparent 30%);mask:radial-gradient(circle,#000 0,transparent 30%);animation:thxSpinA 70s linear infinite}
+#rcThanks .thx-art::after{content:"";position:absolute;left:50%;top:40%;width:min(74vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ border:1px solid rgba(var(--gold-rgb),.35);box-shadow:0 0 0 18px rgba(var(--gold-rgb),.05),0 0 0 19px rgba(var(--gold-rgb),.18),0 0 90px rgba(var(--gold-rgb),.25) inset}
+#rcThanks .thx-art svg{position:relative;z-index:1;width:min(40vw,170px);margin-top:-12%;filter:drop-shadow(0 0 34px rgba(var(--gold-rgb),.6));animation:thxFloatA 4.6s ease-in-out infinite}
+@keyframes thxSpinA{to{transform:rotate(360deg)}}
+@keyframes thxFloatA{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#rcThanks .thx-art::before,#rcThanks .thx-art svg{animation:none}}
+</style>
 </body>
 
 </html>
