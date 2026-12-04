@@ -8213,9 +8213,6 @@ async function save(){
 /* ---------- thank-you screen after submit (premium, no pass) ---------- */
 var THX_BASE='https://rebeldarling-001.github.io/f-ipl/thanks/',THX_COUNT=17;
 function rndThx(){var n=1+Math.floor(Math.random()*THX_COUNT);return THX_BASE+'thx-'+(n<10?'0':'')+n+'.jpg'}
-/* warm one hero image in the background so it is already cached when the thank-you screen opens */
-var thxPre=null;function thxWarm(){var u=rndThx(),i=new Image();i.onload=function(){thxPre=u};i.src=u}
-(window.requestIdleCallback||function(f){setTimeout(f,1500)})(thxWarm);
 var THX_WORDS=['Thank you','धन्यवाद','நன்றி','ధన్యవాదాలు','ಧನ್ಯವಾದ','നന്ദി','ধন্যবাদ'];
 var TH=null,lastUid='',thxTimer=0,thxIdx=0;
 function thxFit(){var w=$('rctWord'),b=w&&w.parentNode;if(!w||!b)return;var fs=56,max=b.clientWidth-8;w.style.fontSize=fs+'px';while(w.scrollWidth>max&&fs>24){fs-=2;w.style.fontSize=fs+'px'}}
@@ -8224,7 +8221,7 @@ function thanks(){
   if(TH)return TH;
   TH=D.createElement('div');TH.id='rcThanks';TH.setAttribute('role','dialog');TH.setAttribute('aria-modal','true');TH.setAttribute('aria-label','Registration received');
   var emb='';for(var i=0;i<12;i++){var s=2+Math.random()*3.5;emb+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;animation-duration:'+(7+Math.random()*7).toFixed(1)+'s;animation-delay:'+(Math.random()*7).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}
-  TH.innerHTML='<div class="thx-art" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="thxG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#f0b93d"/><stop offset="1" stop-color="#9a6a14"/></linearGradient></defs><path fill="url(#thxG)" d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></div><img class="thx-bg" id="rctHero" alt="">'
+  TH.innerHTML='<img class="thx-bg" id="rctHero" alt="">'
   +'<div class="thx-glow"></div><div class="thx-shade"></div><div class="thx-embers">'+emb+'</div><div class="thx-frame"></div>'
   +'<div class="thx-wrap"><div class="thx-in">'
   +'<div class="thx-k thx-r" style="--d:.15s"><i></i>Successfully registered</div>'
@@ -8241,7 +8238,7 @@ function thanks(){
   +'<div class="thx-b thx-r" style="--d:.85s"><button type="button" class="rct-x" id="rctDone">Done</button><button type="button" class="rct-go" id="rctCheck">Check my status</button></div>'
   +'</div></div>';
   D.body.appendChild(TH);
-  $('rctHero').addEventListener('error',function(){var n=+this.dataset.try||0;this.dataset.try=n+1;if(n<2)this.src=rndThx();else TH.classList.add('noimg')});
+  $('rctHero').addEventListener('error',function(){TH.classList.add('noimg')});
   function close(){TH.classList.remove('on');D.body.style.overflow='';clearInterval(thxTimer);thxTimer=0}
   $('rctDone').addEventListener('click',close);
   $('rctCheck').addEventListener('click',function(){
@@ -8268,7 +8265,7 @@ window.showRegistrationSuccess=function(p){
   $('rctCap').textContent=CAP();
   $('rctTick').classList.remove('on');
   var h=$('rctHero');h.classList.remove('ready');el.classList.remove('noimg');
-  h.dataset.try=0;h.onload=function(){h.classList.add('ready')};h.src=thxPre||rndThx();if(thxPre){thxPre=null;setTimeout(thxWarm,2500)}
+  h.onload=function(){h.classList.add('ready')};h.src=rndThx();
   thxIdx=0;var w=$('rctWord');w.textContent=THX_WORDS[0];w.classList.remove('out');
   el.classList.add('on');D.body.style.overflow='hidden';thxFit();
   clearInterval(thxTimer);thxTimer=setInterval(thxSwap,2300);
@@ -9341,19 +9338,6 @@ html body #playersGrid .player-row:active{transform:scale(.975)!important}
 .pp-sheet-card>.xf-eyebrow,.pp-sheet-card>.pp-grab,.pp-sheet-card>.pp-slotchip,.pp-sheet-card>.pp-sh-ok{pointer-events:none}
 </style>
 
-<style id="xipl-final-v3c">
-/* thank-you screen: built-in artwork shows whenever the photo is missing, slow or blocked */
-#rcThanks .thx-art{position:absolute;left:0;right:0;top:0;height:60%;display:grid;place-items:center;overflow:hidden;pointer-events:none}
-#rcThanks .thx-art::before{content:"";position:absolute;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;
- background:repeating-conic-gradient(from 0deg,rgba(var(--gold-rgb),.09) 0 5deg,transparent 5deg 15deg);
- -webkit-mask:radial-gradient(circle,#000 0,transparent 30%);mask:radial-gradient(circle,#000 0,transparent 30%);animation:thxSpinA 70s linear infinite}
-#rcThanks .thx-art::after{content:"";position:absolute;left:50%;top:40%;width:min(74vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
- border:1px solid rgba(var(--gold-rgb),.35);box-shadow:0 0 0 18px rgba(var(--gold-rgb),.05),0 0 0 19px rgba(var(--gold-rgb),.18),0 0 90px rgba(var(--gold-rgb),.25) inset}
-#rcThanks .thx-art svg{position:relative;z-index:1;width:min(40vw,170px);margin-top:-12%;filter:drop-shadow(0 0 34px rgba(var(--gold-rgb),.6));animation:thxFloatA 4.6s ease-in-out infinite}
-@keyframes thxSpinA{to{transform:rotate(360deg)}}
-@keyframes thxFloatA{50%{transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){#rcThanks .thx-art::before,#rcThanks .thx-art svg{animation:none}}
-</style>
 </body>
 
 </html>
