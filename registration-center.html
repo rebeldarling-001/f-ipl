@@ -8216,7 +8216,18 @@ async function save(){
 }
 /* ---------- thank-you screen after submit (premium, no pass) ---------- */
 var THX_BASE='https://rebeldarling-001.github.io/f-ipl/thanks/',THX_COUNT=17;
-function rndThx(){var n=1+Math.floor(Math.random()*THX_COUNT);return THX_BASE+'thx-'+(n<10?'0':'')+n+'.jpg'}
+function rndThx(ex){var n,u;do{n=1+Math.floor(Math.random()*THX_COUNT);u=THX_BASE+'thx-'+(n<10?'0':'')+n+'.jpg'}while(u===ex);return u}
+/* background: new picture every few seconds, cross-faded, with a slow zoom in and out */
+var thxCur='',thxLayer=0,thxBgTimer=0;
+(function(){var st=D.createElement('style');st.textContent='@keyframes thxZin{from{transform:scale(1.02)}to{transform:scale(1.16)}}@keyframes thxZout{from{transform:scale(1.16)}to{transform:scale(1.02)}}#rcThanks #rctHero.ready,#rcThanks #rctHero.leaving{animation:thxZin 4.4s ease-in-out forwards}#rcThanks #rctHero2.ready,#rcThanks #rctHero2.leaving{animation:thxZout 4.4s ease-in-out forwards}';D.head.appendChild(st)})();
+function thxNext(){
+ var A=$('rctHero'),B=$('rctHero2');if(!A||!B||D.hidden)return;
+ var show=thxLayer?A:B,hide=thxLayer?B:A,src=rndThx(thxCur);
+ show.onload=function(){show.onload=null;show.classList.remove('leaving');show.classList.remove('ready');void show.offsetWidth;show.classList.add('ready');
+  hide.classList.add('leaving');hide.classList.remove('ready');setTimeout(function(){hide.classList.remove('leaving')},1100);thxCur=src;thxLayer=1-thxLayer};
+ show.onerror=function(){show.onerror=null;show.onload=null};
+ show.src=src;
+}
 var THX_WORDS=['Thank you','धन्यवाद','நன்றி','ధన్యవాదాలు','ಧನ್ಯವಾದ','നന്ദി','ধন্যবাদ'];
 var TH=null,lastUid='',thxTimer=0,thxIdx=0;
 function thxFit(){var w=$('rctWord'),b=w&&w.parentNode;if(!w||!b)return;var fs=56,max=b.clientWidth-8;w.style.fontSize=fs+'px';while(w.scrollWidth>max&&fs>24){fs-=2;w.style.fontSize=fs+'px'}}
@@ -8225,7 +8236,7 @@ function thanks(){
   if(TH)return TH;
   TH=D.createElement('div');TH.id='rcThanks';TH.setAttribute('role','dialog');TH.setAttribute('aria-modal','true');TH.setAttribute('aria-label','Registration received');
   var emb='';for(var i=0;i<12;i++){var s=2+Math.random()*3.5;emb+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;animation-duration:'+(7+Math.random()*7).toFixed(1)+'s;animation-delay:'+(Math.random()*7).toFixed(1)+'s;--dx:'+(Math.random()*60-30).toFixed(0)+'px"></i>'}
-  TH.innerHTML='<img class="thx-bg" id="rctHero" alt="">'
+  TH.innerHTML='<img class="thx-bg" id="rctHero" alt=""><img class="thx-bg" id="rctHero2" alt="">'
   +'<div class="thx-glow"></div><div class="thx-shade"></div><div class="thx-embers">'+emb+'</div><div class="thx-frame"></div>'
   +'<div class="thx-wrap"><div class="thx-in">'
   +'<div class="thx-k thx-r" style="--d:.15s"><i></i>Successfully registered</div>'
@@ -8243,7 +8254,7 @@ function thanks(){
   +'</div></div>';
   D.body.appendChild(TH);
   $('rctHero').addEventListener('error',function(){TH.classList.add('noimg')});
-  function close(){TH.classList.remove('on');D.body.style.overflow='';clearInterval(thxTimer);thxTimer=0}
+  function close(){TH.classList.remove('on');D.body.style.overflow='';clearInterval(thxTimer);thxTimer=0;clearInterval(thxBgTimer);thxBgTimer=0}
   $('rctDone').addEventListener('click',close);
   $('rctCheck').addEventListener('click',function(){
     close();var t=D.querySelector('.rc-tab[data-panel="players"]');if(t)t.click();
@@ -8268,11 +8279,12 @@ window.showRegistrationSuccess=function(p){
   $('rctMail').textContent=(p&&p.email)||'your email';
   $('rctCap').textContent=CAP();
   $('rctTick').classList.remove('on');
-  var h=$('rctHero');h.classList.remove('ready');el.classList.remove('noimg');
-  h.onload=function(){h.classList.add('ready')};h.src=rndThx();
+  var h=$('rctHero'),h2=$('rctHero2');h.classList.remove('ready','leaving');h2.classList.remove('ready','leaving');el.classList.remove('noimg');
+  thxCur=rndThx();thxLayer=0;h.onload=function(){h.classList.add('ready')};h.src=thxCur;
   thxIdx=0;var w=$('rctWord');w.textContent=THX_WORDS[0];w.classList.remove('out');
   el.classList.add('on');D.body.style.overflow='hidden';thxFit();
   clearInterval(thxTimer);thxTimer=setInterval(thxSwap,2300);
+  clearInterval(thxBgTimer);var rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(!rm)thxBgTimer=setInterval(thxNext,3000);
   slotFor(lastUid).then(function(n){if(n){$('rctNo').textContent=n<10?'0'+n:String(n);$('rctTick').classList.add('on')}});
 };
 /* ---------- check registration status (Registered Players) ---------- */
