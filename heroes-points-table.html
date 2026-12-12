@@ -194,13 +194,72 @@ td.kk{color:#444}
 .pm .pr2 span{font:400 18px/1.05 var(--a);text-transform:uppercase;overflow-wrap:anywhere}
 .pm .pr2 em{font:400 26px var(--a);font-style:normal}
 .pm .pr2.w{background:linear-gradient(90deg,#fff0a0,#fff);color:var(--k)}
+
+a.pm{display:block;color:inherit;text-decoration:none;position:relative;overflow:hidden}
+a.pm:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--k)}
+.pm .sm{display:block;padding:9px;text-align:center;background:var(--k);color:var(--y);font:400 15px var(--a);letter-spacing:.1em;text-transform:uppercase}
+.pm-q1 .ph,.pm-q2 .ph{background:var(--r);color:#fff}.pm-elim .ph{background:var(--k);color:var(--y)}
+.pm-final{border-color:var(--k);background:radial-gradient(circle at 50% -10%,#fff7bf 0,#ffd60a 55%,#e3a900 100%);box-shadow:0 0 0 3px var(--y),7px 7px 0 var(--k)}
+.pm-final .ph{background:var(--k);color:var(--y);padding:12px}.pm-final .ph b{font-size:24px;letter-spacing:.16em}
+.pm-final .pr2{background:rgba(255,255,255,.55)}.pm-final .pr2.w{background:#fff;color:var(--k)}
+.pm-final .sm{background:var(--r);color:#fff}
+.champ{background:radial-gradient(circle at 50% 0,#3a3000 0,#111 70%)!important;box-shadow:0 0 0 3px var(--k),8px 8px 0 var(--k)!important}
+.champ small{font-size:18px!important;letter-spacing:.32em!important}.champ img,.champ .lgx{width:88px!important;height:88px!important;box-shadow:0 0 22px rgba(255,214,10,.7)}.champ b{font-size:44px!important}
+
+/* ===== hero upgrade (matches schedule) ===== */
+.th{background:var(--y)!important;color:var(--k)!important}
+.th:after{-webkit-text-stroke:3px rgba(17,17,17,.16)!important;opacity:1!important}
+.th .st{background:#fff}
+.th h1 em{background:var(--k)!important;color:var(--y)!important}
+.th p{color:var(--k)!important}
+.nu{display:grid;grid-template-areas:"l w" "m m";grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:22px;padding:14px 16px 16px;background:var(--k);color:#fff;border:3px solid var(--k);position:relative;z-index:1}
+.nu .live{grid-area:l;display:inline-flex;align-items:center;gap:8px;font:700 11px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--y)}
+.nu .live i{width:9px;height:9px;border-radius:50%;background:var(--r);animation:pu 1.6s infinite}
+.nu .live.idle i{background:var(--y);animation:none}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}70%,100%{box-shadow:0 0 0 8px rgba(255,59,48,0)}}
+.nu .when{grid-area:w;justify-self:end;font:700 12px 'Space Grotesk';letter-spacing:.04em;color:#bbb;text-align:right}
+.nu b{grid-area:m;font:400 30px/1.05 var(--a);letter-spacing:.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;position:relative;z-index:1}
+.hs div{padding:0 0 0 12px;border-left:3px solid var(--k)}
+.hs b{display:block;font:400 32px/1 var(--a);color:var(--k)}
+.hs span{font:700 11px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;color:#4a4300}
+/* ===== grand champions ===== */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.04)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) translateY(20px)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes twk{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+.tick.gold{background:var(--y);color:var(--k);border-top:3px solid var(--k);border-bottom:3px solid var(--k)}
+.cel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#3d3200 0,#111 62%);border-top:4px solid var(--k);border-bottom:4px solid var(--k);padding:0 0 34px;text-align:center;color:#fff}
+.cel .rays{position:absolute;left:50%;top:150px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,214,10,.22) 0 8deg,transparent 8deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 66%);mask-image:radial-gradient(circle,#000 8%,transparent 66%);animation:spin 30s linear infinite;pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.cin{position:relative;z-index:2;padding:26px 18px 0}
+.ctag{display:inline-block;background:var(--y);color:var(--k);font:700 12px 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase;padding:5px 12px;border:3px solid var(--k);box-shadow:4px 4px 0 #fff;transform:rotate(-2deg)}
+.tsv{width:120px;height:120px;display:block;margin:16px auto 0;filter:drop-shadow(0 0 22px rgba(255,214,10,.8));animation:bob 2.6s ease-in-out infinite}
+.ctt{font:400 clamp(52px,17vw,96px)/.9 var(--a);letter-spacing:.1em;text-transform:uppercase;margin:6px 0 4px;background:linear-gradient(100deg,#b98300 20%,#fff7bf 40%,#ffd60a 50%,#fff7bf 60%,#b98300 80%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+.cstar{display:flex;justify-content:center;gap:10px;color:var(--y);font-size:20px}
+.cstar i{font-style:normal;animation:twk 1.6s infinite}.cstar i:nth-child(2){animation-delay:.25s}.cstar i:nth-child(3){animation-delay:.5s}.cstar i:nth-child(4){animation-delay:.75s}.cstar i:nth-child(5){animation-delay:1s}
+.clogo{margin:18px auto 0;width:150px;height:150px;border-radius:50%;padding:6px;background:conic-gradient(from 0deg,#ffd60a,#fff7bf,#b98300,#ffd60a,#fff7bf,#b98300,#ffd60a);box-shadow:0 0 0 4px var(--k),0 0 40px rgba(255,214,10,.8);animation:pop .8s .1s both}
+.clogo img,.clogo .lgx{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--k);background:#fff;display:grid;place-items:center;font:400 54px var(--a);color:var(--k)}
+.cnm{display:block;margin:18px 0 6px;font:400 clamp(40px,13vw,72px)/.95 var(--a);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere;text-shadow:4px 4px 0 var(--k),0 0 24px rgba(255,214,10,.45);animation:pop .8s .25s both}
+.cmt{font:700 13px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--y);margin-bottom:18px}
+.cst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.cst div{background:rgba(255,255,255,.07);border:2px solid var(--y);padding:12px 4px 8px}
+.cst b{display:block;font:400 38px/1 var(--a);color:var(--y)}
+.cst span{font:700 10px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:#ddd}
+.cru{display:grid;gap:8px;margin-bottom:20px}
+.cru div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#fff;color:var(--k);border:3px solid var(--k);box-shadow:4px 4px 0 var(--y);font:400 18px var(--a);text-transform:uppercase}
+.cru div span{font:700 11px 'Space Grotesk';letter-spacing:.16em;color:#555}
+.cel .btn{box-shadow:5px 5px 0 var(--y);border-color:var(--y)}
+@media(prefers-reduced-motion:reduce){.cel .rays,.tsv,.ctt,.cstar i,.clogo,.cnm{animation:none}.ctt{color:var(--y);background:none}}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html">Schedule<i>→</i></a><a href="heroes-points-table.html" class="cur">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
 <div class="tick" aria-hidden="true"><div><span>SEASON 1</span>★<span>CLASH SQUAD</span>★<span>POINTS TABLE</span>★<span>SEASON 1</span>★<span>CLASH SQUAD</span>★<span>POINTS TABLE</span>★<span>SEASON 1</span>★<span>CLASH SQUAD</span>★<span>POINTS TABLE</span>★</div></div>
 <main>
 
-<section class="th" id="hero"><div class="wrap"><span class="st">Season 1 · Standings</span><h1>Points<br><em>table</em></h1><p id="hp"></p></div></section>
+<section class="th" id="hero"><div class="wrap"><span class="st">Season 1 · Standings</span><h1>Points<br><em>table</em></h1><p id="hp"></p><div id="hx"></div><div class="hs" id="hs"></div></div></section>
+<div id="ch"></div>
 <div class="note" id="smp" hidden>Sample data. These 5 teams and matches are placeholders. They disappear when your first real team is approved.</div>
 <section class="sec wrap" style="padding-top:26px"><div id="ps"></div><div id="pod"></div><div id="tbl"></div><div id="po" style="margin-top:26px"></div>
 <div class="leg"><b>P</b> Played · <b>W</b> Won · <b>L</b> Lost · <b>K</b> Kills · <b>PTS</b> Points. First team to 8 rounds wins the match = 2 points, loss = 0. Level on points? Most kills ranks higher. The top 4 go to the playoffs. Coloured bars under a team show its last 5 results: green = win, red = loss.</div>
@@ -258,8 +317,48 @@ $("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</
 const PLBL={q1:"Qualifier 1",elim:"Eliminator",q2:"Qualifier 2",final:"Final"};
 const poHtml=()=>{const P=MATCHES.filter(f=>f.stage!=="league");if(!P.length)return"";
 const L=["q1","elim","q2","final"].map(k=>P.find(f=>f.stage===k)).filter(Boolean),fin=L.find(f=>f.stage==="final"&&f.done),ch=fin?tmap(fin.w==="a"?fin.a:fin.b):null;
-return(ch?`<div class="champ"><small>★ CHAMPIONS ★</small>${lg(ch)}<b>${nm(ch)}</b></div>`:"")+`<h3 class="pt"><u>Playoffs</u></h3><div class="pl2">${L.map((f,i)=>{const A=tmap(f.a),B=tmap(f.b);return `<div class="pm" style="animation-delay:${i*.08}s"><div class="ph"><b>${PLBL[f.stage]}</b><span>${f.done?"Result":"Upcoming"}</span></div><div class="pr2${f.done&&f.w==="a"?" w":""}">${lg(A)}<span>${nm(A)}</span><em>${f.done&&f.ra!=null?f.ra:"-"}</em></div><div class="pr2${f.done&&f.w==="b"?" w":""}">${lg(B)}<span>${nm(B)}</span><em>${f.done&&f.rb!=null?f.rb:"-"}</em></div></div>`}).join("")}</div>`};
-const _r=render;render=()=>{_r();$("#po").innerHTML=poHtml()};
+return `<h3 class="pt"><u>Playoffs</u></h3><div class="pl2">${L.map((f,i)=>{const A=tmap(f.a),B=tmap(f.b);return `<a class="pm pm-${f.stage}" href="heroes-schedule.html#m${MATCHES.indexOf(f)+1}" style="animation-delay:${i*.08}s"><div class="ph"><b>${f.stage==="final"?"★ Grand Final ★":PLBL[f.stage]}</b><span>${f.done?"Result":"Upcoming"}</span></div><div class="pr2${f.done&&f.w==="a"?" w":""}">${lg(A)}<span>${nm(A)}</span><em>${f.done&&f.ra!=null?f.ra:"-"}</em></div><div class="pr2${f.done&&f.w==="b"?" w":""}">${lg(B)}<span>${nm(B)}</span><em>${f.done&&f.rb!=null?f.rb:"-"}</em></div>${f.done?'<span class="sm">Click for summary ▸</span>':""}</a>`}).join("")}</div>`};
+
+const ratio=f=>f&&f.ra!=null&&f.rb!=null?f.ra+"–"+f.rb:"";
+const heroRender=()=>{const F=getF(),pl=F.filter(f=>f.done),S=standings(F),fin=MATCHES.find(f=>f.stage==="final"&&f.done),ch=fin?tmap(fin.w==="a"?fin.a:fin.b):null,L=S[0],tk=S.reduce((a,x)=>a+x.k,0);
+let h;
+if(ch)h=`<div class="nu"><span class="live idle"><i></i>Champions crowned</span><span class="when">Grand Final${ratio(fin)?" · "+ratio(fin):""}</span><b>${nm(ch)}</b></div>`;
+else if(pl.length&&L)h=`<div class="nu"><span class="live"><i></i>Table leader</span><span class="when">${L.pt} pts · ${L.w}W ${L.l}L</span><b>${nm(L.t)}</b></div>`;
+else h=`<div class="nu"><span class="live idle"><i></i>Status</span><b>Waiting for the first result</b></div>`;
+$("#hx").innerHTML=h;
+$("#hs").innerHTML=[[TEAMS.length,"Teams"],[pl.length+"/"+F.length,"Played"],[tk,"Kills"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")};
+let chKey="",chShown=false;
+const champRender=()=>{const fin=MATCHES.find(f=>f.stage==="final"&&f.done),box=$("#ch");
+if(!fin){box.innerHTML="";chKey="";return}
+const key=fin.id+fin.w+fin.ra+fin.rb;if(key===chKey)return;chKey=key;chShown=false;
+const win=tmap(fin.w==="a"?fin.a:fin.b),run=tmap(fin.w==="a"?fin.b:fin.a),q2=MATCHES.find(f=>f.stage==="q2"&&f.done),third=q2?tmap(q2.w==="a"?q2.b:q2.a):null,S=standings(getF()),E=S.find(x=>x.t.id===win.id)||{w:0,k:0,pt:0};
+const sp=("<span>CHAMPIONS</span>★<span>SEASON 1</span>★<span>"+nm(win)+"</span>★").repeat(6);
+box.innerHTML=`<div class="tick gold" aria-hidden="true"><div>${sp}</div></div><section class="cel" id="cel"><div class="rays"></div><canvas id="cv"></canvas><div class="cin"><span class="ctag">Season 1 · Clash Squad</span>
+<svg class="tsv" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7bf"/><stop offset=".5" stop-color="#ffd60a"/><stop offset="1" stop-color="#b98300"/></linearGradient></defs><path d="M30 22H14c0 20 8 32 22 36M90 22h16c0 20-8 32-22 36" fill="none" stroke="#ffd60a" stroke-width="6" stroke-linecap="round"/><path d="M30 14h60v26c0 22-14 38-30 40C44 78 30 62 30 40z" fill="url(#gg)" stroke="#111" stroke-width="4"/><rect x="54" y="80" width="12" height="16" fill="url(#gg)" stroke="#111" stroke-width="4"/><rect x="34" y="96" width="52" height="14" rx="2" fill="url(#gg)" stroke="#111" stroke-width="4"/><path d="M60 24l5.5 12 13 1.3-9.8 8.7 3 12.8L60 52l-11.7 6.8 3-12.8-9.8-8.7 13-1.3z" fill="#fff" stroke="#111" stroke-width="2.5"/></svg>
+<h2 class="ctt">Champions</h2><div class="cstar"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div>
+<div class="clogo">${lg(win)}</div><b class="cnm">${nm(win)}</b><p class="cmt">Won the Grand Final${ratio(fin)?" "+ratio(fin):""}</p>
+<div class="cst"><div><b>${E.w}</b><span>League wins</span></div><div><b>${E.k}</b><span>Kills</span></div><div><b>${E.pt}</b><span>Points</span></div></div>
+<div class="cru"><div><span>Runner-up</span>${nm(run)}</div>${third?`<div><span>Third place</span>${nm(third)}</div>`:""}</div>
+<button class="btn p" id="rp" type="button">Celebrate again 🎉</button></div></section><div class="tick gold" aria-hidden="true"><div>${sp}</div></div>`;
+if("IntersectionObserver" in window){const io=new IntersectionObserver(en=>{if(en[0].isIntersecting&&!chShown){chShown=true;celeb()}},{threshold:.3});io.observe($("#cel"))}else{chShown=true;celeb()}};
+let cP=[],cRaf=0,cEnd=0,cW=0,cH=0,cCx=null,cLF=0,cLC=0;
+const CC=["#ffd60a","#ff3b30","#ffffff","#ffe66d","#ff8a00"];
+const cConf=(x,y,n,vx,vy)=>{for(let i=0;i<n;i++)cP.push({k:"c",t:0,x,y,vx:(Math.random()-.5)*8+vx,vy:(Math.random()-.9)*10+vy,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:CC[i%CC.length],g:.18,life:220+Math.random()*80})};
+const cBurst=(x,y)=>{const c=CC[Math.floor(Math.random()*CC.length)],n=48;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=2+Math.random()*4;cP.push({k:"f",t:0,x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,g:.05,life:70+Math.random()*30})}};
+const cLoop=()=>{const n=performance.now();cCx.clearRect(0,0,cW,cH);
+if(n<cEnd){if(Math.random()<.55)cP.push({k:"c",t:0,x:Math.random()*cW,y:-10,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,w:6+Math.random()*5,h:8+Math.random()*7,r:Math.random()*6,vr:(Math.random()-.5)*.2,c:CC[Math.floor(Math.random()*CC.length)],g:.02,life:420});
+ if(n-cLF>600){cLF=n;cBurst(cW*(.12+Math.random()*.76),cH*(.1+Math.random()*.4))}
+ if(n-cLC>2000){cLC=n;cConf(0,cH,28,6,-8);cConf(cW,cH,28,-6,-8)}}
+cP=cP.filter(p=>p.t++<p.life&&p.y<cH+30);
+for(const p of cP){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;
+ if(p.k==="c"){p.vx*=.99;p.r+=p.vr;cCx.save();cCx.translate(p.x,p.y);cCx.rotate(p.r);cCx.fillStyle=p.c;cCx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cCx.restore()}
+ else{p.vx*=.97;p.vy*=.97;cCx.globalAlpha=Math.max(0,1-p.t/p.life);cCx.fillStyle=p.c;cCx.beginPath();cCx.arc(p.x,p.y,3,0,7);cCx.fill();cCx.globalAlpha=1}}
+if(cP.length||n<cEnd)cRaf=requestAnimationFrame(cLoop);else{cRaf=0;cCx.clearRect(0,0,cW,cH)}};
+const celeb=()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cv=$("#cv");if(!cv)return;
+const r=cv.parentNode.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cW=r.width;cH=r.height;cv.width=cW*d;cv.height=cH*d;cCx=cv.getContext("2d");cCx.setTransform(d,0,0,d,0,0);
+cP=[];cEnd=performance.now()+7000;cLF=0;cLC=performance.now();cConf(0,cH,60,6,-8);cConf(cW,cH,60,-6,-8);if(cRaf)cancelAnimationFrame(cRaf);cLoop()};
+document.addEventListener("click",e=>{if(e.target.closest("#rp"))celeb()});
+const _r=render;render=()=>{_r();$("#po").innerHTML=poHtml();heroRender();champRender()};
 const refresh=async()=>{try{await loadData()}catch(e){return}render()};
 render();refresh();
 if(sb){try{sb.channel("heroes-matches-pt").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}

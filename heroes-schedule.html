@@ -337,6 +337,39 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 .soon-n b{background:var(--y);color:var(--k);padding:0 8px;font-weight:400}
 #adm input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;padding:0;flex:none;accent-color:#ffd60a}
 #adm #tadd .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}#adm #tadd .ab .btn{min-height:52px;padding:8px 6px;line-height:1.15}
+
+/* ===== playoffs: grand look ===== */
+@keyframes gl{0%,100%{box-shadow:0 0 0 3px var(--y),8px 8px 0 var(--k),0 0 0 rgba(255,214,10,0)}50%{box-shadow:0 0 0 3px var(--y),8px 8px 0 var(--k),0 0 26px rgba(255,214,10,.85)}}
+@keyframes shn{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.fx.po{position:relative;overflow:hidden;padding-top:18px;background:linear-gradient(165deg,#fff 40%,#fff3a8);box-shadow:6px 6px 0 var(--k)}
+.fx.po:before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(-45deg,var(--k) 0 10px,var(--y) 10px 20px)}
+.fx.po .mtag{background:var(--r);color:#fff;font-size:17px}
+.fx.po-elim .mtag{background:var(--k);color:var(--y)}
+.fx.po .ptg{margin:10px 0 0;font:700 11px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;color:#555;text-align:center}
+.fx.po .tt.w{background:var(--k)}.fx.po .tt.w b{color:var(--y)}.fx.po .tt.w i{background:var(--y);color:var(--k)}
+.fx.po .sb{font-size:44px}
+.fx.po .sumb{font-size:17px;padding:10px;background:var(--k);color:var(--y);border-color:var(--k)}
+.fx.po-final{padding:20px 12px 14px;background:radial-gradient(circle at 50% -10%,#fff7bf 0,#ffd60a 48%,#e3a900 100%);border-color:var(--k);animation:gl 3s ease-in-out infinite}
+.fx.po-final:before{height:12px}
+.fx.po-final .mtag{background:var(--k);color:var(--y)}
+.gf{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px;font:400 clamp(34px,11vw,50px)/1 var(--a);letter-spacing:.12em;text-transform:uppercase;text-align:center;background:linear-gradient(100deg,var(--k) 35%,#a8341c 50%,var(--k) 65%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shn 3.2s linear infinite}
+.gf i{font-style:normal;color:var(--k);-webkit-text-fill-color:var(--k);font-size:.6em}
+.gs{margin:6px 0 4px;text-align:center;font:700 12px 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase;color:#3a2f00}
+.fx.po-final .tt{background:#fff;padding:12px 4px}
+.fx.po-final .tt img,.fx.po-final .lgx{width:48px;height:48px;border-width:3px}
+.fx.po-final .tt b{font-size:16px}
+.fx.po-final .sb{font-size:58px}
+.fx.po-final .vs{font-size:26px;color:var(--r);-webkit-text-stroke:1px var(--k)}
+.fx.po-final .sumb{background:var(--r);color:#fff}
+.fx.ghost-final{background:rgba(255,214,10,.35);border:3px dashed var(--k);animation:none}
+.fx.ghost-final .mtag{background:var(--k);color:var(--y)}
+.champ{position:relative;overflow:hidden;text-align:center;padding:24px 16px 22px;background:radial-gradient(circle at 50% 0,#3a3000 0,#111 70%);border:3px solid var(--y);box-shadow:0 0 0 3px var(--k),8px 8px 0 var(--k);animation:gl 3s ease-in-out infinite}
+.champ span{font:400 18px var(--a);letter-spacing:.34em;color:var(--y)}
+.champ span:before{content:"★ "}.champ span:after{content:" ★"}
+.champ b{flex-direction:column;justify-content:center;gap:12px;margin-top:14px;font-size:clamp(34px,10vw,52px);color:#fff}
+.champ img,.champ .lgx{width:84px;height:84px;border-width:4px;box-shadow:0 0 22px rgba(255,214,10,.7)}
+.crown{margin:0 0 14px;padding:10px;text-align:center;background:var(--k);color:var(--y);font:400 22px/1.1 var(--a);letter-spacing:.08em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.fx.po-final,.champ,.gf{animation:none}.gf{color:var(--k);background:none;-webkit-text-fill-color:var(--k)}}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html" class="cur">Schedule<i>→</i></a><a href="heroes-points-table.html">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
@@ -433,7 +466,7 @@ catch(x){toast("Could not update playoffs. Check the playoff SQL was run.")}
 finally{poBusy=false}};
 const poHTML=()=>{if(TEAMS.length<4)return"";const fin=poGet("final"),ch=fin&&fin.done?tmap(poWin(fin)):null,
 desc={q1:"1st vs 2nd. Winner goes straight to the Final.",elim:"3rd vs 4th. Loser is out.",q2:"Loser of Qualifier 1 vs winner of the Eliminator.",final:"Winner of Qualifier 1 vs winner of Qualifier 2."};
-return `<h2><u>Playoffs</u></h2><p class="sub">Top 4 teams play off, IPL style. The Final decides the champion.</p>${ch?`<div class="champ"><span>Champions</span><b>${lg(ch)}${nm(ch)}</b></div>`:""}`+PO.map(k=>{const f=poGet(k);return f?card(f,0):`<article class="fx ghost2"><div class="fh"><span class="mtag">${LBL[k]}</span><span class="pill wait">TBD</span></div><p class="pq">${desc[k]}</p></article>`}).join("")};
+return `<h2><u>Playoffs</u></h2><p class="sub">Top 4 teams play off, IPL style. The Final decides the champion.</p>${ch?`<div class="champ"><span>Champions</span><b>${lg(ch)}${nm(ch)}</b></div>`:""}`+PO.map(k=>{const f=poGet(k);return f?card(f,0):`<article class="fx ghost2${k==="final"?" ghost-final":""}"><div class="fh"><span class="mtag">${k==="final"?"★ Grand Final ★":LBL[k]}</span><span class="pill wait">TBD</span></div><p class="pq">${desc[k]}</p></article>`}).join("")};
 const lg=t=>t&&t.logo?`<img src="${t.logo}" alt="">`:`<span class="lgx">?</span>`;
 const toast=t=>{const n=$("#toast");n.textContent=t;n.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>n.classList.remove("on"),3200)};
 
@@ -448,13 +481,15 @@ const rnd=f=>!f.done?[null,null]:(f.ra!=null&&f.rb!=null)?[f.ra,f.rb]:f.w==="a"?
 const card=(f,n)=>{const A=tmap(f.a),B=tmap(f.b),s=stt(f),r=rnd(f);
 const side=(T,win)=>`<div class="tt${win?" w":f.done?" lo":""}">${lg(T)}<b>${nm(T)}</b>${win?`<i>Winner · +2</i>`:""}</div>`;
 const mid=f.done?`<span class="sb"><b${f.w==="a"?' class="win"':""}>${r[0]==null?"–":r[0]}</b><em>:</em><b${f.w==="b"?' class="win"':""}>${r[1]==null?"–":r[1]}</b></span>`:`<span class="vs">VS</span>`;
-return `<article class="fx"><div class="fh"><span class="mtag">${f.stage!=="league"?LBL[f.stage]:"Match "+n}</span><span class="fd">${fdl(f)} · ${ftm(f)}</span><span class="pill ${s[1]}">${s[0]}</span></div>
+const po=f.stage!=="league",PT={q1:"Winner goes straight to the Final",elim:"Win or go home",q2:"Last chance to reach the Final",final:"One match. One champion."},
+ban=!po?"":f.stage==="final"?`<div class="gf"><i>★</i>Grand Final<i>★</i></div><p class="gs">${PT.final}</p>`:`<p class="ptg">${PT[f.stage]}</p>`;
+return `<article class="fx${po?" po po-"+f.stage:""}"><div class="fh"><span class="mtag">${po?(f.stage==="final"?"Grand Final":LBL[f.stage]):"Match "+n}</span><span class="fd">${fdl(f)} · ${ftm(f)}</span><span class="pill ${s[1]}">${s[0]}</span></div>${ban}
 <div class="fm">${side(A,f.done&&f.w==="a")}${mid}${side(B,f.done&&f.w==="b")}</div>
 ${f.done?`<button class="btn p sumb" type="button" data-sum="${esc(f.id)}">Click for summary ▸</button>`:`<p class="fr">First to 8 rounds wins · 2 points</p>`}</article>`};
 const sumOpen=id=>{const F=getF(),i=F.findIndex(x=>x.id===id),f=F[i];if(!f||!f.done)return;
 const A=tmap(f.a),B=tmap(f.b),r=rnd(f),aw=f.w==="a",ka=+f.ka||0,kb=+f.kb||0;
 const tm=(T,win,sc)=>`<div class="tm${win?" w":""}">${lg(T)}<b>${nm(T)}</b><span class="big">${sc==null?"–":sc}</span><i>${win?"Winner · +2 pts":"+0 pts"}</i></div>`;
-$("#sumb").innerHTML=`<h3>${mlab(f)} summary</h3><p class="mt">${fdl(f)} · ${ftm(f)}</p>
+$("#sumb").innerHTML=`<h3>${f.stage==="final"?"★ Grand Final ★":mlab(f)} summary</h3>${f.stage==="final"?`<div class="crown">🏆 Champions: ${nm(aw?A:B)}</div>`:""}<p class="mt">${fdl(f)} · ${ftm(f)}</p>
 <div class="sc">${tm(A,aw,r[0])}<span class="vs">VS</span>${tm(B,!aw,r[1])}</div>
 <h4 class="sh2">Total kills</h4><div class="kt"><div><span>${nm(A)}</span><b>${ka}</b></div><div><span>${nm(B)}</span><b>${kb}</b></div><div class="tot"><span>Total kills</span><b>${ka+kb}</b></div></div>
 <h4 class="sh2">Match screenshot</h4>${f.shot?`<img class="shot" src="${f.shot}" alt="${mlab(f)} screenshot" data-lb>`:`<div class="noshot">No screenshot added yet.</div>`}`;
@@ -463,7 +498,7 @@ const sumClose=()=>$("#sum").classList.remove("on");
 $("#sumx").onclick=sumClose;$("#sum").onclick=e=>{if(e.target.id==="sum")sumClose();const im=e.target.closest("[data-lb]");if(im){$("#lb img").src=im.src;$("#lb").classList.add("on")}};
 $("#lb").onclick=()=>$("#lb").classList.remove("on");
 addEventListener("keydown",e=>{if(e.key==="Escape"){$("#lb").classList.remove("on");sumClose()}});
-$("#fl").onclick=e=>{const b=e.target.closest("[data-sum]");if(b)sumOpen(b.dataset.sum)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sum]");if(b)sumOpen(b.dataset.sum)});
 const soon=()=>{const n=TEAMS.length,sp=t=>`<span>${t}</span>★`,tape=(sp("FIXTURES DROP SOON")+sp("SEASON 1")+sp("CLASH SQUAD")).repeat(4),
 ghost=k=>`<article class="fx ghost" aria-hidden="true"><div class="fh"><span class="mtag">Match ${k}</span><span class="fd">Date TBA · Time TBA</span><span class="pill wait">Awaiting draw</span></div><div class="fm"><div class="tt"><span class="lgx q">?</span><b>TBA</b></div><span class="vs">VS</span><div class="tt"><span class="lgx q">?</span><b>TBA</b></div></div><p class="fr">First to 8 rounds wins · 2 points</p></article>`;
 return `<div class="soon"><div class="tick" aria-hidden="true"><div>${tape}</div></div>${ghost(1)}${ghost(2)}<p class="soon-n">${n?`<b>${n}</b> ${n===1?"team":"teams"} locked in`:"Teams are registering"}</p><p class="sub" style="margin:12px 0 0">Matches show here as soon as the organiser adds them.</p></div>`};
