@@ -174,6 +174,7 @@ footer img{height:40px;margin-bottom:12px}footer nav{display:flex;justify-conten
 .am{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .am img{width:56px;height:56px;object-fit:cover;border:3px solid var(--k);cursor:pointer}
 .am .lnk{margin-left:auto;font:700 12px 'Space Grotesk';letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;padding:8px 0}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.docs figure{margin:0;text-align:center}.docs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--k);background:#fffbe0;cursor:pointer}.docs figcaption{font:700 11px 'Space Grotesk';letter-spacing:.1em;text-transform:uppercase;margin-top:5px}.docs .no{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:3px dashed var(--k);font:700 11px 'Space Grotesk';text-transform:uppercase;padding:4px}.docs small{display:block;font:700 10px 'Space Grotesk';color:#666;text-transform:uppercase;letter-spacing:.08em}.lbc{font:400 22px/1 var(--a);text-transform:uppercase;text-align:center;padding:4px 0 10px}
 .ab{display:flex;gap:10px;margin-top:12px}
 .ab .btn{flex:1;margin:0;padding:12px 8px;text-align:center}
 .tools{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
@@ -309,7 +310,7 @@ body{padding-top:var(--hh)}
 </div></section>
 </main>
 <footer><img data-logo alt=""><br>© 2026 Free Fire X Heroes · Season 1. Independent fan-run event. Not affiliated with or endorsed by Garena. Free Fire and related marks belong to their owners.</footer>
-<div class="sh lb" id="lb" role="dialog" aria-modal="true" aria-label="Payment screenshot"><div class="pn"><button class="x" aria-label="Close" type="button">✕</button><img id="lbi" alt="Payment screenshot"></div></div>
+<div class="sh lb" id="lb" role="dialog" aria-modal="true" aria-label="Payment screenshot"><div class="pn"><button class="x" aria-label="Close" type="button">✕</button><div class="lbc" id="lbc"></div><img id="lbi" alt="Payment screenshot"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ===== EDIT HERE ===== */
@@ -390,16 +391,19 @@ const aer=t=>{$("#aer").textContent=t||"";$("#toast").classList.remove("on")};
 const toast=(t,h,l)=>{const n=$("#toast");n.innerHTML=esc(t)+(h?' <a href="'+h+'" style="text-decoration:underline">'+l+'</a>':"");n.classList.add("on")};
 const stCls=st=>st==="approved"?"ap":st==="rejected"?"rj":"";
 const btns=(st,id)=>st==="pending"?`<button class="btn p" data-a="ok" data-id="${id}">Approve</button><button class="btn" data-a="no" data-id="${id}">Reject</button>`:`<button class="btn" data-a="un" data-id="${id}">${st==="approved"?"Remove approval":"Restore"}</button>`;
+const tile=(src,label,attr,id)=>src?`<figure><img src="${src}" alt="${label}" data-${attr}="${id}"><figcaption>${label}<small>Tap to enlarge</small></figcaption></figure>`:`<figure><div class="no">Not uploaded</div><figcaption>${label}</figcaption></figure>`;
 const card=(r,num,pc)=>{const st=r.status,id=esc(r.id);
 const extra=st==="approved"?`<div class="ab"><button class="btn" data-a="lk" data-id="${id}">Copy join link</button><button class="btn" data-a="wa" data-id="${id}">Send pass to captain</button></div><p class="sub" style="margin:8px 0 0">Captain pass: <b style="letter-spacing:.15em">${esc(r.pass||"...")}</b></p>`:"";
 return `<article class="ac"><div class="at"><img src="${r.logo}" alt=""><div><h4>${esc(r.team)}</h4><p>Captain ${esc(r.captain)}</p></div></div>
 <p class="meta">IGN ${esc(r.ign)}, UID ${esc(r.uid)}, Level ${esc(r.level)}, WhatsApp ${esc(r.wa)}</p>
-<div class="am"><img src="${r.shot}" alt="Payment screenshot" title="Payment" data-shot="${id}">${r.prof?`<img src="${r.prof}" alt="Free Fire profile screenshot" title="Free Fire profile" data-prof="${id}">`:`<span class="pill">No profile shot</span>`}<span class="pill ${stCls(st)}">${st}</span>${num?`<span class="pill">Team ${num}</span><span class="pill">Players ${pc} of ${TEAM_PLAYERS}</span>`:""}<button class="lnk" type="button" data-a="del" data-id="${id}">Delete</button></div>
+<div class="docs">${tile(r.logo,"Team logo","logo",id)}${tile(r.prof,"Profile","prof",id)}${tile(r.shot,"Payment","shot",id)}</div>
+<div class="am"><span class="pill ${stCls(st)}">${st}</span>${num?`<span class="pill">Team ${num}</span><span class="pill">Players ${pc} of ${TEAM_PLAYERS}</span>`:""}<button class="lnk" type="button" data-a="del" data-id="${id}">Delete</button></div>
 <div class="ab">${btns(st,id)}</div>${extra}</article>`};
 const pcard=(p,t)=>{const st=p.status,id=esc(p.id);
 return `<article class="ac"><div class="at">${t?`<img src="${t.logo}" alt="">`:""}<div><h4>${esc(p.ign)}</h4><p>Joining ${t?esc(t.team):"a removed team"}</p></div></div>
 <p class="meta">Name ${esc(p.name)}, UID ${esc(p.uid)}, Level ${esc(p.level)}, WhatsApp ${esc(p.wa)}</p>
-<div class="am"><img src="${p.shot}" alt="Payment screenshot" title="Payment" data-shot="${id}">${p.prof?`<img src="${p.prof}" alt="Free Fire profile screenshot" title="Free Fire profile" data-prof="${id}">`:`<span class="pill">No profile shot</span>`}<span class="pill ${stCls(st)}">${st}</span><button class="lnk" type="button" data-a="del" data-id="${id}">Delete</button></div>
+<div class="docs">${tile(p.prof,"Profile","prof",id)}${tile(p.shot,"Payment","shot",id)}</div>
+<div class="am"><span class="pill ${stCls(st)}">${st}</span><button class="lnk" type="button" data-a="del" data-id="${id}">Delete</button></div>
 <div class="ab">${btns(st,id)}</div></article>`};
 const render=()=>{const R=getR(),P=getP(),S=getS(),A=R.filter(r=>r.status==="approved").sort((a,b)=>(a.order||0)-(b.order||0)),num={},pc={};
 A.forEach((r,i)=>{num[r.id]=i+1;pc[r.id]=P.filter(p=>p.teamId===r.id&&p.status==="approved").length});
@@ -411,8 +415,8 @@ const L=src.filter(r=>flt==="all"||r.status===flt).sort((a,b)=>view==="cap"&&flt
 $("#list").innerHTML=L.length?L.map(r=>view==="cap"?card(r,num[r.id],pc[r.id]):pcard(r,R.find(t=>t.id===r.teamId))).join(""):`<p class="sub" style="margin-top:22px">No ${flt==="all"?"":flt+" "}${view==="cap"?"captain registrations":"players"} yet.</p>`};
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;flt="all";aer();render()};
 $("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;flt=b.dataset.f;aer();render()};
-$("#list").onclick=async e=>{const b=e.target.closest("[data-a],[data-shot],[data-prof]");if(!b)return;aer();const PV=view==="pl";
-if(b.dataset.shot||b.dataset.prof){const pf=!!b.dataset.prof,r=(PV?getP():getR()).find(x=>x.id===(pf?b.dataset.prof:b.dataset.shot));if(r){$("#lbi").src=pf?r.prof:r.shot;$("#lbi").alt=pf?"Free Fire profile screenshot":"Payment screenshot";$("#lb").setAttribute("aria-label",$("#lbi").alt);$("#lb").classList.add("on")}return}
+$("#list").onclick=async e=>{const b=e.target.closest("[data-a],[data-shot],[data-prof],[data-logo]");if(!b)return;aer();const PV=view==="pl";
+if(b.dataset.shot||b.dataset.prof||b.dataset.logo){const k=b.dataset.logo?"logo":b.dataset.prof?"prof":"shot",r=(PV?getP():getR()).find(x=>x.id===b.dataset[k]);if(r){const nm=PV?r.ign:r.team,lab={logo:"Team logo",prof:"Free Fire profile",shot:"Payment screenshot"}[k];$("#lbi").src=k==="logo"?r.logo:k==="prof"?r.prof:r.shot;$("#lbi").alt=lab;$("#lbc").textContent=lab+" - "+nm;$("#lb").setAttribute("aria-label",$("#lbi").alt);$("#lb").classList.add("on")}return}
 const a=b.dataset.a,R=getR();
 if(a==="lk"||a==="wa"){const t=R.find(x=>x.id===b.dataset.id);if(!t)return;const u=new URL("heroes-player-registration.html?t="+t.id+"&n="+encodeURIComponent(t.team)+"&c="+encodeURIComponent(t.captain),location.href).href;
 if(a==="wa"){open("https://wa.me/"+WA_CC+t.wa+"?text="+encodeURIComponent("Your team "+t.team+" is approved! Your captain pass is "+(t.pass||"")+". Open your team on the Teams page, tap Captain: invite players and enter this pass to send the player join link. Keep it private. Join link: "+u),"_blank");return}
