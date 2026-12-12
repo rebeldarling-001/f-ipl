@@ -174,6 +174,26 @@ td.kk{color:#444}
 .tw tr.op td{background:transparent;color:#aaa}.tw tr.op td.tn div{font-size:16px;color:#aaa}
 .tw tr.op td.rk b{color:#aaa;border-color:#aaa}
 .fo{gap:3px}.fo i{width:14px;height:6px;border:2px solid var(--k);border-radius:0;box-sizing:content-box;width:12px;height:4px}.fo i.w{background:#4ade80}.fo i.l{background:var(--r)}
+
+.tw tr.cut td{border-bottom:3px dashed var(--r)}
+.qb{display:inline-block;width:fit-content;font:400 11px/1 var(--a);letter-spacing:.14em;background:var(--k);color:var(--y);padding:3px 6px}
+.lgd{margin:12px 2px 0;font:700 12px 'Space Grotesk';letter-spacing:.04em;color:#333}
+.lgd b{background:var(--k);color:var(--y);padding:1px 6px;font-family:var(--a);font-weight:400}
+.champ{background:var(--k);color:var(--y);border:3px solid var(--y);box-shadow:6px 6px 0 var(--k),0 0 0 3px var(--k);padding:20px 12px 18px;text-align:center;margin:0 0 24px;animation:up .6s both}
+.champ small{display:block;font:400 14px var(--a);letter-spacing:.24em;margin-bottom:10px}
+.champ img,.champ .lgx{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--y);background:#fff;display:block;margin:0 auto 10px}
+.champ b{display:block;font:400 34px/1 var(--a);text-transform:uppercase;color:#fff;overflow-wrap:anywhere}
+.pl2{display:grid;gap:14px;margin-bottom:26px}
+.pm{background:#fff;border:3px solid var(--k);box-shadow:5px 5px 0 var(--k);animation:up .5s both}
+.pm .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--y);border-bottom:3px solid var(--k)}
+.pm .ph b{font:400 18px var(--a);letter-spacing:.1em;text-transform:uppercase}
+.pm .ph span{font:700 10px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase}
+.pm .pr2{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:2px solid rgba(0,0,0,.15);color:#777}
+.pm .pr2:first-of-type{border-top:0}
+.pm .pr2 img,.pm .pr2 .lgx{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--k);background:#fff}
+.pm .pr2 span{font:400 18px/1.05 var(--a);text-transform:uppercase;overflow-wrap:anywhere}
+.pm .pr2 em{font:400 26px var(--a);font-style:normal}
+.pm .pr2.w{background:linear-gradient(90deg,#fff0a0,#fff);color:var(--k)}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html">Schedule<i>→</i></a><a href="heroes-points-table.html" class="cur">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
@@ -182,8 +202,8 @@ td.kk{color:#444}
 
 <section class="th" id="hero"><div class="wrap"><span class="st">Season 1 · Standings</span><h1>Points<br><em>table</em></h1><p id="hp"></p></div></section>
 <div class="note" id="smp" hidden>Sample data. These 5 teams and matches are placeholders. They disappear when your first real team is approved.</div>
-<section class="sec wrap" style="padding-top:26px"><div id="ps"></div><div id="pod"></div><div id="tbl"></div>
-<div class="leg"><b>P</b> Played · <b>W</b> Won · <b>L</b> Lost · <b>K</b> Kills · <b>PTS</b> Points. First team to 8 rounds wins the match = 2 points, loss = 0. Level on points? Most kills ranks higher. Coloured bars under a team show its last 5 results: green = win, red = loss.</div>
+<section class="sec wrap" style="padding-top:26px"><div id="ps"></div><div id="pod"></div><div id="tbl"></div><div id="po" style="margin-top:26px"></div>
+<div class="leg"><b>P</b> Played · <b>W</b> Won · <b>L</b> Lost · <b>K</b> Kills · <b>PTS</b> Points. First team to 8 rounds wins the match = 2 points, loss = 0. Level on points? Most kills ranks higher. The top 4 go to the playoffs. Coloured bars under a team show its last 5 results: green = win, red = loss.</div>
 <div style="margin-top:22px"><a class="btn p" href="heroes-schedule.html">View schedule</a></div></section>
 
 </main>
@@ -207,12 +227,12 @@ const IS_SAMPLE=false;
 const smpNote=()=>{const n=$("#smp");if(n)n.hidden=true};
 const cmpF=(a,b)=>((a.date||"9999-99-99")+(a.time||"")).localeCompare((b.date||"9999-99-99")+(b.time||""))||(a.at||0)-(b.at||0);
 const getStored=()=>MATCHES;
-const getF=()=>MATCHES;
+const getF=()=>MATCHES.filter(f=>f.stage==="league");
 const loadData=async()=>{if(!sb)throw 0;
 const[t,m,s]=await Promise.all([sb.from("heroes_public_teams").select("*").order("sort_order").order("created_at"),sb.from("heroes_matches").select("*"),sb.from("heroes_settings").select("value").eq("key","slots").maybeSingle()]);
 if(t.error||m.error)throw 0;
 TEAMS=t.data.map(r=>({id:r.id,team:r.team,captain:r.captain,logo:pubU("heroes-public",r.logo_path),order:r.sort_order}));
-MATCHES=m.data.map(r=>({id:r.id,a:r.team_a,b:r.team_b,date:r.match_date||"",time:String(r.match_time||"").slice(0,5),done:!!r.done,w:r.winner||"",ka:+r.kills_a||0,kb:+r.kills_b||0,ra:r.rounds_a,rb:r.rounds_b,shot:pubU("heroes-public",r.shot_path),shotPath:r.shot_path||"",at:Date.parse(r.created_at)||0})).sort(cmpF);
+MATCHES=m.data.map(r=>({stage:r.stage||"league",id:r.id,a:r.team_a,b:r.team_b,date:r.match_date||"",time:String(r.match_time||"").slice(0,5),done:!!r.done,w:r.winner||"",ka:+r.kills_a||0,kb:+r.kills_b||0,ra:r.rounds_a,rb:r.rounds_b,shot:pubU("heroes-public",r.shot_path),shotPath:r.shot_path||"",at:Date.parse(r.created_at)||0})).sort(cmpF);
 SLOTS=Math.max(+(s.data&&s.data.value)||6,TEAMS.length)};
 const tmap=id=>TEAMS.find(t=>t.id===id);
 const nm=t=>t?esc(t.team):"TBD";
@@ -225,7 +245,7 @@ F.filter(f=>f.done).forEach(f=>{const A=o[f.a],B=o[f.b];if(!A||!B)return;A.p++;B
 const L=Object.values(o);L.forEach(e=>e.pt=e.w*2);
 return L.sort((a,b)=>b.pt-a.pt||b.k-a.k||b.w-a.w||a.t.team.localeCompare(b.t.team))};
 const form=f=>f.length?`<span class="fo" aria-label="Last results">${f.slice(-5).map(x=>`<i class="${x}"></i>`).join("")}</span>`:"";
-const render=()=>{smpNote();const F=getF(),pl=F.filter(f=>f.done).length,S=standings(F),open=Math.max(0,SLOTS-TEAMS.length);
+let render=()=>{smpNote();const F=getF(),pl=F.filter(f=>f.done).length,S=standings(F),open=Math.max(0,SLOTS-TEAMS.length);
 $("#hero").style.setProperty("--n",'"'+SLOTS+'"');
 $("#hp").textContent=pl?pl+" of "+F.length+" matches played.":TEAMS.length?"No match played yet. The table fills after the first result.":"Teams are still registering.";
 const tk=S.reduce((a,x)=>a+x.k,0);
@@ -234,7 +254,12 @@ const podium=(L,title,tag,big,lab,sub)=>{const T3=L.slice(0,3),ord=T3.length===3
 return T3.length>=2?`<h3 class="pt"><u>${title}</u></h3><div class="pod3" style="${T3.length<3?"grid-template-columns:1fr 1fr":""}">${ord.map((x,n)=>{const e=T3[x];return `<div class="pc p${x+1}" data-tag="${tag}" style="animation-delay:${.1+n*.12}s"><span class="pr">${x+1}</span>${lg(e.t)}<strong>${nm(e.t)}</strong><span class="pp">${big(e)}</span><span class="pl">${lab}</span><small>${sub(e)}</small></div>`}).join("")}</div>`:""};
 const KL=[...S].sort((a,b)=>b.k-a.k||b.w-a.w||a.t.team.localeCompare(b.t.team));
 $("#pod").innerHTML=pl?podium(KL,"Most kills","★ TOP FRAGGER ★",e=>e.k,"Kills",e=>`${e.w}W · ${e.l}L · ${e.pt} PTS`):"";
-$("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</b><span>Season 1 · Clash Squad</span></div><table><tr><th>#</th><th class="l">Team</th><th>P</th><th>W</th><th>L</th><th>K</th><th>PTS</th></tr>${S.map((x,j)=>`<tr class="${pl&&j<3?"g"+(j+1):""}" style="animation-delay:${.05*j+.2}s"><td class="rk"><b>${j+1}</b></td><td class="tn"><div>${lg(x.t)}<span class="tnm"><span>${nm(x.t)}</span>${form(x.f)}</span></div></td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td class="kk">${x.k}</td><td class="pts"><span>${x.pt}</span></td></tr>`).join("")}${Array.from({length:open},(_,j)=>`<tr class="op"><td class="rk"><b>${S.length+j+1}</b></td><td class="tn"><div>Slot open</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join("")}</table></div>`:`<div class="empty">No approved teams yet. The table appears once teams are approved.</div>`};
+$("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</b><span>Season 1 · Clash Squad</span></div><table><tr><th>#</th><th class="l">Team</th><th>P</th><th>W</th><th>L</th><th>K</th><th>PTS</th></tr>${S.map((x,j)=>{const q=pl&&S.length>4&&j<4;return `<tr class="${(pl&&j<3?"g"+(j+1):"")+(q&&j===3?" cut":"")}" style="animation-delay:${.05*j+.2}s"><td class="rk"><b>${j+1}</b></td><td class="tn"><div>${lg(x.t)}<span class="tnm"><span>${nm(x.t)}</span>${q?'<em class="qb">Q</em>':""}${form(x.f)}</span></div></td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td class="kk">${x.k}</td><td class="pts"><span>${x.pt}</span></td></tr>`}).join("")}${Array.from({length:open},(_,j)=>`<tr class="op"><td class="rk"><b>${S.length+j+1}</b></td><td class="tn"><div>Slot open</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join("")}</table></div>${TEAMS.length>4?'<p class="lgd">Win = 2 pts. Tie-break: kills, then wins. <b>Q</b> = top 4 reach the playoffs.</p>':""}`:`<div class="empty">No approved teams yet. The table appears once teams are approved.</div>`};
+const PLBL={q1:"Qualifier 1",elim:"Eliminator",q2:"Qualifier 2",final:"Final"};
+const poHtml=()=>{const P=MATCHES.filter(f=>f.stage!=="league");if(!P.length)return"";
+const L=["q1","elim","q2","final"].map(k=>P.find(f=>f.stage===k)).filter(Boolean),fin=L.find(f=>f.stage==="final"&&f.done),ch=fin?tmap(fin.w==="a"?fin.a:fin.b):null;
+return(ch?`<div class="champ"><small>★ CHAMPIONS ★</small>${lg(ch)}<b>${nm(ch)}</b></div>`:"")+`<h3 class="pt"><u>Playoffs</u></h3><div class="pl2">${L.map((f,i)=>{const A=tmap(f.a),B=tmap(f.b);return `<div class="pm" style="animation-delay:${i*.08}s"><div class="ph"><b>${PLBL[f.stage]}</b><span>${f.done?"Result":"Upcoming"}</span></div><div class="pr2${f.done&&f.w==="a"?" w":""}">${lg(A)}<span>${nm(A)}</span><em>${f.done&&f.ra!=null?f.ra:"-"}</em></div><div class="pr2${f.done&&f.w==="b"?" w":""}">${lg(B)}<span>${nm(B)}</span><em>${f.done&&f.rb!=null?f.rb:"-"}</em></div></div>`}).join("")}</div>`};
+const _r=render;render=()=>{_r();$("#po").innerHTML=poHtml()};
 const refresh=async()=>{try{await loadData()}catch(e){return}render()};
 render();refresh();
 if(sb){try{sb.channel("heroes-matches-pt").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}

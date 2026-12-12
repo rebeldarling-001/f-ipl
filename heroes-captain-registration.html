@@ -318,6 +318,13 @@ body:has(#adm:not([hidden])){background:#0b0b0d;background-image:none}
 #adm .slots b{min-width:20px;font:400 20px/1 var(--a);color:var(--tx);text-align:center;letter-spacing:0}
 #adm .slots button{width:30px;height:30px;border:0;border-radius:9px;background:var(--s2);color:var(--tx);font:600 18px/1 'Space Grotesk';box-shadow:none}
 #adm .slots button:active{background:var(--ac);color:#111}
+#adm .tt{margin:0 0 14px;background:var(--s2);border:1px dashed var(--ln);border-radius:12px;padding:10px 12px}
+#adm .tt summary{cursor:pointer;font:700 12px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#adm .tt p{font-size:13px;color:var(--mu);margin:8px 0}
+#adm .tt .tr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#adm .tt .btn[disabled]{opacity:.5;pointer-events:none}
+#adm .tt .ts{min-height:18px;font-weight:700;font-size:13px}
+
 
 /* tabs + filters */
 #adm #tabs{display:flex;gap:2px;padding:3px;margin:12px 0 0;background:var(--s1);border:1px solid var(--ln);border-radius:12px;overflow:visible}
@@ -441,6 +448,7 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 <div id="panel" hidden>
 <div class="top"><nav class="seg nav" aria-label="Admin sections"><a class="on" href="heroes-captain-registration.html#admin" aria-current="page">Teams &amp; players</a><a href="heroes-schedule.html#admin">Matches &amp; results</a></nav><button class="gh" id="so" type="button">Log out</button></div>
 <p class="hint">Approved teams show on the Teams page.</p>
+<details class="tt" id="tt"><summary>Test tools</summary><p>Creates sample approved teams with players so you can test the whole tournament (Teams page, schedule, results, points table). Every test team starts with "TEST ·" so it can be removed in one tap. Real registrations are never touched.</p><div class="tr"><button class="btn" type="button" data-n="6">Generate 6 teams</button><button class="btn" type="button" data-n="8">Generate 8 teams</button><button class="btn" type="button" data-n="10">Generate 10 teams</button><button class="btn dg" type="button" id="trm">Remove test data</button></div><p class="ts" id="tst" role="status"></p></details>
 <div class="ah"><div class="cnt" id="cnt"></div><div class="slots"><span>Slots</span><button id="sm" type="button" aria-label="Fewer slots">&minus;</button><b id="sn">6</b><button id="sp" type="button" aria-label="More slots">+</button></div></div>
 <div class="flt" id="tabs"></div>
 <div class="flt" id="flt"></div>
@@ -573,6 +581,56 @@ if(a==="del"){if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to
  for(const bk of["heroes-public","heroes-private"]){const ps=files.filter(x=>x[0]===bk).map(x=>x[1]);if(ps.length)await sb.storage.from(bk).remove(ps)}
  try{await load()}catch(x){}render()}};
 const setSlots=async n=>{const{error}=await sb.from("heroes_settings").update({value:String(n)}).eq("key","slots");if(error){aer(dbErr(error));return}SLOTS=n;render()};
+
+/* ===== test tools: sample teams + players ===== */
+const TT="TEST \u00b7 ";
+const T_TEAMS=["Phoenix","Vortex","Titans","Reapers","Venom","Blaze","Shadows","Falcons","Wolves","Raptors","Storm","Legends"];
+const T_FN=["Arjun","Rohan","Vikram","Karan","Aman","Rahul","Sahil","Dev","Nikhil","Yash","Ishaan","Kabir","Aditya","Manav","Tarun"];
+const T_LN=["Sharma","Verma","Singh","Reddy","Patel","Nair","Khan","Das","Rao","Gupta"];
+const T_BK=["heroes-public","heroes-private"];
+const rnd=n=>Math.floor(Math.random()*n);
+const rdig=n=>Array.from({length:n},()=>rnd(10)).join("");
+const tmsg=t=>{$("#tst").textContent=t||""};
+const tlogo=(txt,hue)=>new Promise(res=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="hsl("+hue+",70%,42%)";x.fillRect(0,0,256,256);x.fillStyle="#fff";x.font="bold 120px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,128,138);c.toBlob(res,"image/png")});
+const tbusy=b=>document.querySelectorAll("#tt button").forEach(x=>x.disabled=b);
+const tClean=async()=>{
+ const c=await sb.from("heroes_captains").select("id,logo_path").like("team",TT+"%");if(c.error)throw c.error;
+ const ids=c.data.map(r=>r.id);
+ if(ids.length){const p=await sb.from("heroes_players").delete().in("team_id",ids);if(p.error)throw p.error;
+  const d=await sb.from("heroes_captains").delete().in("id",ids);if(d.error)throw d.error}
+ const pub=c.data.map(r=>r.logo_path).filter(Boolean);
+ if(pub.length)await sb.storage.from("heroes-public").remove(pub);
+ await sb.storage.from("heroes-private").remove(["test/sample.png"]);
+ return ids.length};
+const tGen=async n=>{
+ await tClean();await load();
+ const real=getR().filter(x=>x.status==="approved").length;
+ if(getS()<real+n){tmsg("Raising slots to "+(real+n)+"...");await setSlots(real+n)}
+ tmsg("Uploading sample images...");
+ const sm=await tlogo("T",210),up=await sb.storage.from("heroes-private").upload("test/sample.png",sm,{contentType:"image/png",upsert:true});
+ if(up.error)throw up.error;
+ const stamp=Date.now().toString(36),caps=[];
+ for(let i=0;i<n;i++){const nm=T_TEAMS[i%T_TEAMS.length],lp="test/"+stamp+"-"+i+".png",lb=await tlogo(nm[0],(i*47)%360),u=await sb.storage.from("heroes-public").upload(lp,lb,{contentType:"image/png",upsert:true});if(u.error)throw u.error;
+  caps.push({team:TT+nm,captain:T_FN[rnd(T_FN.length)]+" "+T_LN[rnd(T_LN.length)],ign:"TEST"+nm.toUpperCase()+"_CAP",uid:rdig(10),level:String(40+rnd(40)),wa:"9"+rdig(9),logo_path:lp,payment_path:"test/sample.png",profile_path:"test/sample.png"})}
+ tmsg("Creating "+n+" teams...");
+ const ci=await sb.from("heroes_captains").insert(caps).select("id,team");if(ci.error)throw ci.error;
+ const ap=await sb.from("heroes_captains").update({status:"approved"}).in("id",ci.data.map(r=>r.id));if(ap.error)throw ap.error;
+ tmsg("Adding players...");
+ const pl=[];ci.data.forEach(t=>{const tag=t.team.slice(TT.length).toUpperCase();for(let k=1;k<=TEAM_PLAYERS;k++)pl.push({team_id:t.id,name:T_FN[rnd(T_FN.length)]+" "+T_LN[rnd(T_LN.length)],ign:"TEST"+tag+"_P"+k,uid:rdig(10),level:String(35+rnd(45)),wa:"9"+rdig(9),payment_path:"test/sample.png",profile_path:"test/sample.png"})});
+ const pi=await sb.from("heroes_players").insert(pl).select("id");if(pi.error)throw pi.error;
+ const pa=await sb.from("heroes_players").update({status:"approved"}).in("id",pi.data.map(r=>r.id));if(pa.error)throw pa.error;
+ await load();render();
+ return n+" teams with "+TEAM_PLAYERS+" players each are ready."};
+$("#tt").onclick=async e=>{const g=e.target.closest("[data-n]"),r=e.target.closest("#trm");if(!g&&!r)return;
+ if(!sb){tmsg("Could not connect. Reload the page.");return}
+ const rm=$("#trm");
+ if(r){if(!rm.dataset.armed){rm.dataset.armed=1;rm.textContent="Tap again to remove";setTimeout(()=>{delete rm.dataset.armed;rm.textContent="Remove test data"},4000);return}
+  delete rm.dataset.armed;rm.textContent="Remove test data"}
+ tbusy(true);aer();tmsg(r?"Removing test data...":"Working...");
+ try{if(r){const k=await tClean();await load();render();tmsg(k?k+" test teams and their players removed.":"No test data found.")}
+  else tmsg(await tGen(+g.dataset.n))}
+ catch(x){tmsg("Failed: "+((x&&x.message)||"unknown error")+". If it says row-level security, the admin account needs insert/delete rights on teams and players.")}
+ finally{tbusy(false)}};
 $("#sp").onclick=()=>{aer();if(SLOTS<12)setSlots(SLOTS+1)};
 $("#sm").onclick=()=>{aer();const ap=getR().filter(x=>x.status==="approved").length;if(SLOTS>Math.max(1,ap))setSlots(SLOTS-1);else aer("Remove an approval first to lower the slots.")};
 $("#lb").onclick=e=>{if(e.target===$("#lb")||e.target.closest(".x"))$("#lb").classList.remove("on")};
