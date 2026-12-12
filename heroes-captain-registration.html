@@ -406,6 +406,19 @@ body:has(#adm:not([hidden])){background:#0b0b0d;background-image:none}
 body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 #adm .mi h4{white-space:normal;overflow:visible;text-overflow:clip;font-size:17px;line-height:1.15}
 #adm .mh .pill{text-transform:none}
+
+.closed{display:none;max-width:560px;margin:0 auto;background:var(--k);color:#fff;border:3px solid var(--k);box-shadow:8px 8px 0 #fff;padding:30px 20px;text-align:center;transform:rotate(-1deg)}
+.closed.on{display:block}
+.closed .lock{font-size:46px;line-height:1}
+.closed h3{font:400 clamp(34px,10vw,52px)/1 var(--a);text-transform:uppercase;color:var(--y);margin:10px 0 8px;letter-spacing:.04em}
+.closed p{font-weight:700;color:#ddd;max-width:34ch;margin:0 auto 18px}
+#adm .rg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:var(--s1);border:1px solid var(--ln);border-radius:14px}
+#adm .rg div{min-width:0}#adm .rg b{display:flex;align-items:center;gap:8px;font:700 14px 'Space Grotesk'}
+#adm .rg b i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,132,.18);flex:none}
+#adm .rg.off b i{background:var(--no);box-shadow:0 0 0 4px rgba(255,69,58,.2)}
+#adm .rg span{display:block;margin-top:3px;font:500 12px/1.35 'Space Grotesk';color:var(--mu)}
+#adm .rg .btn{flex:none;min-height:42px;padding:0 14px}
+#adm .rg:not(.off) .btn{color:var(--no)}#adm .rg.off .btn{background:var(--ok);border-color:var(--ok);color:#06210f}
 </style></head>
 <body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
@@ -418,6 +431,7 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 <p>Add your hero logo, pay ₹10, and you are in.</p></section>
 <div class="cross" aria-hidden="true"><div class="bd b-a"><div><span>CAPTAINS</span>★<span>SEASON 1</span>★<span>ONE TROPHY</span>★<span>CAPTAINS</span>★<span>SEASON 1</span>★<span>ONE TROPHY</span>★<span>CAPTAINS</span>★<span>SEASON 1</span>★<span>ONE TROPHY</span>★<span>CAPTAINS</span>★<span>SEASON 1</span>★<span>ONE TROPHY</span>★</div></div><div class="bd b-b"><div><span>REGISTER NOW</span>★<span>ENTRY ₹10</span>★<span>FREE FIRE X HEROES</span>★<span>REGISTER NOW</span>★<span>ENTRY ₹10</span>★<span>FREE FIRE X HEROES</span>★<span>REGISTER NOW</span>★<span>ENTRY ₹10</span>★<span>FREE FIRE X HEROES</span>★<span>REGISTER NOW</span>★<span>ENTRY ₹10</span>★<span>FREE FIRE X HEROES</span>★</div></div></div>
 <section class="sec wrap" id="register">
+<div class="closed" id="rclosed"><div class="lock">🔒</div><h3>Registrations closed</h3><p>Captain registrations are closed for now. Follow the page for the next update.</p><a class="btn p" href="heroes-teams.html">See teams</a></div>
 <div class="steps"><div><b>1</b>Details</div><div><b>2</b>Hero logo</div><div><b>3</b>Pay ₹10</div></div>
 <form class="rf" id="rf" novalidate>
 <div class="blk b1" data-n="1"><h3>Your details</h3>
@@ -449,6 +463,7 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 <div class="top"><nav class="seg nav" aria-label="Admin sections"><a class="on" href="heroes-captain-registration.html#admin" aria-current="page">Teams &amp; players</a><a href="heroes-schedule.html#admin">Matches &amp; results</a></nav><button class="gh" id="so" type="button">Log out</button></div>
 <p class="hint">Approved teams show on the Teams page.</p>
 <details class="tt" id="tt"><summary>Test tools</summary><p>Creates sample approved teams with players so you can test the whole tournament (Teams page, schedule, results, points table). Every test team starts with "TEST ·" so it can be removed in one tap. Real registrations are never touched.</p><div class="tr"><button class="btn" type="button" data-n="6">Generate 6 teams</button><button class="btn" type="button" data-n="8">Generate 8 teams</button><button class="btn" type="button" data-n="10">Generate 10 teams</button><button class="btn dg" type="button" id="trm">Remove test data</button></div><p class="ts" id="tst" role="status"></p></details>
+<div class="rg" id="rg"><div><b><i></i><em id="rgs" style="font-style:normal">Registrations open</em></b><span id="rgd">Captains can register right now.</span></div><button class="btn" id="rgb" type="button">Close registrations</button></div>
 <div class="ah"><div class="cnt" id="cnt"></div><div class="slots"><span>Slots</span><button id="sm" type="button" aria-label="Fewer slots">&minus;</button><b id="sn">6</b><button id="sp" type="button" aria-label="More slots">+</button></div></div>
 <div class="flt" id="tabs"></div>
 <div class="flt" id="flt"></div>
@@ -498,6 +513,7 @@ if(bad.length||miss.length){const nm={logo:"your hero logo",pay:"your payment sc
 $("#er").textContent="";
 const m="CAPTAIN REGISTRATION%0ATeam: "+encodeURIComponent(v("t"))+"%0ACaptain: "+encodeURIComponent(v("n"))+"%0AIGN: "+encodeURIComponent(v("i"))+"%0AUID: "+v("u")+"%0ALevel: "+v("l")+"%0AWhatsApp: "+v("w")+"%0A(Logo, payment screenshot and Free Fire profile screenshot attached)";
 (async()=>{const go=f.querySelector(".go");if(!sb){er("Could not connect. Check your internet and reload.");return}
+if(!(await regGet())){regApply(false);return}
 let stage="read";go.disabled=true;
 try{const[logo,shot,prof]=await Promise.all([shrink($("#lg").files[0],640,0),shrink($("#pf").files[0],700,.6),shrink($("#ps").files[0],900,.5)]);
 stage="upload";
@@ -644,12 +660,29 @@ $("#so").onclick=async()=>{await sb.auth.signOut();CAP=[];PLY=[];route()};
 const route=async()=>{const a=location.hash==="#admin";$("#adm").hidden=!a;$("#register").hidden=a;document.querySelector("section.hero").hidden=a;
 if(a){let on=false;if(sb){const{data:{session}}=await sb.auth.getSession();if(session){const{data}=await sb.rpc("heroes_is_admin");on=!!data}}
 $("#lf").style.display=on?"none":"";$("#panel").hidden=!on;
-if(on){try{await load();render()}catch(x){aer("Could not load data. "+((x&&x.message)||""))}}}};
+if(on){regGet().then(v=>{REG=v;regAdmin()});try{await load();render()}catch(x){aer("Could not load data. "+((x&&x.message)||""))}}}};
 addEventListener("hashchange",route);route();
+/* ===== open / close captain registrations ===== */
+let REG=true;
+const regGet=async()=>{if(!sb)return true;try{const{data}=await sb.from("heroes_settings").select("value").eq("key","reg_open").maybeSingle();return!(data&&String(data.value)==="0")}catch(e){return true}};
+const regApply=open=>{REG=open;const ok=$("#ok").classList.contains("on"),st=document.querySelector("#register .steps");
+ if(ok){$("#rclosed").classList.remove("on");return}
+ $("#rclosed").classList.toggle("on",!open);$("#rf").style.display=open?"":"none";if(st)st.style.display=open?"":"none"};
+const regAdmin=()=>{$("#rg").classList.toggle("off",!REG);$("#rgs").textContent=REG?"Registrations open":"Registrations closed";
+ $("#rgd").textContent=REG?"Captains can register right now.":"The form is hidden. Captains see a closed message.";$("#rgb").textContent=REG?"Close registrations":"Open registrations"};
+$("#rgb").onclick=async()=>{const b=$("#rgb"),next=REG?"0":"1";b.disabled=true;aer();
+ try{let r=await sb.from("heroes_settings").update({value:next}).eq("key","reg_open").select();if(r.error)throw r.error;
+  if(!r.data||!r.data.length){r=await sb.from("heroes_settings").insert({key:"reg_open",value:next});if(r.error)throw r.error}
+  REG=next==="1";regAdmin();toast(REG?"Registrations are open again.":"Registrations closed. Captains can no longer register.")}
+ catch(x){aer("Could not change this. In Supabase SQL Editor run: insert into public.heroes_settings(key,value) values ('reg_open','1') on conflict (key) do nothing;  then try again. ("+((x&&x.message)||"error")+")")}
+ finally{b.disabled=false}};
+regGet().then(regApply);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&location.hash!=="#admin")regGet().then(regApply)});
+
 
 /* ===== success screen + one captain registration per device ===== */
 function showDone(r,fresh){
- const st=document.querySelector("#register .steps");if(st)st.style.display="none";$("#rf").style.display="none";
+ const st=document.querySelector("#register .steps");if(st)st.style.display="none";$("#rf").style.display="none";$("#rclosed").classList.remove("on");
  $("#mt").textContent=r.team;
  const ap=r.status==="approved",o=$("#ok");
  o.querySelector(".t1").className="t1 done";o.querySelector(".t2").className="t2 "+(ap?"done":"now");o.querySelector(".t3").className="t3 "+(ap?"now":"");

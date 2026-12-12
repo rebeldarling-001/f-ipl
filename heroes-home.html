@@ -230,6 +230,14 @@ body{padding-top:var(--hh)}
 @keyframes hit{0%,100%{transform:none}20%{transform:translate(-4px,0) rotate(-2deg)}40%{transform:translate(4px,0) rotate(2deg)}60%{transform:translate(-3px,0) rotate(-1deg)}80%{transform:translate(2px,0) rotate(1deg)}}
 @media(max-width:380px){.pop{font-size:15px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.pop,.pop *,.tm.hit{animation:none!important}.pop.on{opacity:1;transform:translate(-50%,0)}}
+
+.sp{flex:0 0 72%;max-width:300px;scroll-snap-align:start;position:relative;aspect-ratio:3/4;border:3px solid var(--k);box-shadow:6px 6px 0 var(--k);background:var(--k);overflow:hidden;margin:0}
+.sp:nth-child(odd){transform:rotate(-1deg)}.sp:nth-child(even){transform:rotate(1deg)}
+.sp img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.sp.lg img{object-fit:contain;padding:26px;background:var(--c,#fff)}
+.sp figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:var(--y);font:400 22px/1 var(--a);letter-spacing:.04em;text-transform:uppercase}
+.sp .ph{display:grid;place-items:center;width:100%;height:100%;color:var(--y);font:400 90px var(--a);background:repeating-linear-gradient(-45deg,#111 0 14px,#1d1d1d 14px 28px)}
+@media(min-width:760px){.sp{flex-basis:30%}}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html" class="cur">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html">Schedule<i>→</i></a><a href="heroes-points-table.html">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
@@ -241,15 +249,11 @@ body{padding-top:var(--hh)}
 <div class="btns"><a class="btn p" href="#register">Register now</a><a class="btn" href="#teams">See teams</a></div>
 <div class="faces" id="faces" aria-hidden="true"></div></section>
 <div class="stats wrap"><div><b>MANY</b><span>Teams</span></div><div><b>1+5</b><span>Per squad</span></div><div><b>1</b><span>Season</span></div></div>
-<section class="sec wrap" id="latest"><h2>The <u>Latest</u></h2><p class="sub">News from the Free Fire X Heroes camp.</p>
-<div class="rail">
-<article class="nw" style="--c:#ff6b6b"><b>Teams</b><h3>Tollywood hero teams are set</h3><p>Meet the line-up for Season 1. Every team has a hero captain and five players.</p></article>
-<article class="nw" style="--c:#4dabf7"><b>Register</b><h3>Entry is free</h3><p>Pick your hero team and send your details to lock in your place.</p></article>
-<article class="nw" style="--c:#69db7c"><b>Squads</b><h3>Squads drop soon</h3><p>Captains and players appear on the Teams page as soon as they are announced.</p></article>
-</div></section>
+<section class="sec wrap" id="latest"><h2>The <u>Latest</u></h2><p class="sub">Hero spotlight. A fresh look every time you visit.</p>
+<div class="rail" id="spot"></div></section>
 <section class="sec wrap"><div class="about"><h2>We are <u>Heroes</u></h2>
 <p>Free Fire X Heroes is a celebrity squad tournament series for Free Fire. Many Tollywood hero teams, one trophy, and a seat for you in the action.</p>
-<div class="tags"><span>Many teams</span><span>Hero captains</span><span>Free to enter</span></div></div></section>
+<div class="tags"><span>Many teams</span><span>Hero captains</span></div></div></section>
 <section class="sec wrap" id="teams"><h2>The <u>Teams</u></h2><p class="sub">Tollywood hero teams. Captains who register will appear here.</p><div class="grid" id="grid"></div></section>
 <section class="fin" id="register"><div class="box wrap" style="margin:0 auto"><h3>Are you a captain?</h3><p>Add your hero logo, pay ₹10, and you are in.</p><a class="btn p" href="heroes-captain-registration.html">Register your team</a></div></section>
 <section class="sec wrap" id="hype"><div class="hz"><span class="hs">Season 1</span><h3>Are you <u>hyped?</u></h3><p>Tap to fill the hype meter, then share it with your squad.</p>
@@ -289,6 +293,23 @@ AP=t.data.map(r=>({team:r.team,logo:r.logo_path?sb.storage.from("heroes-public")
 NAMES.length=0;for(let i=0;i<N;i++){NAMES.push("Team "+String(i+1).padStart(2,"0"));if(i>=COL.length)COL.push(MORE[(i-6)%MORE.length])}
 return true}catch(e){return false}};
 paintFaces();
+/* ===== hero spotlight: shuffled on every visit ===== */
+/* Add image links here (images you own or have permission to use). Or just upload images into the "heroes-public" bucket, folder "spotlight", in Supabase. */
+const SPOTLIGHT=[/* {src:"https://...jpg",cap:"Caption"} */];
+let SPOTX=[];
+const shufA=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const spotLoad=async()=>{let L=SPOTLIGHT.map(x=>typeof x==="string"?{src:x,cap:""}:x);
+ if(sb){try{const r=await sb.storage.from("heroes-public").list("spotlight",{limit:60});if(r.data)r.data.filter(f=>/\.(jpe?g|png|webp|gif|avif)$/i.test(f.name)).forEach(f=>L.push({src:sb.storage.from("heroes-public").getPublicUrl("spotlight/"+f.name).data.publicUrl,cap:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")}))}catch(e){}}
+ SPOTX=shufA(L).slice(0,8)};
+const paintSpot=()=>{const r=$("#spot");if(!r)return;let h;
+ if(SPOTX.length)h=SPOTX.map(x=>`<figure class="sp"><img src="${esc(x.src)}" alt="${esc(x.cap||"Hero spotlight")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.sp').remove()">${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`).join("");
+ else{const T=shufA(AP.filter(t=>t.logo)).slice(0,8);
+  h=T.length?T.map((t,i)=>`<figure class="sp lg" style="--c:${COL[i%COL.length]}"><img src="${t.logo}" alt="${esc(t.team||"")}"><figcaption>${esc(t.team||"Hero team")}</figcaption></figure>`).join(""):[1,2,3].map(()=>`<figure class="sp"><div class="ph">?</div><figcaption>Hero spotlight</figcaption></figure>`).join("")}
+ r.innerHTML=h};
+let spT;const spAuto=()=>{clearInterval(spT);const r=$("#spot");if(!r||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ spT=setInterval(()=>{if(document.hidden||r.dataset.hold)return;const k=r.children;if(k.length<2)return;const w=k[0].offsetWidth+16,end=r.scrollLeft+r.clientWidth>=r.scrollWidth-8;r.scrollTo({left:end?0:r.scrollLeft+w,behavior:"smooth"})},3800)};
+(()=>{const r=$("#spot");if(r){["touchstart","pointerdown"].forEach(e=>r.addEventListener(e,()=>{r.dataset.hold=1;clearTimeout(r._h);r._h=setTimeout(()=>delete r.dataset.hold,8000)},{passive:true}))}})();
+spotLoad().then(()=>{paintSpot();spAuto()});
 const gd=$("#grid");
 const sh=$(".sh");
 if(gd){
@@ -303,7 +324,7 @@ gd.onclick=e=>{const b=e.target.closest(".tm");if(!b)return;const i=+b.dataset.i
 
 
 }
-const refreshTeams=async()=>{if(await loadTeams()){paintFaces();if(gd)window.__pg&&window.__pg()}};
+const refreshTeams=async()=>{if(await loadTeams()){paintFaces();if(!SPOTX.length)paintSpot();if(gd)window.__pg&&window.__pg()}};
 refreshTeams();setInterval(()=>{if(!document.hidden)refreshTeams()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshTeams()});
 
