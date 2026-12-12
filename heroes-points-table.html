@@ -252,6 +252,32 @@ a.pm:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--k)}
 .cru div span{font:700 11px 'Space Grotesk';letter-spacing:.16em;color:#555}
 .cel .btn{box-shadow:5px 5px 0 var(--y);border-color:var(--y)}
 @media(prefers-reduced-motion:reduce){.cel .rays,.tsv,.ctt,.cstar i,.clogo,.cnm{animation:none}.ctt{color:var(--y);background:none}}
+</style><style>
+@view-transition{navigation:auto}
+::view-transition-new(root){animation:pgin .45s cubic-bezier(.2,.7,.2,1) both}@keyframes pgin{from{opacity:0;transform:translateY(14px)}}
+/* calm the tilt: straight edges read cleaner */
+.st,.stats div,.nx,.sec h2 u,.pt u,.th h1 em,.soon-n{transform:none!important}
+.th h1 em{transform:rotate(-1.5deg)!important}
+.st{transform:rotate(-3deg)!important}
+.th{padding-bottom:28px}
+.th h1{animation:slam .7s cubic-bezier(.2,.8,.2,1) both}@keyframes slam{from{opacity:0;transform:translateY(26px) scale(1.06)}}
+.nu{box-shadow:6px 6px 0 #fff}
+.sec{max-width:680px}
+.day{display:inline-block;margin:6px 0 14px;padding:5px 14px;background:var(--k);color:var(--y);font:400 18px var(--a);letter-spacing:.08em;text-transform:uppercase}
+.fx{padding:14px;margin-bottom:18px;box-shadow:6px 6px 0 var(--k)!important}
+.fx .tt{border:0;background:transparent}.fx .tt.w{background:var(--y);border:2px solid var(--k)}
+.fx .tt img,.fx .lgx{width:52px;height:52px}.fx .tt b{font-size:17px}
+.fx .fd{font-size:13px}.fx .fr{display:none}
+.fx .sumb{background:var(--r);color:#fff}
+.tw{box-shadow:7px 7px 0 var(--k)!important}
+.tw th{font-size:13px}.tw td{padding:14px 4px!important;border-bottom-width:2px!important}
+.tw td.tn div{font-size:18px!important;gap:10px}.tw td.tn img,.tw td.tn .lgx{width:38px!important;height:38px!important}
+.tw tr{animation:row .55s cubic-bezier(.2,.8,.2,1) both!important}@keyframes row{from{opacity:0;transform:translateX(-24px)}}
+.tw tr.cut td{border-bottom:4px solid var(--r)!important}
+.fo i{width:7px!important;height:7px!important;border-radius:50%!important;border-width:1px!important}
+@supports(animation-timeline:view()){.fx,.pod3,.pm{animation:rise linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry 50%!important}}
+@keyframes rise{from{opacity:.15;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}::view-transition-new(root){animation:none!important}}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html">Schedule<i>→</i></a><a href="heroes-points-table.html" class="cur">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
@@ -261,8 +287,7 @@ a.pm:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--k)}
 <section class="th" id="hero"><div class="wrap"><span class="st">Season 1 · Standings</span><h1>Points<br><em>table</em></h1><p id="hp"></p><div id="hx"></div><div class="hs" id="hs"></div></div></section>
 <div id="ch"></div>
 <div class="note" id="smp" hidden>Sample data. These 5 teams and matches are placeholders. They disappear when your first real team is approved.</div>
-<section class="sec wrap" style="padding-top:26px"><div id="ps"></div><div id="pod"></div><div id="tbl"></div><div id="po" style="margin-top:26px"></div>
-<div class="leg"><b>P</b> Played · <b>W</b> Won · <b>L</b> Lost · <b>K</b> Kills · <b>PTS</b> Points. First team to 8 rounds wins the match = 2 points, loss = 0. Level on points? Most kills ranks higher. The top 4 go to the playoffs. Coloured bars under a team show its last 5 results: green = win, red = loss.</div>
+<section class="sec wrap" style="padding-top:26px"><div id="ps" hidden></div><div id="tbl"></div><div id="pod" style="margin-top:30px"></div><div id="po" style="margin-top:26px"></div>
 <div style="margin-top:22px"><a class="btn p" href="heroes-schedule.html">View schedule</a></div></section>
 
 </main>
@@ -313,7 +338,7 @@ const podium=(L,title,tag,big,lab,sub)=>{const T3=L.slice(0,3),ord=T3.length===3
 return T3.length>=2?`<h3 class="pt"><u>${title}</u></h3><div class="pod3" style="${T3.length<3?"grid-template-columns:1fr 1fr":""}">${ord.map((x,n)=>{const e=T3[x];return `<div class="pc p${x+1}" data-tag="${tag}" style="animation-delay:${.1+n*.12}s"><span class="pr">${x+1}</span>${lg(e.t)}<strong>${nm(e.t)}</strong><span class="pp">${big(e)}</span><span class="pl">${lab}</span><small>${sub(e)}</small></div>`}).join("")}</div>`:""};
 const KL=[...S].sort((a,b)=>b.k-a.k||b.w-a.w||a.t.team.localeCompare(b.t.team));
 $("#pod").innerHTML=pl?podium(KL,"Most kills","★ TOP FRAGGER ★",e=>e.k,"Kills",e=>`${e.w}W · ${e.l}L · ${e.pt} PTS`):"";
-$("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</b><span>Season 1 · Clash Squad</span></div><table><tr><th>#</th><th class="l">Team</th><th>P</th><th>W</th><th>L</th><th>K</th><th>PTS</th></tr>${S.map((x,j)=>{const q=pl&&S.length>4&&j<4;return `<tr class="${(pl&&j<3?"g"+(j+1):"")+(q&&j===3?" cut":"")}" style="animation-delay:${.05*j+.2}s"><td class="rk"><b>${j+1}</b></td><td class="tn"><div>${lg(x.t)}<span class="tnm"><span>${nm(x.t)}</span>${q?'<em class="qb">Q</em>':""}${form(x.f)}</span></div></td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td class="kk">${x.k}</td><td class="pts"><span>${x.pt}</span></td></tr>`}).join("")}${Array.from({length:open},(_,j)=>`<tr class="op"><td class="rk"><b>${S.length+j+1}</b></td><td class="tn"><div>Slot open</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join("")}</table></div>${TEAMS.length>4?'<p class="lgd">Win = 2 pts. Tie-break: kills, then wins. <b>Q</b> = top 4 reach the playoffs.</p>':""}`:`<div class="empty">No approved teams yet. The table appears once teams are approved.</div>`};
+$("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</b><span>Win = 2 pts · Top 4 qualify</span></div><table><tr><th>#</th><th class="l">Team</th><th>W</th><th>L</th><th>Kills</th><th>Points</th></tr>${S.map((x,j)=>{const q=pl&&S.length>4&&j<4;return `<tr class="${(pl&&j<3?"g"+(j+1):"")+(q&&j===3?" cut":"")}" style="animation-delay:${.05*j+.2}s"><td class="rk"><b>${j+1}</b></td><td class="tn"><div>${lg(x.t)}<span class="tnm"><span>${nm(x.t)}</span>${form(x.f)}</span></div></td><td>${x.w}</td><td>${x.l}</td><td class="kk">${x.k}</td><td class="pts"><span>${x.pt}</span></td></tr>`}).join("")}${Array.from({length:open},(_,j)=>`<tr class="op"><td class="rk"><b>${S.length+j+1}</b></td><td class="tn"><div>Slot open</div></td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join("")}</table></div>`:`<div class="empty">No approved teams yet. The table appears once teams are approved.</div>`};
 const PLBL={q1:"Qualifier 1",elim:"Eliminator",q2:"Qualifier 2",final:"Final"};
 const poHtml=()=>{const P=MATCHES.filter(f=>f.stage!=="league");if(!P.length)return"";
 const L=["q1","elim","q2","final"].map(k=>P.find(f=>f.stage===k)).filter(Boolean),fin=L.find(f=>f.stage==="final"&&f.done),ch=fin?tmap(fin.w==="a"?fin.a:fin.b):null;
@@ -359,7 +384,8 @@ const r=cv.parentNode.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
 cP=[];cEnd=performance.now()+7000;cLF=0;cLC=performance.now();cConf(0,cH,60,6,-8);cConf(cW,cH,60,-6,-8);if(cRaf)cancelAnimationFrame(cRaf);cLoop()};
 document.addEventListener("click",e=>{if(e.target.closest("#rp"))celeb()});
 const _r=render;render=()=>{_r();$("#po").innerHTML=poHtml();heroRender();champRender()};
-const refresh=async()=>{try{await loadData()}catch(e){return}render()};
+let seen="";
+const refresh=async()=>{try{await loadData()}catch(e){return}const k=JSON.stringify([TEAMS,MATCHES,SLOTS]);if(k!==seen){seen=k;render()}};
 render();refresh();
 if(sb){try{sb.channel("heroes-matches-pt").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}
 setInterval(()=>{if(!document.hidden)refresh()},30000);

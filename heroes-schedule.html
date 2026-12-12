@@ -370,62 +370,86 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 .champ img,.champ .lgx{width:84px;height:84px;border-width:4px;box-shadow:0 0 22px rgba(255,214,10,.7)}
 .crown{margin:0 0 14px;padding:10px;text-align:center;background:var(--k);color:var(--y);font:400 22px/1.1 var(--a);letter-spacing:.08em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){.fx.po-final,.champ,.gf{animation:none}.gf{color:var(--k);background:none;-webkit-text-fill-color:var(--k)}}
-</style><style>
-/* ===== FAN WARS: war-room theme (public schedule only) ===== */
-body:has(#pub:not([hidden])){background:#120d0b}
-#pub{--em:#ff3b30;--br:#ffd60a;--bone:#f2e9d6;--st:#221a17;--st2:#2f2420;color:var(--bone)}
-#pub .th{background:radial-gradient(110% 70% at 85% -10%,#6b160d 0,#1d0f0b 52%,#120d0b 100%);border:0;padding:34px 18px 44px}
-#pub .th:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,var(--br) 0 16px,#120d0b 16px 32px)}
-#pub .th .st{background:var(--em);color:#fff;border-color:#000;box-shadow:4px 4px 0 #000}
-#pub .th h1{color:var(--bone);text-shadow:4px 4px 0 #000}
-#pub .th h1 em{background:var(--em);color:#fff;border:3px solid #000;box-shadow:6px 6px 0 #000}
-#pub .th p{color:#d9c9a8}
-#pub .nu{background:linear-gradient(135deg,#2b1511,#170e0c);border:2px solid var(--br);box-shadow:0 0 0 4px #000,0 0 26px rgba(255,59,48,.35);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
-#pub .nu b{color:var(--bone)}
-#pub .hs div{border-left:4px solid var(--em)}#pub .hs b{color:var(--br)}#pub .hs span{color:#c9b891}
-#pub .sec h2{color:var(--bone)}
-#pub .sec h2 u{background:var(--em);color:#fff;border-color:#000;box-shadow:5px 5px 0 #000}
-#pub .sub{color:#d9c9a8}
-#pub .note{background:#2b1511;border-color:var(--br);color:var(--bone)}
-#pub .fx{position:relative;background:linear-gradient(180deg,var(--st2),var(--st));border:0;color:var(--bone);padding:0 0 14px;margin-bottom:26px;box-shadow:0 10px 0 #000,0 0 0 2px #000;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
-#pub .fx:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--em)}
-#pub .fx .fh{flex-wrap:wrap;gap:8px 10px;padding:12px 14px 10px 18px;background:#0d0908;border-bottom:2px solid #000}
-#pub .fx .mtag{background:var(--br);color:#000;font-size:19px;padding:4px 12px 3px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-right:18px}
-#pub .fx .fd{margin:0;color:#c9b891;flex:1;min-width:130px;font-size:11px;white-space:normal;overflow:visible;text-overflow:clip}
-#pub .fx .pill{background:#000;color:var(--br);border:2px solid var(--br);font-size:11px;padding:2px 9px}
-#pub .fx .pill.hot{background:var(--em);color:#fff;border-color:#fff;animation:pu 1.6s infinite}
-#pub .fx .pill.ok{background:#1f3a22;color:#7be08d;border-color:#7be08d}
-#pub .fx .fm{margin:16px 12px 0;gap:6px;position:relative}
-#pub .fx .fm:before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:linear-gradient(transparent,var(--em),transparent);transform:translateX(-50%) skewX(-18deg)}
-#pub .fx .tt{background:rgba(0,0,0,.35);border:2px solid #4a3a33;padding:12px 4px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
-#pub .fx .tt img,#pub .fx .lgx{width:50px;height:50px;border:3px solid var(--bone);box-shadow:0 0 0 2px #000;background:#000}
-#pub .fx .tt b{color:var(--bone);font-size:16px}
-#pub .fx .vs{position:relative;z-index:1;align-self:center;font:400 26px/1 var(--a);color:#fff;background:var(--em);padding:8px 6px 6px;margin:0 -4px;border:2px solid #000;transform:skewX(-10deg) rotate(-4deg);box-shadow:3px 3px 0 #000}
-#pub .fx .tt.w{background:linear-gradient(180deg,#4a3a05,#241c02);border-color:var(--br);box-shadow:0 0 22px rgba(255,214,10,.35)}
-#pub .fx .tt.w b{color:var(--br)}#pub .fx .tt.w img{border-color:var(--br)}
-#pub .fx .tt.w i{background:var(--br);color:#000}
-#pub .fx .tt.lo{opacity:.55;filter:grayscale(.6)}
-#pub .fx .sb{font-size:44px;gap:6px}#pub .fx .sb b{color:var(--bone);-webkit-text-stroke:0}
-#pub .fx .sb b.win{color:var(--br);-webkit-text-stroke:0;text-shadow:0 0 14px rgba(255,214,10,.6)}
-#pub .fx .sb em{color:var(--em);font-size:26px}
-#pub .fx .fr{color:#a89674;margin:12px 14px 0}
-#pub .fx .sumb{width:auto;margin:14px 14px 0;display:block;background:var(--em);color:#fff;border:2px solid #000;box-shadow:4px 4px 0 #000;font-size:16px;padding:10px}
-#pub .fx.ghost,#pub .fx.ghost2{opacity:.6;background:repeating-linear-gradient(-45deg,#1b1411 0 12px,#221a17 12px 24px)}
-#pub .fx .pq,#pub .fx .ptg{color:#d9c9a8;margin:12px 14px 0;font:700 13px 'Space Grotesk',system-ui,sans-serif}
-#pub .fx.po:before{background:var(--br)}
-#pub .fx.po .mtag{background:var(--em);color:#fff}
-#pub .fx.po-final{background:radial-gradient(circle at 50% 0,#6b4b00 0,#2a1d00 55%,#150e00 100%);box-shadow:0 10px 0 #000,0 0 36px rgba(255,214,10,.45)}
-#pub .fx.po-final .mtag{background:var(--br);color:#000}
-#pub .fx.po-final .tt{background:rgba(0,0,0,.45)}
-#pub .fx.ghost-final{border:0;background:repeating-linear-gradient(-45deg,#2a1d00 0 12px,#150e00 12px 24px)}
-#pub .gf,#pub .gs{color:var(--br)}
-#pub .champ{background:linear-gradient(135deg,#6b4b00,#1d1400);border:3px solid var(--br);box-shadow:0 0 30px rgba(255,214,10,.4)}
-#pub .champ b{color:var(--br)}
-#pub .soon .tick{border-color:#000}
-#pub .btn.p{background:var(--em);border-color:#000;box-shadow:5px 5px 0 #000}
-@media(prefers-reduced-motion:reduce){#pub .fx .pill.hot{animation:none}}
 </style>
-</head><body>
+<style>
+@view-transition{navigation:auto}
+::view-transition-new(root){animation:pgin .45s cubic-bezier(.2,.7,.2,1) both}@keyframes pgin{from{opacity:0;transform:translateY(14px)}}
+/* calm the tilt: straight edges read cleaner */
+.st,.stats div,.nx,.sec h2 u,.pt u,.th h1 em,.soon-n{transform:none!important}
+.th h1 em{transform:rotate(-1.5deg)!important}
+.st{transform:rotate(-3deg)!important}
+.th{padding-bottom:28px}
+.th h1{animation:slam .7s cubic-bezier(.2,.8,.2,1) both}@keyframes slam{from{opacity:0;transform:translateY(26px) scale(1.06)}}
+.nu{box-shadow:6px 6px 0 #fff}
+.sec{max-width:680px}
+.day{display:inline-block;margin:6px 0 14px;padding:5px 14px;background:var(--k);color:var(--y);font:400 18px var(--a);letter-spacing:.08em;text-transform:uppercase}
+.fx{padding:14px;margin-bottom:18px;box-shadow:6px 6px 0 var(--k)!important}
+.fx .tt{border:0;background:transparent}.fx .tt.w{background:var(--y);border:2px solid var(--k)}
+.fx .tt img,.fx .lgx{width:52px;height:52px}.fx .tt b{font-size:17px}
+.fx .fd{font-size:13px}.fx .fr{display:none}
+.fx .sumb{background:var(--r);color:#fff}
+.tw{box-shadow:7px 7px 0 var(--k)!important}
+.tw th{font-size:13px}.tw td{padding:14px 4px!important;border-bottom-width:2px!important}
+.tw td.tn div{font-size:18px!important;gap:10px}.tw td.tn img,.tw td.tn .lgx{width:38px!important;height:38px!important}
+.tw tr{animation:row .55s cubic-bezier(.2,.8,.2,1) both!important}@keyframes row{from{opacity:0;transform:translateX(-24px)}}
+.tw tr.cut td{border-bottom:4px solid var(--r)!important}
+.fo i{width:7px!important;height:7px!important;border-radius:50%!important;border-width:1px!important}
+@supports(animation-timeline:view()){.fx,.pod3,.pm{animation:rise linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry 50%!important}}
+@keyframes rise{from{opacity:.15;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}::view-transition-new(root){animation:none!important}}
+</style><style>
+/* mass fight posters */
+.fw{margin:0 0 30px;background:var(--k);border:4px solid var(--k);box-shadow:0 0 0 3px var(--y),10px 10px 0 3px var(--k);color:#fff;overflow:hidden}
+.fw .top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--k)}
+.fw .top b{font:400 24px/1 var(--a);color:var(--y);text-transform:uppercase;transform:skewX(-8deg)}
+.fw .top span{flex:1;font:700 12px 'Space Grotesk';color:#ccc}
+.arena{position:relative;height:250px;overflow:hidden;background:#000}
+.side{position:absolute;top:0;bottom:0;width:58%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 6px 14px;overflow:hidden}
+.side.L{left:0;clip-path:polygon(0 0,100% 0,72% 100%,0 100%);padding-right:15%;background:radial-gradient(circle at 40% 40%,#ff5a3c,#a80f0a 55%,#2a0302)}
+.side.R{right:0;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%);padding-left:15%;background:radial-gradient(circle at 60% 40%,#ffe34d,#c98a00 55%,#2b1c00)}
+.side .bg{position:absolute;left:-10%;top:-8%;width:120%;height:100%;object-fit:cover;opacity:.22;mix-blend-mode:luminosity;filter:blur(2px);border:0;border-radius:0}
+.side .face{position:relative;width:104px;height:104px;border-radius:50%;padding:4px;background:conic-gradient(#fff,#ffd60a,#fff,#ffd60a,#fff);box-shadow:0 0 30px rgba(0,0,0,.75);flex:none}
+.side .face>*{width:100%;height:100%;border-radius:50%;border:3px solid var(--k);object-fit:cover;background:#222;display:grid;place-items:center;font:400 44px var(--a)}
+.side strong{position:relative;font:400 23px/1.05 var(--a);text-transform:uppercase;text-align:center;transform:skewX(-8deg);text-shadow:3px 3px 0 #000;overflow-wrap:anywhere;min-height:48px}
+.hit{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2;font:400 76px/1 var(--a);font-style:italic;color:#fff;-webkit-text-stroke:8px var(--k);paint-order:stroke fill;text-shadow:0 0 26px #ffd60a;white-space:nowrap}
+.hit.score{font-size:64px}
+.arena:after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-140%) skewX(-18deg);animation:sweep 4s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{45%,100%{transform:translateX(460%) skewX(-18deg)}}
+.side.lose{filter:grayscale(1) brightness(.55)}
+.crowned{position:absolute;top:10px;z-index:3;padding:3px 10px;background:var(--k);color:var(--y);font:400 15px var(--a);letter-spacing:.14em;transform:rotate(-6deg)}
+.side.L .crowned{left:8px}.side.R .crowned{right:8px}
+.fw .foot{display:block;width:100%;padding:13px;text-align:center;background:var(--y);color:var(--k);font:400 18px var(--a);letter-spacing:.1em;text-transform:uppercase;border-top:4px solid var(--k)}
+.fw button.foot{background:var(--r);color:#fff}
+.fw .ptg,.fw .gs{margin:0;padding:8px;text-align:center;color:var(--y)}
+@supports(animation-timeline:view()){
+.side.L,.side.R,.hit{animation:linear both;animation-timeline:view();animation-range:entry 10% entry 80%}
+.side.L{animation-name:fromL}.side.R{animation-name:fromR}.hit{animation-name:boom}}
+@keyframes fromL{from{translate:-100% 0}}@keyframes fromR{from{translate:100% 0}}@keyframes boom{0%,55%{opacity:0;scale:3}}
+.pn{padding:0!important;background:var(--k);color:#fff;border-color:var(--y)}
+.rhd{padding:18px 44px 14px;text-align:center}.rhd h3{font-size:32px;color:var(--y);padding:0}.rhd p{font-size:13px;color:#ccc}
+.rbd{padding:4px 16px 20px}.kbar{display:flex;gap:4px;font:400 26px/44px var(--a)}.kbar span{background:var(--r);padding:0 10px;min-width:44px;animation:grow 1s .2s both}.kbar span+span{background:var(--y);color:var(--k);text-align:right}
+@keyframes grow{from{flex-grow:.01}}
+.kn{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font:400 14px var(--a);text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.arena:after,.side,.hit,.kbar span{animation:none!important}}
+</style><style>
+.nb{margin-top:22px;background:var(--k);border:4px solid var(--k);box-shadow:0 0 0 3px #fff,9px 9px 0 3px var(--k);color:#fff;animation:nbin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nbin{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.nb-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font:700 12px 'Space Grotesk';color:#ccc}
+.nb-h span{display:flex;align-items:center;gap:8px;font:400 19px var(--a);letter-spacing:.1em;text-transform:uppercase;color:var(--y)}
+.nb-h i{width:10px;height:10px;border-radius:50%;background:var(--r);animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.nb-a{position:relative;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(105deg,#c4160e 0 49.5%,#000 49.5% 50.5%,#e5a900 50.5%)}
+.nb-t{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 8px 14px;text-align:center;min-width:0}
+.nb-t i{width:92px;height:92px;border-radius:50%;padding:4px;background:#fff;box-shadow:0 0 0 3px var(--k),0 0 28px rgba(0,0,0,.6)}
+.nb-t i>*{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:grid;place-items:center;font:400 40px var(--a);font-style:normal}
+.nb-t strong{font:400 22px/1.05 var(--a);text-transform:uppercase;text-shadow:3px 3px 0 #000;overflow-wrap:anywhere}
+.nb-a>b{position:absolute;left:50%;top:66px;transform:translate(-50%,-50%);font:italic 400 58px/1 var(--a);-webkit-text-stroke:8px var(--k);paint-order:stroke fill;text-shadow:0 0 22px #ffd60a;animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{scale:1.12}}
+.nb-c{display:grid;grid-template-columns:repeat(3,1fr);border-top:4px solid var(--k)}
+.nb-c span{text-align:center;padding:10px 0 8px;background:var(--y);color:var(--k)}.nb-c span+span{border-left:4px solid var(--k)}
+.nb-c span:last-child{background:var(--r);color:#fff}
+.nb-c em{display:block;font:400 50px/1 var(--a);font-style:normal;font-variant-numeric:tabular-nums}.nb-c small{font:700 10px 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.nb,.nb-h i,.nb-a>b{animation:none}}
+</style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html" class="cur">Schedule<i>→</i></a><a href="heroes-points-table.html">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
 <div class="tick" aria-hidden="true"><div><span>SEASON 1</span>★<span>FAN WARS</span>★<span>WAR DECLARED</span>★<span>SEASON 1</span>★<span>FAN WARS</span>★<span>WAR DECLARED</span>★<span>SEASON 1</span>★<span>FAN WARS</span>★<span>WAR DECLARED</span>★</div></div>
@@ -533,21 +557,18 @@ const fdl=f=>f.date?when(f).toLocaleDateString("en-IN",{weekday:"short",day:"num
 const ftm=f=>f.date&&f.time?when(f).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true}):"Time TBA";
 const stt=f=>f.done?["Settled","ok"]:!f.date?["Date TBA","wait"]:f.date===tdy()?["War day","hot"]:f.date<tdy()?["Awaiting result","wait"]:["Incoming",""];
 const rnd=f=>!f.done?[null,null]:(f.ra!=null&&f.rb!=null)?[f.ra,f.rb]:f.w==="a"?[8,null]:[null,8];
-const card=(f,n)=>{const A=tmap(f.a),B=tmap(f.b),s=stt(f),r=rnd(f);
-const side=(T,win)=>`<div class="tt${win?" w":f.done?" lo":""}">${lg(T)}<b>${nm(T)}</b>${win?`<i>Winner · +2</i>`:""}</div>`;
-const mid=f.done?`<span class="sb"><b${f.w==="a"?' class="win"':""}>${r[0]==null?"–":r[0]}</b><em>:</em><b${f.w==="b"?' class="win"':""}>${r[1]==null?"–":r[1]}</b></span>`:`<span class="vs">VS</span>`;
-const po=f.stage!=="league",PT={q1:"Winner goes straight to the Final",elim:"Win or go home",q2:"Last chance to reach the Final",final:"One match. One champion."},
-ban=!po?"":f.stage==="final"?`<div class="gf"><i>★</i>Grand Final<i>★</i></div><p class="gs">${PT.final}</p>`:`<p class="ptg">${PT[f.stage]}</p>`;
-return `<article class="fx${po?" po po-"+f.stage:""}"><div class="fh"><span class="mtag">${po?(f.stage==="final"?"Grand Final":LBL[f.stage]):"Battle "+n}</span><span class="fd">${fdl(f)} · ${ftm(f)}</span><span class="pill ${s[1]}">${s[0]}</span></div>${ban}
-<div class="fm">${side(A,f.done&&f.w==="a")}${mid}${side(B,f.done&&f.w==="b")}</div>
-${f.done?`<button class="btn p sumb" type="button" data-sum="${esc(f.id)}">Battle report ▸</button>`:`<p class="fr">First to 8 rounds wins · 2 points</p>`}</article>`};
+const fighter=(T,cls,win)=>`<div class="side ${cls}">${T&&T.logo?`<img class="bg" src="${T.logo}" alt="">`:""}${win?'<em class="crowned">WINNER</em>':""}<div class="face">${lg(T)}</div><strong>${nm(T)}</strong></div>`;
+const arena=f=>{const A=tmap(f.a),B=tmap(f.b),r=rnd(f);return `<div class="arena">${fighter(A,"L"+(f.done&&f.w!=="a"?" lose":""),f.done&&f.w==="a")}${fighter(B,"R"+(f.done&&f.w!=="b"?" lose":""),f.done&&f.w==="b")}<div class="hit${f.done?" score":""}">${f.done?(r[0]==null?"–":r[0])+" : "+(r[1]==null?"–":r[1]):"VS"}</div></div>`};
+const card=(f,n)=>{const s=stt(f),po=f.stage!=="league";
+return `<article class="fw"><div class="top"><b>${po?(f.stage==="final"?"★ Grand Final ★":LBL[f.stage]):"Battle "+n}</b><span>${po?fdl(f)+" · ":""}${ftm(f)}</span><em class="pill ${s[1]}">${s[0]}</em></div>${arena(f)}${f.done?`<button class="foot" type="button" data-sum="${esc(f.id)}">Battle report ▸</button>`:`<p class="foot">First to 8 rounds · 2 points</p>`}</article>`};
 const sumOpen=id=>{const F=getF(),i=F.findIndex(x=>x.id===id),f=F[i];if(!f||!f.done)return;
 const A=tmap(f.a),B=tmap(f.b),r=rnd(f),aw=f.w==="a",ka=+f.ka||0,kb=+f.kb||0;
 const tm=(T,win,sc)=>`<div class="tm${win?" w":""}">${lg(T)}<b>${nm(T)}</b><span class="big">${sc==null?"–":sc}</span><i>${win?"Winner · +2 pts":"+0 pts"}</i></div>`;
-$("#sumb").innerHTML=`<h3>${f.stage==="final"?"★ Grand Final ★":mlab(f)} summary</h3>${f.stage==="final"?`<div class="crown">🏆 Champions: ${nm(aw?A:B)}</div>`:""}<p class="mt">${fdl(f)} · ${ftm(f)}</p>
-<div class="sc">${tm(A,aw,r[0])}<span class="vs">VS</span>${tm(B,!aw,r[1])}</div>
-<h4 class="sh2">Total kills</h4><div class="kt"><div><span>${nm(A)}</span><b>${ka}</b></div><div><span>${nm(B)}</span><b>${kb}</b></div><div class="tot"><span>Total kills</span><b>${ka+kb}</b></div></div>
-<h4 class="sh2">Match screenshot</h4>${f.shot?`<img class="shot" src="${f.shot}" alt="${mlab(f)} screenshot" data-lb>`:`<div class="noshot">No screenshot added yet.</div>`}`;
+$("#sumb").innerHTML=`<div class="rhd"><h3>${f.stage==="final"?"★ Grand Final ★":mlab(f)+" report"}</h3><p>${fdl(f)} · ${ftm(f)}</p></div>
+${arena(f)}
+<div class="rbd">${f.stage==="final"?`<div class="crown" style="margin:14px 0 0">🏆 Champions: ${nm(aw?A:B)}</div>`:""}
+<h4 class="sh2">Kill war · ${ka+kb} total</h4><div class="kbar"><span style="flex:${ka||1}">${ka}</span><span style="flex:${kb||1}">${kb}</span></div><div class="kn"><b>${nm(A)}</b><b>${nm(B)}</b></div>
+<h4 class="sh2">Match screenshot</h4>${f.shot?`<img class="shot" src="${f.shot}" alt="${mlab(f)} screenshot" data-lb>`:`<div class="noshot">No screenshot added yet.</div>`}</div>`;
 $("#sum").classList.add("on")};
 const sumClose=()=>$("#sum").classList.remove("on");
 $("#sumx").onclick=sumClose;$("#sum").onclick=e=>{if(e.target.id==="sum")sumClose();const im=e.target.closest("[data-lb]");if(im){$("#lb img").src=im.src;$("#lb").classList.add("on")}};
@@ -560,19 +581,20 @@ return `<div class="soon"><div class="tick" aria-hidden="true"><div>${tape}</div
 let hxT;
 const heroX=(F,done)=>{clearInterval(hxT);
 const up=F.filter(f=>!f.done&&f.date).sort((a,b)=>when(a)-when(b)),n=up.find(f=>when(f)>Date.now()),mt=f=>"<span>"+nm(tmap(f.a))+"</span><u>vs</u><span>"+nm(tmap(f.b))+"</span>",
-cd=f=>{const d=when(f)-Date.now();if(d<=0)return"";const m=Math.floor(d/6e4),p=n=>String(n).padStart(2,"0");return[[p(Math.floor(m/1440)),"days"],[p(Math.floor(m%1440/60)),"hrs"],[p(m%60),"min"]].map(([v,l])=>`<span><em>${v}</em><small>${l}</small></span>`).join("")};
+cd=f=>{const d=Math.floor((when(f)-Date.now())/1e3);if(d<=0)return"";return[[Math.floor(d/3600),"hrs"],[Math.floor(d%3600/60),"min"],[d%60,"sec"]].map(([v,l])=>`<span><em>${pad(v)}</em><small>${l}</small></span>`).join("")},
+side=(id,c)=>{const T=tmap(id);return `<div class="nb-t ${c}"><i>${lg(T)}</i><strong>${nm(T)}</strong></div>`};
 let h;
-if(n)h=`<div class="nu"><span class="live"><i></i>Next battle</span><b>${mt(n)}</b><span class="when">${fdl(n)} · ${ftm(n)}</span><div class="cdn" id="cdn">${cd(n)}</div></div>`;
+if(n)h=`<div class="nb"><div class="nb-h"><span><i></i>Next battle</span><time>${fdl(n)} · ${ftm(n)}</time></div><div class="nb-a">${side(n.a,"L")}<b>VS</b>${side(n.b,"R")}</div><div class="nb-c" id="cdn">${cd(n)}</div></div>`;
 else if(up.length)h=`<div class="nu"><span class="live"><i></i>Awaiting result</span><b>${mt(up[0])}</b><span class="when">${fdl(up[0])} · ${ftm(up[0])}</span></div>`;
 else if(F.length)h=`<div class="nu"><span class="live idle"><i></i>War paused</span><b>All battles fought</b></div>`;
 else h=`<div class="nu"><span class="live idle"><i></i>Status</span><b>Waiting for the draw</b></div>`;
 $("#hx").innerHTML=h;
 $("#hs").innerHTML=[[F.length,"Battles"],[done,"Fought"],[TEAMS.length,"Armies"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
-if(n)hxT=setInterval(()=>{const e=$("#cdn");if(e)e.innerHTML=cd(n);if(when(n)<=Date.now()){clearInterval(hxT);const G=getF();heroX(G,G.filter(f=>f.done).length)}},30000)};
+if(n)hxT=setInterval(()=>{const e=$("#cdn");if(e)e.innerHTML=cd(n);if(when(n)<=Date.now()){clearInterval(hxT);const G=getF();heroX(G,G.filter(f=>f.done).length)}},1000)};
 const pubRender=()=>{const F=getF();smpNote();$("#hero").style.setProperty("--n",'"'+(F.length||"?")+'"');
 const done=F.filter(f=>f.done).length;heroX(F,done);
 $("#hp").textContent=F.length?done+" of "+F.length+" battles fought.":TEAMS.length?"Battles are announced soon.":"Teams are still registering.";
-const L=F.filter(f=>f.stage==="league");$("#fl").innerHTML=F.length?L.map((f,i)=>card(f,i+1)).join(""):soon();$("#pos").innerHTML=poHTML()};
+const L=F.filter(f=>f.stage==="league");$("#fl").innerHTML=F.length?L.map((f,i)=>(!i||L[i-1].date!==f.date?`<h3 class="day">${fdl(f)}</h3>`:"")+card(f,i+1)).join(""):soon();$("#pos").innerHTML=poHTML()};
 
 /* ---------- admin ---------- */
 let openRes=null,pendShot,adminOn=false;
@@ -722,8 +744,9 @@ $("#out").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}adminOn=false;
 const route=async()=>{const a=location.hash==="#admin";$("#adm").hidden=!a;$("#pub").hidden=a;
 if(a){adminOn=await chkAdmin();if(location.hash!=="#admin")return;$("#lf").style.display=adminOn?"none":"";$("#panel").hidden=!adminOn;if(adminOn){await refresh(true,true);aInit();aRender()}}
 else{adminOn=false;pubRender();const m=/^#m(\d+)$/.exec(location.hash);if(m){const f=getF()[+m[1]-1];if(f&&f.done)sumOpen(f.id)}}};
+let seen="";
 const refresh=async(force,quiet)=>{try{await loadData()}catch(e){return}
-if(location.hash==="#admin"){if(adminOn&&!quiet&&(!openRes||force))aRender()}else pubRender()};
+if(location.hash==="#admin"){if(adminOn&&!quiet&&(!openRes||force))aRender()}else{const k=JSON.stringify([TEAMS,MATCHES,tdy()]);if(k!==seen){seen=k;pubRender()}}};
 addEventListener("hashchange",route);
 refresh().then(route);
 if(sb){try{sb.channel("heroes-matches-sc").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}
