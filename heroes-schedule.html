@@ -172,7 +172,7 @@ footer img{height:40px;margin-bottom:12px}footer nav{display:flex;flex-wrap:wrap
 </div>
 <section class="sec wrap" id="adm" hidden>
 <h2><u>Admin</u></h2>
-<form class="rf" id="lf"><h3>Admin login</h3><label>Password<input type="password" id="ap" autocomplete="off" placeholder="Admin password"></label><p class="er" id="le" role="alert"></p><button class="btn p" type="submit">Open admin</button></form>
+<form class="rf" id="lf"><h3>Admin login</h3><label>Email<input type="email" id="ae" autocomplete="username" placeholder="Admin email"></label><label>Password<input type="password" id="ap" autocomplete="current-password" placeholder="Admin password"></label><p class="er" id="le" role="alert"></p><button class="btn p" type="submit">Open admin</button></form>
 <div id="panel" hidden><div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 20px"><a class="btn" href="heroes-captain-registration.html#admin">Teams &amp; players</a><a class="btn p" href="heroes-schedule.html#admin">Matches &amp; results</a></div>
 <p class="sub" id="anote" style="margin-top:14px"></p>
 <form class="rf" id="mf"><h3 id="mfh">Add a match</h3><input type="hidden" name="id">
@@ -189,6 +189,7 @@ footer img{height:40px;margin-bottom:12px}footer nav{display:flex;flex-wrap:wrap
 <div class="sh" id="sum" role="dialog" aria-modal="true" aria-label="Match summary"><div class="pn"><button class="x" id="sumx" type="button" aria-label="Close">✕</button><div id="sumb"></div></div></div>
 <div id="lb"><button type="button" id="lbx" aria-label="Close">✕</button><img alt="Match screenshot"></div>
 <div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -197,38 +198,28 @@ const mb=$("#mb"),mn=$("#menu");
 const tog=o=>{mn.classList.toggle("on",o);mb.textContent=o?"CLOSE ✕":"MENU ☰";mb.setAttribute("aria-expanded",o)};
 mb.onclick=()=>tog(!mn.classList.contains("on"));mn.onclick=e=>{if(e.target===mn||e.target.closest("a"))tog(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape")tog(false)});
-/* ---- shared data: browser storage demo, swap for Supabase later ---- */
-const rd=(k)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
-const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-/* ===== SAMPLE DATA (5 teams, Clash Squad). Shown only while no real team is approved. Replace or delete later. ===== */
-const mkLogo=(t,c)=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='${c}' stroke='#111' stroke-width='6'/><text x='50' y='63' font-family='Impact,sans-serif' font-size='38' text-anchor='middle' fill='#111'>${t}</text></svg>`);
-const SMP_T=[["Thunder Kings","TK","#ff6b6b","Aarav",["TK Sky","TK Vex","TK Nova","TK Rex","TK Zed"]],["Shadow Wolves","SW","#4dabf7","Rohan",["SW Ace","SW Blitz","SW Fury","SW Ghost","SW Hawk"]],["Blaze Squad","BS","#69db7c","Kabir",["BS Jet","BS Kilo","BS Lynx","BS Mako","BS Nitro"]],["Iron Fangs","IF","#b197fc","Vihaan",["IF Onyx","IF Pike","IF Quill","IF Rogue","IF Sabre"]],["Royal Storm","RS","#ffa94d","Ishaan",["RS Titan","RS Ultra","RS Viper"]]];
-const SAMPLE_TEAMS=SMP_T.map((x,i)=>({id:"s"+(i+1),team:x[0],captain:x[3],logo:mkLogo(x[1],x[2]),status:"approved",order:i+1}));
-const SAMPLE_PLAYERS=[];SMP_T.forEach((x,i)=>x[4].forEach(n=>SAMPLE_PLAYERS.push({teamId:"s"+(i+1),ign:n,status:"approved"})));
-const dstr=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-/* fixture: a, b = team ids. Result r = [winner "a" or "b", team A kills, team B kills, team A rounds, team B rounds]. First to 8 rounds wins. */
-const mkShot=n=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'><rect width='640' height='360' fill='#1d1d1d'/><rect x='20' y='20' width='600' height='320' fill='none' stroke='#ffd60a' stroke-width='4' stroke-dasharray='14 10'/><text x='320' y='170' font-family='Impact,sans-serif' font-size='46' text-anchor='middle' fill='#ffd60a'>SAMPLE SCREENSHOT</text><text x='320' y='222' font-family='Impact,sans-serif' font-size='30' text-anchor='middle' fill='#fff'>MATCH ${n}</text></svg>`);
-const SF=(i,o,t,a,b,r)=>({id:"sf"+i,a:"s"+a,b:"s"+b,date:dstr(o),time:t,done:!!r,w:r?r[0]:"",ka:r?r[1]:0,kb:r?r[2]:0,ra:r?r[3]:null,rb:r?r[4]:null,shot:r?mkShot(i):"",at:i});
-const SAMPLE_F=[SF(1,-3,"20:00",1,2,["a",21,15,8,5]),SF(2,-3,"20:45",3,4,["a",24,22,8,7]),SF(3,-2,"20:00",1,3,["b",16,23,6,8]),SF(4,-2,"20:45",2,5,["a",20,10,8,3]),SF(5,-1,"20:00",4,5,["a",22,17,8,6]),SF(6,-1,"20:45",2,4,["b",19,21,4,8]),
-SF(7,1,"20:00",1,4),SF(8,1,"20:45",3,5),SF(9,2,"20:00",1,5),SF(10,2,"20:45",2,3)];
-/* ===================== */
-
-const REAL=rd("ffh_regs").filter(r=>r.status==="approved").sort((a,b)=>(a.order||0)-(b.order||0));
-const IS_SAMPLE=!REAL.length;const TEAMS=IS_SAMPLE?SAMPLE_TEAMS:REAL;
-const SLOTS=Math.max(+localStorage.getItem("ffh_slots")||6,TEAMS.length);
-const smpNote=()=>{const n=$("#smp");if(n)n.hidden=!IS_SAMPLE};
-const KF="ffh_cs";
+const SB_URL="https://ndioutmihxodqknvgfju.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaW91dG1paHhvZHFrbnZnZmp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNTg2NDMsImV4cCI6MjA5ODYzNDY0M30.KeSyXI6DFvYnKbBxICmrmQ8t8eFIoxPn9Ln1aBU0OUk";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"heroes-auth"}}):null;
+const pubU=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:"";
+let TEAMS=[],MATCHES=[],SLOTS=6;
+const IS_SAMPLE=false;
+const smpNote=()=>{const n=$("#smp");if(n)n.hidden=true};
 const cmpF=(a,b)=>((a.date||"9999-99-99")+(a.time||"")).localeCompare((b.date||"9999-99-99")+(b.time||""))||(a.at||0)-(b.at||0);
-const getStored=()=>rd(KF).sort(cmpF);
-const getF=()=>{const s=getStored();return s.length||!IS_SAMPLE?s:SAMPLE_F};
+const getStored=()=>MATCHES;
+const getF=()=>MATCHES;
+const loadData=async()=>{if(!sb)throw 0;
+const[t,m,s]=await Promise.all([sb.from("heroes_public_teams").select("*").order("sort_order").order("created_at"),sb.from("heroes_matches").select("*"),sb.from("heroes_settings").select("value").eq("key","slots").maybeSingle()]);
+if(t.error||m.error)throw 0;
+TEAMS=t.data.map(r=>({id:r.id,team:r.team,captain:r.captain,logo:pubU("heroes-public",r.logo_path),order:r.sort_order}));
+MATCHES=m.data.map(r=>({id:r.id,a:r.team_a,b:r.team_b,date:r.match_date||"",time:String(r.match_time||"").slice(0,5),done:!!r.done,w:r.winner||"",ka:+r.kills_a||0,kb:+r.kills_b||0,ra:r.rounds_a,rb:r.rounds_b,shot:pubU("heroes-public",r.shot_path),shotPath:r.shot_path||"",at:Date.parse(r.created_at)||0})).sort(cmpF);
+SLOTS=Math.max(+(s.data&&s.data.value)||6,TEAMS.length)};
 const tmap=id=>TEAMS.find(t=>t.id===id);
 const nm=t=>t?esc(t.team):"TBD";
 const lg=t=>t&&t.logo?`<img src="${t.logo}" alt="">`:`<span class="lgx">?</span>`;
 const toast=t=>{const n=$("#toast");n.textContent=t;n.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>n.classList.remove("on"),3200)};
 
 
-const ADMIN_PASS="admin123";   /* change this. Real login comes with the backend. */
-const putF=a=>wr(KF,a);
 const pad=n=>String(n).padStart(2,"0");
 const tdy=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const when=f=>f.date?new Date(f.date+"T"+(f.time||"00:00")):null;
@@ -261,11 +252,10 @@ $("#hp").textContent=F.length?done+" of "+F.length+" matches played.":TEAMS.leng
 $("#fl").innerHTML=F.length?F.map((f,i)=>card(f,i+1)).join(""):`<div class="empty" style="margin-bottom:22px">No matches yet. They show here as soon as the organiser adds them.</div>`};
 
 /* ---------- admin ---------- */
-let openRes=null,pendShot;
+let openRes=null,pendShot,adminOn=false;
 const comp=file=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};im.src=r.result};r.readAsDataURL(file)});
-const aInit=()=>{const f=$("#mf").elements,o=REAL.map(t=>`<option value="${esc(t.id)}">${esc(t.team)}</option>`).join("");f.a.innerHTML=o;f.b.innerHTML=o;if(REAL.length>1)f.b.selectedIndex=1;f.d.value=tdy();
-$("#anote").textContent=IS_SAMPLE?"Sample teams are showing. Approve real captains first, then add matches.":"First team to win 8 rounds wins the match = 2 points. Results update the Points table right away."};
-const fid=()=>"f"+Date.now().toString(36)+Math.floor(Math.random()*999);
+const aInit=()=>{const f=$("#mf").elements,o=TEAMS.map(t=>`<option value="${esc(t.id)}">${esc(t.team)}</option>`).join("");f.a.innerHTML=o;f.b.innerHTML=o;if(TEAMS.length>1)f.b.selectedIndex=1;f.d.value=tdy();
+$("#anote").textContent=TEAMS.length<2?"Approve at least 2 teams first, then add matches.":"First team to win 8 rounds wins the match = 2 points. Results update the Points table right away."};
 const aRender=()=>{const F=getStored();
 $("#alist").innerHTML=F.length?F.map((f,i)=>{const A=tmap(f.a),B=tmap(f.b),s=stt(f),id=esc(f.id);
 const r=rnd(f);const res=openRes===f.id?`<div class="rf" style="box-shadow:none;margin-top:12px;padding:12px"><p class="sub" style="margin:0 0 4px;font-size:14px">First to 8 rounds wins. One team must have exactly 8, the other 0 to 7.</p>
@@ -281,18 +271,29 @@ return `<article class="ac"><h4>Match ${i+1}: ${nm(A)} vs ${nm(B)}</h4><p>${fdl(
 const mf=$("#mf");
 const mReset=()=>{mf.reset();mf.elements.id.value="";$("#mfh").textContent="Add a match";$("#mcancel").hidden=true;$("#me").textContent="";aInit()};
 $("#mcancel").onclick=mReset;
-mf.onsubmit=e=>{e.preventDefault();const f=mf.elements,er=t=>{$("#me").textContent=t};
-if(IS_SAMPLE||REAL.length<2){er("Approve at least 2 real teams first.");return}
+const SHB="heroes-public";
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+mf.onsubmit=async e=>{e.preventDefault();const f=mf.elements,er=t=>{$("#me").textContent=t};
+if(TEAMS.length<2){er("Approve at least 2 teams first.");return}
 if(!f.a.value||!f.b.value||f.a.value===f.b.value){er("Pick two different teams.");return}
 if(!f.d.value||!f.t.value){er("Pick a date and time.");return}
-const F=rd(KF),ex=f.id.value&&F.find(x=>x.id===f.id.value);
-if(ex){if(ex.a!==f.a.value||ex.b!==f.b.value)ex.done=false;Object.assign(ex,{a:f.a.value,b:f.b.value,date:f.d.value,time:f.t.value})}
-else F.push({id:fid(),a:f.a.value,b:f.b.value,date:f.d.value,time:f.t.value,done:false,w:"",ka:0,kb:0,ra:null,rb:null,shot:"",at:Date.now()});
-putF(F);mReset();aRender();toast("Match saved.")};
-$("#alist").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,F=rd(KF),f=F.find(x=>x.id===b.dataset.id);if(!f)return;
+const row={team_a:f.a.value,team_b:f.b.value,match_date:f.d.value,match_time:f.t.value},ex=f.id.value&&MATCHES.find(x=>x.id===f.id.value);
+const btn=mf.querySelector("button[type=submit],.go");if(btn)btn.disabled=true;
+try{let r;
+if(ex){if(ex.a!==row.team_a||ex.b!==row.team_b){row.done=false;row.winner=null}r=await sb.from("heroes_matches").update(row).eq("id",ex.id)}
+else r=await sb.from("heroes_matches").insert(row);
+if(r.error)throw r.error;
+mReset();await refresh(true);toast("Match saved.")}
+catch(x){er("Could not save. Check your internet and that you are logged in.")}
+finally{if(btn)btn.disabled=false}};
+$("#alist").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,f=MATCHES.find(x=>x.id===b.dataset.id);if(!f)return;
 if(a==="rs"){openRes=openRes===f.id?null:f.id;pendShot=undefined;aRender();return}
 if(a==="ed"){const x=mf.elements;x.id.value=f.id;x.a.value=f.a;x.b.value=f.b;x.d.value=f.date||"";x.t.value=f.time||"";$("#mfh").textContent="Edit match";$("#mcancel").hidden=false;mf.scrollIntoView({behavior:"smooth",block:"start"});return}
-if(a==="dl"){if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}putF(F.filter(x=>x.id!==f.id));if(openRes===f.id)openRes=null;aRender();return}
+if(a==="dl"){if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}
+ b.disabled=true;const r=await sb.from("heroes_matches").delete().eq("id",f.id);
+ if(r.error){toast("Could not delete. Are you logged in?");b.disabled=false;return}
+ if(f.shotPath)sb.storage.from(SHB).remove([f.shotPath]);
+ if(openRes===f.id)openRes=null;await refresh(true);return}
 if(a==="rm"){pendShot="";const pv=document.querySelector("#alist .pv");pv.hidden=true;pv.removeAttribute("src");b.remove();return}
 if(a==="sv"){const er=t=>{$("#re").textContent=t},R=[...document.querySelectorAll("#alist .ir")],K=[...document.querySelectorAll("#alist .ik")];
 [...R,...K].forEach(x=>x.classList.remove("bad"));let bad=0;[...R,...K].forEach(x=>{if(!/^\d{1,3}$/.test(x.value.trim())){x.classList.add("bad");bad++}});
@@ -300,17 +301,39 @@ if(bad){er("Enter rounds and kills for both teams (0 is fine).");return}
 const ra=+R[0].value.trim(),rb=+R[1].value.trim();let w="";
 if(ra===8&&rb<8)w="a";else if(rb===8&&ra<8)w="b";
 if(!w){R.forEach(x=>x.classList.add("bad"));er("One team must have exactly 8 rounds and the other 0 to 7.");return}
-const old={w:f.w,ka:f.ka,kb:f.kb,ra:f.ra,rb:f.rb,done:f.done,shot:f.shot};
-f.w=w;f.ra=ra;f.rb=rb;f.ka=+K[0].value.trim();f.kb=+K[1].value.trim();f.done=true;if(pendShot!==undefined)f.shot=pendShot;
-if(!putF(F)){Object.assign(f,old);er("Storage is full. Remove the screenshot or use a smaller one.");return}
-openRes=null;pendShot=undefined;aRender();toast("Result saved. Points table updated.")}};
+const upd={done:true,winner:w,rounds_a:ra,rounds_b:rb,kills_a:+K[0].value.trim(),kills_b:+K[1].value.trim()};
+b.disabled=true;er("");
+try{let del=null;
+ if(pendShot!==undefined){del=f.shotPath;if(pendShot===""){upd.shot_path=null}else{const bl=await(await fetch(pendShot)).blob(),np="shots/"+uid()+".jpg",u=await sb.storage.from(SHB).upload(np,bl,{contentType:"image/jpeg",upsert:false});if(u.error)throw u.error;upd.shot_path=np}}
+ const r=await sb.from("heroes_matches").update(upd).eq("id",f.id);if(r.error)throw r.error;
+ if(del)sb.storage.from(SHB).remove([del]);
+ openRes=null;pendShot=undefined;await refresh(true);toast("Result saved. Points table updated.")}
+catch(x){er("Could not save. Check your internet and that you are logged in.");b.disabled=false}}};
 $("#alist").onchange=e=>{const t=e.target;if(!t.classList.contains("is")||!t.files[0])return;const er=x=>{$("#re").textContent=x};
 if(!/^image\//.test(t.files[0].type)){er("Please choose an image file.");t.value="";return}
 comp(t.files[0]).then(d=>{pendShot=d;const pv=document.querySelector("#alist .pv");pv.src=d;pv.hidden=false;er("")}).catch(()=>er("Could not read that image."))};
-$("#lf").onsubmit=e=>{e.preventDefault();if($("#ap").value===ADMIN_PASS){sessionStorage.setItem("ffh_admin","1");$("#ap").value="";$("#le").textContent="";route()}else $("#le").textContent="Wrong password."};
-$("#out").onclick=()=>{sessionStorage.removeItem("ffh_admin");location.hash="";route()};
-const route=()=>{const a=location.hash==="#admin";$("#adm").hidden=!a;$("#pub").hidden=a;
-if(a){const on=sessionStorage.getItem("ffh_admin")==="1";$("#lf").style.display=on?"none":"";$("#panel").hidden=!on;if(on){aInit();aRender()}}else{pubRender();const m=/^#m(\d+)$/.exec(location.hash);if(m){const f=getF()[+m[1]-1];if(f&&f.done)sumOpen(f.id)}}};
-addEventListener("hashchange",route);route();
+const chkAdmin=async()=>{if(!sb)return false;try{const{data:{session}}=await sb.auth.getSession();if(!session)return false;const{data}=await sb.rpc("heroes_is_admin");return data===true}catch(e){return false}};
+$("#lf").onsubmit=async e=>{e.preventDefault();const em=$("#ae").value.trim(),pw=$("#ap").value,le=t=>{$("#le").textContent=t};
+if(!em||!pw){le("Enter your email and password.");return}
+if(!sb){le("Could not connect. Reload the page.");return}
+const bt=e.target.querySelector("button");bt.disabled=true;le("");
+try{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});
+if(error){le("Wrong email or password.");return}
+const{data}=await sb.rpc("heroes_is_admin");
+if(data!==true){await sb.auth.signOut();le("This account is not an admin.");return}
+$("#ap").value="";route()}
+catch(x){le("Could not log in. Check your internet.")}
+finally{bt.disabled=false}};
+$("#out").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}adminOn=false;location.hash="";route()};
+const route=async()=>{const a=location.hash==="#admin";$("#adm").hidden=!a;$("#pub").hidden=a;
+if(a){adminOn=await chkAdmin();if(location.hash!=="#admin")return;$("#lf").style.display=adminOn?"none":"";$("#panel").hidden=!adminOn;if(adminOn){await refresh(true,true);aInit();aRender()}}
+else{adminOn=false;pubRender();const m=/^#m(\d+)$/.exec(location.hash);if(m){const f=getF()[+m[1]-1];if(f&&f.done)sumOpen(f.id)}}};
+const refresh=async(force,quiet)=>{try{await loadData()}catch(e){return}
+if(location.hash==="#admin"){if(adminOn&&!quiet&&(!openRes||force))aRender()}else pubRender()};
+addEventListener("hashchange",route);
+refresh().then(route);
+if(sb){try{sb.channel("heroes-matches-sc").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}
+setInterval(()=>{if(!document.hidden)refresh()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 
 </script></body></html>

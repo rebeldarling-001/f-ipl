@@ -189,6 +189,7 @@ td.kk{color:#444}
 </main>
 <footer><img data-logo alt=""><br>© 2026 Free Fire X Heroes · Season 1. Independent fan-run event. Not affiliated with or endorsed by Garena. Free Fire and related marks belong to their owners.</footer>
 <div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -197,29 +198,22 @@ const mb=$("#mb"),mn=$("#menu");
 const tog=o=>{mn.classList.toggle("on",o);mb.textContent=o?"CLOSE ✕":"MENU ☰";mb.setAttribute("aria-expanded",o)};
 mb.onclick=()=>tog(!mn.classList.contains("on"));mn.onclick=e=>{if(e.target===mn||e.target.closest("a"))tog(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape")tog(false)});
-/* ---- shared data: browser storage demo, swap for Supabase later ---- */
-const rd=(k)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
-const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-/* ===== SAMPLE DATA (5 teams, Clash Squad). Shown only while no real team is approved. Replace or delete later. ===== */
-const mkLogo=(t,c)=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='${c}' stroke='#111' stroke-width='6'/><text x='50' y='63' font-family='Impact,sans-serif' font-size='38' text-anchor='middle' fill='#111'>${t}</text></svg>`);
-const SMP_T=[["Thunder Kings","TK","#ff6b6b","Aarav",["TK Sky","TK Vex","TK Nova","TK Rex","TK Zed"]],["Shadow Wolves","SW","#4dabf7","Rohan",["SW Ace","SW Blitz","SW Fury","SW Ghost","SW Hawk"]],["Blaze Squad","BS","#69db7c","Kabir",["BS Jet","BS Kilo","BS Lynx","BS Mako","BS Nitro"]],["Iron Fangs","IF","#b197fc","Vihaan",["IF Onyx","IF Pike","IF Quill","IF Rogue","IF Sabre"]],["Royal Storm","RS","#ffa94d","Ishaan",["RS Titan","RS Ultra","RS Viper"]]];
-const SAMPLE_TEAMS=SMP_T.map((x,i)=>({id:"s"+(i+1),team:x[0],captain:x[3],logo:mkLogo(x[1],x[2]),status:"approved",order:i+1}));
-const SAMPLE_PLAYERS=[];SMP_T.forEach((x,i)=>x[4].forEach(n=>SAMPLE_PLAYERS.push({teamId:"s"+(i+1),ign:n,status:"approved"})));
-const dstr=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-/* fixture: a, b = team ids. Result r = [winner "a" or "b", team A kills, team B kills] */
-const SF=(i,o,t,a,b,r)=>({id:"sf"+i,a:"s"+a,b:"s"+b,date:dstr(o),time:t,done:!!r,w:r?r[0]:"",ka:r?r[1]:0,kb:r?r[2]:0,at:i});
-const SAMPLE_F=[SF(1,-3,"20:00",1,2,["a",21,15]),SF(2,-3,"20:45",3,4,["a",24,22]),SF(3,-2,"20:00",1,3,["b",16,23]),SF(4,-2,"20:45",2,5,["a",20,10]),SF(5,-1,"20:00",4,5,["a",22,17]),SF(6,-1,"20:45",2,4,["b",19,21]),
-SF(7,1,"20:00",1,4),SF(8,1,"20:45",3,5),SF(9,2,"20:00",1,5),SF(10,2,"20:45",2,3)];
-/* ===================== */
-
-const REAL=rd("ffh_regs").filter(r=>r.status==="approved").sort((a,b)=>(a.order||0)-(b.order||0));
-const IS_SAMPLE=!REAL.length;const TEAMS=IS_SAMPLE?SAMPLE_TEAMS:REAL;
-const SLOTS=Math.max(+localStorage.getItem("ffh_slots")||6,TEAMS.length);
-const smpNote=()=>{const n=$("#smp");if(n)n.hidden=!IS_SAMPLE};
-const KF="ffh_cs";
+const SB_URL="https://ndioutmihxodqknvgfju.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaW91dG1paHhvZHFrbnZnZmp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNTg2NDMsImV4cCI6MjA5ODYzNDY0M30.KeSyXI6DFvYnKbBxICmrmQ8t8eFIoxPn9Ln1aBU0OUk";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"heroes-auth"}}):null;
+const pubU=(b,p)=>p?sb.storage.from(b).getPublicUrl(p).data.publicUrl:"";
+let TEAMS=[],MATCHES=[],SLOTS=6;
+const IS_SAMPLE=false;
+const smpNote=()=>{const n=$("#smp");if(n)n.hidden=true};
 const cmpF=(a,b)=>((a.date||"9999-99-99")+(a.time||"")).localeCompare((b.date||"9999-99-99")+(b.time||""))||(a.at||0)-(b.at||0);
-const getStored=()=>rd(KF).sort(cmpF);
-const getF=()=>{const s=getStored();return s.length||!IS_SAMPLE?s:SAMPLE_F};
+const getStored=()=>MATCHES;
+const getF=()=>MATCHES;
+const loadData=async()=>{if(!sb)throw 0;
+const[t,m,s]=await Promise.all([sb.from("heroes_public_teams").select("*").order("sort_order").order("created_at"),sb.from("heroes_matches").select("*"),sb.from("heroes_settings").select("value").eq("key","slots").maybeSingle()]);
+if(t.error||m.error)throw 0;
+TEAMS=t.data.map(r=>({id:r.id,team:r.team,captain:r.captain,logo:pubU("heroes-public",r.logo_path),order:r.sort_order}));
+MATCHES=m.data.map(r=>({id:r.id,a:r.team_a,b:r.team_b,date:r.match_date||"",time:String(r.match_time||"").slice(0,5),done:!!r.done,w:r.winner||"",ka:+r.kills_a||0,kb:+r.kills_b||0,ra:r.rounds_a,rb:r.rounds_b,shot:pubU("heroes-public",r.shot_path),shotPath:r.shot_path||"",at:Date.parse(r.created_at)||0})).sort(cmpF);
+SLOTS=Math.max(+(s.data&&s.data.value)||6,TEAMS.length)};
 const tmap=id=>TEAMS.find(t=>t.id===id);
 const nm=t=>t?esc(t.team):"TBD";
 const lg=t=>t&&t.logo?`<img src="${t.logo}" alt="">`:`<span class="lgx">?</span>`;
@@ -241,6 +235,9 @@ return T3.length>=2?`<h3 class="pt"><u>${title}</u></h3><div class="pod3" style=
 const KL=[...S].sort((a,b)=>b.k-a.k||b.w-a.w||a.t.team.localeCompare(b.t.team));
 $("#pod").innerHTML=pl?podium(KL,"Most kills","★ TOP FRAGGER ★",e=>e.k,"Kills",e=>`${e.w}W · ${e.l}L · ${e.pt} PTS`):"";
 $("#tbl").innerHTML=TEAMS.length?`<div class="tw"><div class="tb"><b>Standings</b><span>Season 1 · Clash Squad</span></div><table><tr><th>#</th><th class="l">Team</th><th>P</th><th>W</th><th>L</th><th>K</th><th>PTS</th></tr>${S.map((x,j)=>`<tr class="${pl&&j<3?"g"+(j+1):""}" style="animation-delay:${.05*j+.2}s"><td class="rk"><b>${j+1}</b></td><td class="tn"><div>${lg(x.t)}<span class="tnm"><span>${nm(x.t)}</span>${form(x.f)}</span></div></td><td>${x.p}</td><td>${x.w}</td><td>${x.l}</td><td class="kk">${x.k}</td><td class="pts"><span>${x.pt}</span></td></tr>`).join("")}${Array.from({length:open},(_,j)=>`<tr class="op"><td class="rk"><b>${S.length+j+1}</b></td><td class="tn"><div>Slot open</div></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join("")}</table></div>`:`<div class="empty">No approved teams yet. The table appears once teams are approved.</div>`};
-render();
-
+const refresh=async()=>{try{await loadData()}catch(e){return}render()};
+render();refresh();
+if(sb){try{sb.channel("heroes-matches-pt").on("postgres_changes",{event:"*",schema:"public",table:"heroes_matches"},()=>refresh()).subscribe()}catch(e){}}
+setInterval(()=>{if(!document.hidden)refresh()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script></body></html>

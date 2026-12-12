@@ -174,7 +174,7 @@ footer img{height:40px;margin-bottom:12px}footer nav{display:flex;justify-conten
 .am{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .am img{width:56px;height:56px;object-fit:cover;border:3px solid var(--k);cursor:pointer}
 .am .lnk{margin-left:auto;font:700 12px 'Space Grotesk';letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;padding:8px 0}
-.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.docs figure{margin:0;text-align:center}.docs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--k);background:#fffbe0;cursor:pointer}.docs figcaption{font:700 11px 'Space Grotesk';letter-spacing:.1em;text-transform:uppercase;margin-top:5px}.docs .no{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:3px dashed var(--k);font:700 11px 'Space Grotesk';text-transform:uppercase;padding:4px}.docs small{display:block;font:700 10px 'Space Grotesk';color:#666;text-transform:uppercase;letter-spacing:.08em}.lbc{font:400 22px/1 var(--a);text-transform:uppercase;text-align:center;padding:4px 0 10px}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.docs figure{margin:0;text-align:center}.docs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--k);background:#fffbe0;cursor:pointer}.docs img[data-logo]{object-fit:contain;padding:4px}.docs figcaption{font:700 11px 'Space Grotesk';letter-spacing:.1em;text-transform:uppercase;margin-top:5px}.docs .no{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:3px dashed var(--k);font:700 11px 'Space Grotesk';text-transform:uppercase;padding:4px}.docs small{display:block;font:700 10px 'Space Grotesk';color:#666;text-transform:uppercase;letter-spacing:.08em}.lbc{font:400 22px/1 var(--a);text-transform:uppercase;text-align:center;padding:4px 0 10px}
 .ab{display:flex;gap:10px;margin-top:12px}
 .ab .btn{flex:1;margin:0;padding:12px 8px;text-align:center}
 .tools{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
@@ -351,7 +351,7 @@ $("#er").textContent="";
 const m="CAPTAIN REGISTRATION%0ATeam: "+encodeURIComponent(v("t"))+"%0ACaptain: "+encodeURIComponent(v("n"))+"%0AIGN: "+encodeURIComponent(v("i"))+"%0AUID: "+v("u")+"%0ALevel: "+v("l")+"%0AWhatsApp: "+v("w")+"%0A(Logo, payment screenshot and Free Fire profile screenshot attached)";
 (async()=>{const go=f.querySelector(".go");if(!sb){er("Could not connect. Check your internet and reload.");return}
 let stage="read";go.disabled=true;
-try{const[logo,shot,prof]=await Promise.all([shrink($("#lg").files[0],256,0),shrink($("#pf").files[0],700,.6),shrink($("#ps").files[0],900,.5)]);
+try{const[logo,shot,prof]=await Promise.all([shrink($("#lg").files[0],640,0),shrink($("#pf").files[0],700,.6),shrink($("#ps").files[0],900,.5)]);
 stage="upload";
 const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),pl="logos/"+id+".png",pp="payments/"+id+".jpg",pr="profiles/"+id+".jpg";
 const up=async(bk,path,d)=>{const bl=await(await fetch(d)).blob();const{error}=await sb.storage.from(bk).upload(path,bl,{contentType:bl.type,upsert:false});if(error)throw error};
@@ -416,7 +416,7 @@ $("#list").innerHTML=L.length?L.map(r=>view==="cap"?card(r,num[r.id],pc[r.id]):p
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;flt="all";aer();render()};
 $("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;flt=b.dataset.f;aer();render()};
 $("#list").onclick=async e=>{const b=e.target.closest("[data-a],[data-shot],[data-prof],[data-logo]");if(!b)return;aer();const PV=view==="pl";
-if(b.dataset.shot||b.dataset.prof||b.dataset.logo){const k=b.dataset.logo?"logo":b.dataset.prof?"prof":"shot",r=(PV?getP():getR()).find(x=>x.id===b.dataset[k]);if(r){const nm=PV?r.ign:r.team,lab={logo:"Team logo",prof:"Free Fire profile",shot:"Payment screenshot"}[k];$("#lbi").src=k==="logo"?r.logo:k==="prof"?r.prof:r.shot;$("#lbi").alt=lab;$("#lbc").textContent=lab+" - "+nm;$("#lb").setAttribute("aria-label",$("#lbi").alt);$("#lb").classList.add("on")}return}
+if(b.dataset.shot||b.dataset.prof||b.dataset.logo){const k=b.dataset.logo?"logo":b.dataset.prof?"prof":"shot",r=(PV?getP():getR()).find(x=>x.id===b.dataset[k]);if(r){const nm=PV?r.ign:r.team,lab={logo:"Team logo",prof:"Free Fire profile",shot:"Payment screenshot"}[k];$("#lbi").src=k==="logo"?r.logo:k==="prof"?r.prof:r.shot;$("#lbi").alt=lab;$("#lbi").style.cssText=k==="logo"?"width:auto;max-width:100%;margin:0 auto;background:#fffbe0":"";$("#lbc").textContent=lab+" - "+nm;$("#lb").setAttribute("aria-label",$("#lbi").alt);$("#lb").classList.add("on")}return}
 const a=b.dataset.a,R=getR();
 if(a==="lk"||a==="wa"){const t=R.find(x=>x.id===b.dataset.id);if(!t)return;const u=new URL("heroes-player-registration.html?t="+t.id+"&n="+encodeURIComponent(t.team)+"&c="+encodeURIComponent(t.captain),location.href).href;
 if(a==="wa"){open("https://wa.me/"+WA_CC+t.wa+"?text="+encodeURIComponent("Your team "+t.team+" is approved! Your captain pass is "+(t.pass||"")+". Open your team on the Teams page, tap Captain: invite players and enter this pass to send the player join link. Keep it private. Join link: "+u),"_blank");return}
