@@ -237,6 +237,7 @@ body{padding-top:var(--hh)}
 @media(prefers-reduced-motion:no-preference){#pf .blk,#register .steps div{transition:transform .2s}#pf .blk:hover{transform:rotate(0)}}
 .steps:has(+#pf[hidden]){display:none}
 #pf .later{margin-top:26px}
+.nopay .stk,.nopay .fee,.nopay .blk.pay{display:none!important}
 </style></head>
 <body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
@@ -300,7 +301,7 @@ const f=$("#pf"),er=t=>{$("#er").textContent=t};
 const pubUrl=p=>p?sb.storage.from("heroes-public").getPublicUrl(p).data.publicUrl:"";
 const showDone=(st,team)=>{const o=$("#ok"),ap=st==="approved";
  o.querySelector("h3").textContent=ap?"You are in the squad!":"Request sent!";
- o.querySelector("p").textContent=ap?"The admin approved you. You now show in the "+team+" squad on the Teams page.":"The admin will check your payment. Once approved you show in the team squad.";
+ o.querySelector("p").textContent=ap?"The admin approved you. You now show in the "+team+" squad on the Teams page.":(window.PAYOFF?"The admin will check your request. Once approved you show in the team squad.":"The admin will check your payment. Once approved you show in the team squad.");
  $("#wa").hidden=true;f.hidden=true;o.classList.add("on")};
 const SE=e=>(e&&e.message)||"";
 (async()=>{
@@ -308,7 +309,7 @@ const SE=e=>(e&&e.message)||"";
  let me=null;try{me=localStorage.getItem("ffh_pme")}catch(e){}
  if(me){const{data}=await sb.rpc("heroes_my_status",{p_kind:"player",p_id:me});
   if(data&&data.status&&data.status!=="rejected"){const t=await sb.from("heroes_public_teams").select("team").eq("id",data.team_id||tid||"").maybeSingle();showDone(data.status,(t.data&&t.data.team)||(data.team)||"your team");return}
-  if(data&&data.status==="rejected"){try{localStorage.removeItem("ffh_pme")}catch(e){}}}
+  if(!data||!data.status||data.status==="rejected"){try{localStorage.removeItem("ffh_pme")}catch(e){}}}
  if(!tid){msg("Link not valid","This join link is wrong, or the team is not approved yet. Ask your captain for the link.");return}
  const[t,p]=await Promise.all([sb.from("heroes_public_teams").select("*").eq("id",tid).maybeSingle(),sb.from("heroes_public_players").select("id").eq("team_id",tid)]);
  if(t.error||!t.data){msg("Link not valid","This join link is wrong, or the team is not approved yet. Ask your captain for the link.");return}
@@ -333,16 +334,16 @@ f.onsubmit=e=>{e.preventDefault();const v=n=>f.elements[n].value.trim();
 [...f.elements].forEach(x=>x.classList&&x.classList.remove("bad"));dz.classList.remove("bad");dz2.classList.remove("bad");
 const bad=[];const chk=(n,ok)=>{if(!ok){bad.push(n);f.elements[n].classList.add("bad")}};
 chk("n",v("n").length>1);chk("i",v("i").length>1);chk("u",/^\d{6,15}$/.test(v("u")));chk("l",/^\d{1,3}$/.test(v("l")));chk("w",/^\d{10}$/.test(v("w")));
-if(!profOk)dz2.classList.add("bad");if(!shotOk)dz.classList.add("bad");
-if(bad.length||!shotOk||!profOk){er(bad.length?"Check the highlighted fields.":!profOk&&!shotOk?"Upload your Free Fire profile screenshot and payment screenshot.":!profOk?"Upload your Free Fire profile screenshot.":"Upload your payment screenshot.");return}
+const sk=window.PAYOFF?true:shotOk;if(!profOk)dz2.classList.add("bad");if(!sk)dz.classList.add("bad");
+if(bad.length||!sk||!profOk){er(bad.length?"Check the highlighted fields.":!profOk&&!sk?"Upload your Free Fire profile screenshot and payment screenshot.":!profOk?"Upload your Free Fire profile screenshot.":"Upload your payment screenshot.");return}
 er("");
 (async()=>{if(!sb||!T){er("Could not connect. Check your internet and reload.");return}
 const go=f.querySelector(".go");let stage="read";go.disabled=true;
-try{const[shot,prof]=await Promise.all([shrink(pfile.files[0],700,.6),shrink(ps.files[0],900,.5)]);
+try{const[shot,prof]=await Promise.all([window.PAYOFF?null:shrink(pfile.files[0],700,.6),shrink(ps.files[0],900,.5)]);
 stage="upload";
-const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),pp="payments/"+id+".jpg",pr="profiles/"+id+".jpg";
+const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),pp=window.PAYOFF?"payments/none":"payments/"+id+".jpg",pr="profiles/"+id+".jpg";
 const up=async(path,d)=>{const bl=await(await fetch(d)).blob();const{error}=await sb.storage.from("heroes-private").upload(path,bl,{contentType:bl.type,upsert:false});if(error)throw error};
-await Promise.all([up(pp,shot),up(pr,prof)]);
+await Promise.all([window.PAYOFF?0:up(pp,shot),up(pr,prof)]);
 stage="save";
 const{data,error}=await sb.rpc("heroes_submit_player",{p_team_id:T.id,p_name:v("n"),p_ign:v("i"),p_uid:v("u"),p_level:v("l"),p_wa:v("w"),p_payment:pp,p_profile:pr});
 if(error){const m=SE(error);
@@ -355,4 +356,23 @@ try{localStorage.setItem("ffh_pme",data)}catch(x){}
 showDone("pending",T.team);$("#ok").scrollIntoView({behavior:"smooth",block:"center"})}
 catch(x){er(stage==="read"?"Could not read an image. Try a different file.":"Could not upload. Check your internet and try again.")}
 finally{go.disabled=false}})()};
-</script></body></html>
+</script><script>
+/* ===== payment wording off: switched by admin "Remove all paid names" ===== */
+(()=>{const K="ffh_payoff",TX=[
+[/^Add your hero logo, pay \u20b9\d+, and you are in\.$/,"Add your hero logo and you are in."],
+[/^Pay \u20b9\d+ and send your details\. /,"Send your details. "],
+[/^The admin checks your payment, then/,"The admin approves you, then"],
+[/^The admin will check your payment\. /,"The admin will check your request. "]];
+const apply=()=>{document.documentElement.classList.add("nopay");
+ document.querySelectorAll("span").forEach(s=>{if(/^ENTRY \u20b9\d+$/.test(s.textContent.trim())){const n=s.nextSibling;if(n&&n.nodeType===3&&n.nodeValue.trim()==="\u2605")n.remove();s.remove()}});
+ document.querySelectorAll(".steps>div").forEach(d=>{if(/Pay \u20b9\d+/.test(d.textContent))d.remove()});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;const t=n.nodeValue.trim();for(const[r,x]of TX)if(r.test(t)){n.nodeValue=t.replace(r,x);break}}};
+let on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}
+window.PAYOFF=on;if(on)apply();
+if(typeof sb!=="undefined"&&sb)sb.from("heroes_settings").select("value").eq("key","pay_off").maybeSingle().then(({data})=>{
+ const v=!!(data&&String(data.value)==="1");try{localStorage.setItem(K,v?"1":"0")}catch(e){}
+ window.PAYOFF=v;if(v&&!on)apply();else if(!v&&on)location.reload()}).catch(()=>{});
+})();
+</script>
+</body></html>

@@ -323,6 +323,7 @@ box-shadow:6px 6px 0 #111,inset 0 0 0 2px rgba(255,255,255,.4);transition:transf
 .sh .hd{padding:28px 18px 38px}
 .sh .tn{text-shadow:2px 3px 0 #111}
 .sh .pn{box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.nopay .stk,.nopay .fee,.nopay .blk.pay{display:none!important}
 </style></head><body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
 <nav id="menu" aria-label="Main"><a href="heroes-home.html">Home<i>→</i></a><a href="heroes-teams.html" class="cur">Teams<i>→</i></a><a href="heroes-captain-registration.html">Captains<i>→</i></a><a href="heroes-schedule.html">Schedule<i>→</i></a><a href="heroes-points-table.html">Points Table<i>→</i></a><a href="heroes-hype.html">Hype Posters<i>→</i></a><a href="heroes-captain-registration.html#admin">Admin<i>→</i></a></nav>
@@ -453,4 +454,23 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 }
 
 
-</script></body></html>
+</script><script>
+/* ===== payment wording off: switched by admin "Remove all paid names" ===== */
+(()=>{const K="ffh_payoff",TX=[
+[/^Add your hero logo, pay \u20b9\d+, and you are in\.$/,"Add your hero logo and you are in."],
+[/^Pay \u20b9\d+ and send your details\. /,"Send your details. "],
+[/^The admin checks your payment, then/,"The admin approves you, then"],
+[/^The admin will check your payment\. /,"The admin will check your request. "]];
+const apply=()=>{document.documentElement.classList.add("nopay");
+ document.querySelectorAll("span").forEach(s=>{if(/^ENTRY \u20b9\d+$/.test(s.textContent.trim())){const n=s.nextSibling;if(n&&n.nodeType===3&&n.nodeValue.trim()==="\u2605")n.remove();s.remove()}});
+ document.querySelectorAll(".steps>div").forEach(d=>{if(/Pay \u20b9\d+/.test(d.textContent))d.remove()});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;const t=n.nodeValue.trim();for(const[r,x]of TX)if(r.test(t)){n.nodeValue=t.replace(r,x);break}}};
+let on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}
+window.PAYOFF=on;if(on)apply();
+if(typeof sb!=="undefined"&&sb)sb.from("heroes_settings").select("value").eq("key","pay_off").maybeSingle().then(({data})=>{
+ const v=!!(data&&String(data.value)==="1");try{localStorage.setItem(K,v?"1":"0")}catch(e){}
+ window.PAYOFF=v;if(v&&!on)apply();else if(!v&&on)location.reload()}).catch(()=>{});
+})();
+</script>
+</body></html>

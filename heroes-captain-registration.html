@@ -324,6 +324,12 @@ body:has(#adm:not([hidden])){background:#0b0b0d;background-image:none}
 #adm .tt .tr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #adm .tt .btn[disabled]{opacity:.5;pointer-events:none}
 #adm .tt .ts{min-height:18px;font-weight:700;font-size:13px}
+#adm .bk{margin:0 0 14px;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+#adm .bk b{display:block;font:700 12px 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+#adm .bk p{font-size:13px;color:var(--mu);margin:8px 0}
+#adm .bk .btn[disabled]{opacity:.5;pointer-events:none}
+#adm .bk #bkr{margin-left:8px}
+#adm .bk .bs{min-height:18px;font-weight:700;font-size:13px;margin:8px 0 0}
 
 
 /* tabs + filters */
@@ -419,6 +425,7 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 #adm .rg span{display:block;margin-top:3px;font:500 12px/1.35 'Space Grotesk';color:var(--mu)}
 #adm .rg .btn{flex:none;min-height:42px;padding:0 14px}
 #adm .rg:not(.off) .btn{color:var(--no)}#adm .rg.off .btn{background:var(--ok);border-color:var(--ok);color:#06210f}
+.nopay .stk,.nopay .fee,.nopay .blk.pay{display:none!important}
 </style></head>
 <body>
 <header><a href="heroes-home.html" aria-label="Free Fire X Heroes home"><img data-logo alt="Free Fire X Heroes"></a><button class="mn" id="mb" aria-expanded="false" aria-controls="menu">MENU ☰</button></header>
@@ -463,6 +470,7 @@ body:has(#adm:not([hidden])) :is(.tick,.cross){display:none}
 <div class="top"><nav class="seg nav" aria-label="Admin sections"><a class="on" href="heroes-captain-registration.html#admin" aria-current="page">Teams &amp; players</a><a href="heroes-schedule.html#admin">Matches &amp; results</a></nav><button class="gh" id="so" type="button">Log out</button></div>
 <p class="hint">Approved teams show on the Teams page.</p>
 <details class="tt" id="tt"><summary>Test tools</summary><p>Creates sample approved teams with players so you can test the whole tournament (Teams page, schedule, results, points table). Every test team starts with "TEST ·" so it can be removed in one tap. Real registrations are never touched.</p><div class="tr"><button class="btn" type="button" data-n="6">Generate 6 teams</button><button class="btn" type="button" data-n="8">Generate 8 teams</button><button class="btn" type="button" data-n="10">Generate 10 teams</button><button class="btn dg" type="button" id="trm">Remove test data</button></div><p class="ts" id="tst" role="status"></p></details>
+<div class="bk" id="bk"><b>Bulk remove</b><p>Removes every approved (paid) team and player name in one go, along with all fixtures, results, playoffs and points that mention them. It also switches off every price, "Pay" line and payment step on the public pages, and registration no longer asks for a payment screenshot. Pending and rejected requests are kept.</p><button class="btn dg" type="button" id="bka">Remove all paid names</button><button class="btn" type="button" id="bkr">Show payment details again</button><p class="bs" id="bks" role="status"></p></div>
 <div class="rg" id="rg"><div><b><i></i><em id="rgs" style="font-style:normal">Registrations open</em></b><span id="rgd">Captains can register right now.</span></div><button class="btn" id="rgb" type="button">Close registrations</button></div>
 <div class="ah"><div class="cnt" id="cnt"></div><div class="slots"><span>Slots</span><button id="sm" type="button" aria-label="Fewer slots">&minus;</button><b id="sn">6</b><button id="sp" type="button" aria-label="More slots">+</button></div></div>
 <div class="flt" id="tabs"></div>
@@ -508,18 +516,18 @@ const bad=[];const chk=(n,ok)=>{if(!ok){bad.push(n);f.elements[n].classList.add(
 chk("t",v("t").length>1);chk("n",v("n").length>1);chk("i",v("i").length>1);
 chk("u",/^\d{6,15}$/.test(v("u")));chk("l",/^\d{1,3}$/.test(v("l")));
 chk("w",/^\d{10}$/.test(v("w")));
-const miss=[];if(!ups.lg.ok){miss.push("logo");ups.lg.dz.classList.add("bad")}if(!ups.pay.ok){miss.push("pay");ups.pay.dz.classList.add("bad")}if(!ups.prof.ok){miss.push("prof");ups.prof.dz.classList.add("bad")}
+const miss=[];if(!ups.lg.ok){miss.push("logo");ups.lg.dz.classList.add("bad")}if(!window.PAYOFF&&!ups.pay.ok){miss.push("pay");ups.pay.dz.classList.add("bad")}if(!ups.prof.ok){miss.push("prof");ups.prof.dz.classList.add("bad")}
 if(bad.length||miss.length){const nm={logo:"your hero logo",pay:"your payment screenshot",prof:"your Free Fire profile screenshot"};$("#er").textContent=bad.length?"Check the highlighted fields.":"Upload "+miss.map(k=>nm[k]).join(" and ")+".";return}
 $("#er").textContent="";
 const m="CAPTAIN REGISTRATION%0ATeam: "+encodeURIComponent(v("t"))+"%0ACaptain: "+encodeURIComponent(v("n"))+"%0AIGN: "+encodeURIComponent(v("i"))+"%0AUID: "+v("u")+"%0ALevel: "+v("l")+"%0AWhatsApp: "+v("w")+"%0A(Logo, payment screenshot and Free Fire profile screenshot attached)";
 (async()=>{const go=f.querySelector(".go");if(!sb){er("Could not connect. Check your internet and reload.");return}
 if(!(await regGet())){regApply(false);return}
 let stage="read";go.disabled=true;
-try{const[logo,shot,prof]=await Promise.all([shrink($("#lg").files[0],640,0),shrink($("#pf").files[0],700,.6),shrink($("#ps").files[0],900,.5)]);
+try{const[logo,shot,prof]=await Promise.all([shrink($("#lg").files[0],640,0),window.PAYOFF?null:shrink($("#pf").files[0],700,.6),shrink($("#ps").files[0],900,.5)]);
 stage="upload";
-const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),pl="logos/"+id+".png",pp="payments/"+id+".jpg",pr="profiles/"+id+".jpg";
+const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),pl="logos/"+id+".png",pp=window.PAYOFF?"payments/none":"payments/"+id+".jpg",pr="profiles/"+id+".jpg";
 const up=async(bk,path,d)=>{const bl=await(await fetch(d)).blob();const{error}=await sb.storage.from(bk).upload(path,bl,{contentType:bl.type,upsert:false});if(error)throw error};
-await Promise.all([up("heroes-public",pl,logo),up("heroes-private",pp,shot),up("heroes-private",pr,prof)]);
+await Promise.all([up("heroes-public",pl,logo),window.PAYOFF?0:up("heroes-private",pp,shot),up("heroes-private",pr,prof)]);
 stage="save";
 const{data,error}=await sb.rpc("heroes_submit_captain",{p_team:v("t"),p_captain:v("n"),p_ign:v("i"),p_uid:v("u"),p_level:v("l"),p_wa:v("w"),p_logo:pl,p_payment:pp,p_profile:pr});
 if(error){const m=error.message||"";
@@ -647,6 +655,32 @@ $("#tt").onclick=async e=>{const g=e.target.closest("[data-n]"),r=e.target.close
   else tmsg(await tGen(+g.dataset.n))}
  catch(x){tmsg("Failed: "+((x&&x.message)||"unknown error")+". If it says row-level security, the admin account needs insert/delete rights on teams and players.")}
  finally{tbusy(false)}};
+/* ===== bulk remove: all approved (paid) names ===== */
+const payFlag=async v=>{try{let r=await sb.from("heroes_settings").update({value:v}).eq("key","pay_off").select();if(r.error)throw r.error;
+ if(!r.data||!r.data.length){r=await sb.from("heroes_settings").insert({key:"pay_off",value:v});if(r.error)throw r.error}
+ try{localStorage.setItem("ffh_payoff",v)}catch(e){}window.PAYOFF=v==="1"}
+ catch(x){throw new Error("Could not save the payment switch. In Supabase SQL Editor run: insert into public.heroes_settings(key,value) values ('pay_off','0') on conflict (key) do nothing;  then try again. ("+((x&&x.message)||"error")+")")}};
+$("#bkr").onclick=async()=>{const m=t=>{$("#bks").textContent=t||""};try{await payFlag("0");m("Payment details are shown again on the public pages.")}catch(x){m((x&&x.message)||"Failed")}};
+$("#bka").onclick=async()=>{const b=$("#bka"),m=t=>{$("#bks").textContent=t||""};
+ if(!sb){m("Could not connect. Reload the page.");return}
+ if(!b.dataset.armed){const n=getR().filter(x=>x.status==="approved").length,pn=getP().filter(x=>x.status==="approved").length;
+  b.dataset.armed=1;b.textContent="Tap again: remove "+n+" teams + "+pn+" players";setTimeout(()=>{delete b.dataset.armed;b.textContent="Remove all paid names"},5000);return}
+ delete b.dataset.armed;b.disabled=true;aer();m("Removing...");
+ try{await payFlag("1");await load();
+  const T=getR().filter(x=>x.status==="approved"),tid=T.map(x=>x.id),
+   P=getP().filter(x=>x.status==="approved"||tid.includes(x.teamId));
+  if(!T.length&&!P.length){const q=await sb.from("heroes_matches").select("id").limit(1);if(!q.data||!q.data.length){m("No paid names to remove.");return}}
+  const mq=await sb.from("heroes_matches").select("id,shot_path");if(mq.error)throw mq.error;
+  const mids=mq.data.map(x=>x.id),shots=mq.data.map(x=>x.shot_path).filter(Boolean);
+  if(mids.length){const e=await sb.from("heroes_matches").delete().in("id",mids);if(e.error)throw e.error}
+  if(shots.length)try{await sb.storage.from("heroes-public").remove(shots)}catch(x){}
+  if(P.length){const e=await sb.from("heroes_players").delete().in("id",P.map(x=>x.id));if(e.error)throw e.error}
+  if(tid.length){const e=await sb.from("heroes_captains").delete().in("id",tid);if(e.error)throw e.error}
+  const files=[...T.flatMap(x=>x.files),...P.flatMap(x=>x.files)].filter(f=>f[1]&&!/^test\//.test(f[1]));
+  for(const bk of["heroes-public","heroes-private"]){const ps=files.filter(f=>f[0]===bk).map(f=>f[1]);if(ps.length)try{await sb.storage.from(bk).remove(ps)}catch(x){}}
+  await load();render();m(T.length+" teams, "+P.length+" players and "+mids.length+" matches removed. Nothing is left on any page.")}
+ catch(x){m("Failed: "+((x&&x.message)||"unknown error")+". The admin account needs delete rights on teams and players.")}
+ finally{b.disabled=false;b.textContent="Remove all paid names"}};
 $("#sp").onclick=()=>{aer();if(SLOTS<12)setSlots(SLOTS+1)};
 $("#sm").onclick=()=>{aer();const ap=getR().filter(x=>x.status==="approved").length;if(SLOTS>Math.max(1,ap))setSlots(SLOTS-1);else aer("Remove an approval first to lower the slots.")};
 $("#lb").onclick=e=>{if(e.target===$("#lb")||e.target.closest(".x"))$("#lb").classList.remove("on")};
@@ -697,4 +731,23 @@ function showDone(r,fresh){
  const{data}=await sb.rpc("heroes_my_status",{p_kind:"captain",p_id:id});
  if(data&&data.status!=="rejected")showDone(data,false);
  else try{localStorage.removeItem("ffh_me")}catch(e){}})();
-</script></body></html>
+</script><script>
+/* ===== payment wording off: switched by admin "Remove all paid names" ===== */
+(()=>{const K="ffh_payoff",TX=[
+[/^Add your hero logo, pay \u20b9\d+, and you are in\.$/,"Add your hero logo and you are in."],
+[/^Pay \u20b9\d+ and send your details\. /,"Send your details. "],
+[/^The admin checks your payment, then/,"The admin approves you, then"],
+[/^The admin will check your payment\. /,"The admin will check your request. "]];
+const apply=()=>{document.documentElement.classList.add("nopay");
+ document.querySelectorAll("span").forEach(s=>{if(/^ENTRY \u20b9\d+$/.test(s.textContent.trim())){const n=s.nextSibling;if(n&&n.nodeType===3&&n.nodeValue.trim()==="\u2605")n.remove();s.remove()}});
+ document.querySelectorAll(".steps>div").forEach(d=>{if(/Pay \u20b9\d+/.test(d.textContent))d.remove()});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;const t=n.nodeValue.trim();for(const[r,x]of TX)if(r.test(t)){n.nodeValue=t.replace(r,x);break}}};
+let on=false;try{on=localStorage.getItem(K)==="1"}catch(e){}
+window.PAYOFF=on;if(on)apply();
+if(typeof sb!=="undefined"&&sb)sb.from("heroes_settings").select("value").eq("key","pay_off").maybeSingle().then(({data})=>{
+ const v=!!(data&&String(data.value)==="1");try{localStorage.setItem(K,v?"1":"0")}catch(e){}
+ window.PAYOFF=v;if(v&&!on)apply();else if(!v&&on)location.reload()}).catch(()=>{});
+})();
+</script>
+</body></html>
