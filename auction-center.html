@@ -5424,6 +5424,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                 let seen = false; const sk = 'pnWelcome:' + k;
                 try { seen = sessionStorage.getItem(sk) === '1'; sessionStorage.setItem(sk, '1'); } catch (e) { }
                 if (seen) return;
+                if (k === 'ADMIN') return;   // Auctioneer Console splash removed
                 if (k === 'ADMIN' && window.__admIntro) { window.__admIntro(); return; }
                 moment(k === 'ADMIN'
                     ? { variant: 'self', kicker: 'You are live', title: 'Auctioneer Console', sub: 'The room is yours — run a great auction.', glyph: '🔨', tag: 'Auctioneer seat' }
@@ -5832,6 +5833,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         // counts on the progress bar always match what the summary popup actually shows.
         function playersForRound(r) {
             const activeRound = stateCache?.current_round, curId = stateCache?.current_player_id;
+            if (!Object.values(playersCache).some(p => p.team_id)) return [];   // nobody sold = nothing decided (ignores leftovers from a reset)
             return Object.values(playersCache).filter(p => {
                 if (p.team_id) return p.auction_round === r || (r === activeRound && p.auction_round == null);
                 // unsold: tagged to this round and no longer the lot on the block
@@ -5845,7 +5847,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         // next step and this button is it.
         var RF_KEY = 'xipl_s12_rounds_finished', roundsFinished;
         function rfList() { if (!roundsFinished) { try { roundsFinished = JSON.parse(localStorage.getItem(RF_KEY) || '[]').map(Number); } catch (e) { roundsFinished = []; } } return roundsFinished; }
-        function isRoundFinished(r) { return rfList().includes(r) || r < (stateCache?.current_round || 0); }
+        function isRoundFinished(r) { if (!Object.values(playersCache).some(p => p.team_id)) return false; return rfList().includes(r) || r < (stateCache?.current_round || 0); }
         function markRoundFinished(r) {
             if (!rfList().includes(r)) { rfList().push(r); try { localStorage.setItem(RF_KEY, JSON.stringify(roundsFinished)); } catch (e) {} }
             updateRoundLocks();
@@ -6903,7 +6905,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         async function checkGlory() {
             try {
                 const { data } = await sb.from('ffxipl_s12_season_rosters').select('team_id').eq('season', 12).eq('is_finalized', true);
-                if (data && data.length) showGlory();
+                if (data && data.length) { const { data: sd } = await sb.from('ffxipl_s12_public_players').select('id').not('team_id', 'is', null).limit(1); if (sd && sd.length) showGlory(); }
             } catch(e) { /* silent */ }
         }
 
@@ -11619,7 +11621,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 <style id="xd-css">
 #content,header,footer{transition:filter 2.6s ease}
-html.xd-bw #content,html.xd-bw header,html.xd-bw footer{filter:grayscale(1) contrast(1.06)}
 #acPanel-admin>*:not(#xdDir){display:none!important}#rfAdminBar{display:none!important}
 #xdOv{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;font-family:'Chakra Petch',sans-serif;background:radial-gradient(120% 90% at 50% 0,#1a2b52,#05070d 65%,#000);padding:18px;overflow:hidden}
 #xdOv.on{display:flex;animation:xdIn .4s ease both}#xdOv.off{animation:xdOut .9s ease both}
@@ -12111,11 +12112,12 @@ async function xdUndo(){
 async function xdResetData(sales){
  if(S.busy)return;
  if(!await xdAsk({icon:'warn',tone:'red',kicker:'Careful',title:sales?'Remove all players from teams?':'Reset purses?',msg:sales?'Every sold player returns to the pool and every team goes back to \u20B9100Cr. You can undo it right after, until you remove again or clear this browser\'s data.':'Every team goes back to \u20B9100Cr and 0 players. Sold players stay sold.',ok:sales?'Remove all':'Reset purses'}))return;
- S.busy=true;var errs=[];
+ var fullOk=false;S.busy=true;var errs=[];
  try{
   if(sales){await loadPL();var sold=PL.filter(function(p){return p.team_id});
    if(sold.length){try{localStorage.setItem('xdUndoBk',JSON.stringify({t:Date.now(),rows:sold.map(function(p){return{id:p.id,team:p.team_id,price:Number(p.final_bid_price)||0,name:nm(p),rd:Number(p.auction_round)||0}})}))}catch(e){}}
-   for(var i=0;i<sold.length;i++){XTL.rm='Removing '+(i+1)+'/'+sold.length;ttDraw();var r=await sb.rpc('ffxipl_s12_undo_sale',{p_player_id:sold[i].id});if(r.error)errs.push(r.error.message)}XTL.rm=''}
+   try{var rr0=await sb.rpc('ffxipl_s12_reset_auction');fullOk=!rr0.error}catch(e){}
+   if(!fullOk)for(var i=0;i<sold.length;i++){XTL.rm='Removing '+(i+1)+'/'+sold.length;ttDraw();var r=await sb.rpc('ffxipl_s12_undo_sale',{p_player_id:sold[i].id});if(r.error)errs.push(r.error.message)}XTL.rm=''}
   if(!sales||!errs.length)for(var j=0;j<TM.length;j++){var q=await sb.rpc('ffxipl_s12_reset_team_purse',{p_team_id:TM[j][0]});if(q.error)errs.push(q.error.message)}
   var c=await sb.from('ffxipl_s12_teams').select('*');
   if(c.error)errs.push(c.error.message);else if((c.data||[]).some(function(x){return Number(x.purse_spent)>0||Number(x.players_bought)>0}))errs.push('The database still shows money spent or players bought.');
@@ -12124,6 +12126,21 @@ async function xdResetData(sales){
  S.busy=false;D._s='';await refresh();
  XTL.rm='';var cnt=(typeof sold!=='undefined'&&sold&&sold.length)||0,rmsg='';
  if(sales&&!errs.length){try{if(window.__rc&&window.__rc.reset)window.__rc.reset()}catch(e){}
+  try{var ce=document.getElementById('celebEndBtn');if(ce)ce.click()}catch(e){}/* also end the 'Season 12 finished' splash for everyone */
+  /* full undo of everything the finish steps saved */
+  try{
+   try{await sb.rpc('ffxipl_s12_clear_stage')}catch(e){}
+   var f1=await sb.from('ffxipl_s12_season_rosters').update({is_finalized:false,players_json:'[]',purse_spent:0,purse_remaining:100}).eq('season',12).select();
+   if(!fullOk&&f1.error)rmsg+=' Final rosters could not be cleared: '+f1.error.message;
+   var f2=await sb.from('ffxipl_s12_season_state').upsert({id:1,celebration_active:false,updated_at:new Date().toISOString()},{onConflict:'id'});
+   if(!fullOk&&f2.error)rmsg+=' Celebration flag could not be cleared: '+f2.error.message;
+   var f3=await sb.from('ffxipl_s12_auction_state').update({current_round:0,current_player_id:null,current_bid:null,current_bid_team_id:null,phase:'idle'}).eq('id',1).select();
+   if(!fullOk&&(f3.error||!(f3.data&&f3.data.length)))rmsg+=' Auction state could not be fully reset - run reset-auction.sql once in Supabase, then tap Reset all again.';
+   try{localStorage.removeItem('xipl_s12_rounds_finished')}catch(e){}
+   var gs=document.getElementById('gloryScreen');if(gs){gs.style.display='none'}
+   var ts=await sb.from('ffxipl_s12_teams').select('*');
+   if(window.__rc&&window.__rc.reset)window.__rc.reset();
+  }catch(e){rmsg+=' Some finish steps could not be cleared: '+(e.message||e)}
   try{var rr=await sb.from('ffxipl_s12_auction_state').update({current_round:0}).eq('id',1).select();if(rr.error||!(rr.data&&rr.data.length))rmsg=' The round counter could not be reset: run "update ffxipl_s12_auction_state set current_round = 0 where id = 1;" in the Supabase SQL editor.'}catch(e){}}
  ttSet(2,errs.length?('Not completed: '+errs.filter(function(v,i){return errs.indexOf(v)===i}).slice(0,3).join(' | ')):(sales?('Removed '+cnt+' player(s) and restored all purses. You can undo this below.'+rmsg):'All purses restored.'),!!errs.length);
 }
@@ -12449,6 +12466,7 @@ watch();setTimeout(watch,1500);setTimeout(watch,5000);
 
 /* auctioneer entrance */
 window.__admIntro=function(){
+ return; /* Auctioneer Console splash removed */
  if(document.getElementById('admIn'))return;
  var d=document.createElement('div');d.id='admIn';d.setAttribute('role','dialog');d.setAttribute('aria-label','Auctioneer console. Tap to continue.');
  d.innerHTML='<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 12.5-8 8a2.12 2.12 0 0 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg></div>'+
@@ -12766,7 +12784,6 @@ html.adm-gold body #faPaneA#faPaneA#faPaneA#faPaneA#faPaneA#faPaneA#faPaneA#faPa
    captains, stage, admin panel, floating buttons, pop-ups). The Season 12 splash
    (#xdOv) and the Start-Auction dialog sit above it, so they keep their colour. */
 html::after{content:"";display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147482000;pointer-events:none}
-html.xd-bw::after{display:block;-webkit-backdrop-filter:grayscale(1) contrast(1.06)!important;backdrop-filter:grayscale(1) contrast(1.06)!important}
 
 /* ── Admin view: tab row no longer floats on top of the PLAYER AUCTION banner ──
    (gold admin look without the live theme had the tab row at height 0 and the
