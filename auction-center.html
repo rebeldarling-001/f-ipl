@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" data-page="franchise-auction.html" class="booting"><head><script>window.__pq={q:[],busy:false,
 add:function(f,ms,first){this.q[first?'unshift':'push']([f,ms]);this.run()},
-run:function(){var p=this;if(p.busy||!p.q.length)return;p.busy=true;var x=p.q.shift();try{x[0]()}catch(e){console.error(e)}setTimeout(function(){p.busy=false;p.run()},x[1]+450)}};</script><script id="pz-early">(function(){var si=window.setInterval;window.setInterval=function(f,ms){var a=[].slice.call(arguments,2);if(typeof f!=='function')return si.apply(window,arguments);return si.apply(window,[function(){if(document.hidden)return;try{return f.apply(this,a)}catch(e){console.error(e)}},ms])}})();</script>
+run:function(){var p=this;if(p.busy||!p.q.length)return;p.busy=true;var x=p.q.shift();try{x[0]()}catch(e){console.error(e)}setTimeout(function(){p.busy=false;p.run()},x[1]+450)}};</script><script id="ac-lite">(function(){var ok={offset:1,computedOffset:1,easing:1,composite:1,transform:1,opacity:1,translate:1,scale:1,rotate:1};
+document.addEventListener('animationstart',function(e){var t=e.target;if(!t.getAnimations)return;
+t.getAnimations({subtree:!!e.pseudoElement}).forEach(function(a){try{if(a.animationName!==e.animationName||a.effect.getTiming().iterations!==Infinity)return;
+if(a.effect.getKeyframes().some(function(k){return Object.keys(k).some(function(p){return !ok[p]})}))a.cancel()}catch(x){}})},true)})();</script><script id="pz-early">(function(){var si=window.setInterval;window.setInterval=function(f,ms){var a=[].slice.call(arguments,2);if(typeof f!=='function')return si.apply(window,arguments);return si.apply(window,[function(){if(document.hidden)return;try{return f.apply(this,a)}catch(e){console.error(e)}},ms])}})();</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4">
 
 <meta charset="utf-8">
@@ -6541,7 +6544,6 @@ html body #xiplSndBtn{left:76px!important;bottom:calc(23px + env(safe-area-inset
 </style>
 <style id="admin-only-pops">
 html:not(.adm-gold) body #announceOverlay#announceOverlay#announceOverlay#announceOverlay,
-html:not(.adm-gold) body #xdPop#xdPop#xdPop#xdPop,
 html:not(.adm-gold) body #soldPopBg#soldPopBg#soldPopBg#soldPopBg,
 html:not(.adm-gold) body #celebrateOverlay#celebrateOverlay#celebrateOverlay#celebrateOverlay,
 html:not(.adm-gold) body #unsoldOverlay#unsoldOverlay#unsoldOverlay#unsoldOverlay,
@@ -7680,8 +7682,8 @@ html,body{overflow-x:clip}
 img,video,canvas{max-width:100%}
 @media(max-width:900px){html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .offv,.offv *,.offv *::before,.offv *::after{animation-play-state:paused!important}
-</style><style id="final-polish">html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-behavior:auto;scroll-padding-top:calc(var(--u)*17px)}
-body{overflow-x:hidden;animation:none!important;overflow-wrap:break-word;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+</style><style id="final-polish">html{-webkit-text-size-adjust:100%;scroll-behavior:auto;scroll-padding-top:calc(var(--u)*17px)}
+body{overflow-x:clip;animation:none!important;overflow-wrap:break-word;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 img,svg,video,canvas{max-width:100%}img{height:auto}.lgh img,.lg img{width:100%}
 input,select,textarea{font-size:max(16px,1em);max-width:100%}
 header{transform:translateZ(0)}
@@ -11409,7 +11411,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             else if (s.phase === 'unsold') $('unsoldOverlay').classList.add('show');
 
             const playerChanged = (player ? player.id : null) !== lastAnnouncedPlayerId;
-            if (player && playerChanged) { announceNewPlayer(player, s.current_round); loadOfficialCard(player.id); }
+            if (player && playerChanged) { announceNewPlayer(player, s.current_round); loadOfficialCard(player.id); if (!isAdmin && lastAnnouncedPlayerId !== undefined && window.__announce) window.__announce({ name: player.ign || player.real_name || 'Player', tier: s.current_round ? 'Round ' + s.current_round : '' }); }
             if (!player) loadOfficialCard(null);
             if (playerChanged) {
                 biddingLocked = !(s.current_bid !== null && s.current_bid !== undefined);
@@ -12754,7 +12756,7 @@ var raf=0;function sched(){if(!raf)raf=requestAnimationFrame(function(){raf=0;sy
 /* ---------- backend ---------- */
 function q(p){try{return Promise.resolve(p).then(function(r){return r&&!r.error?r.data:null},function(){return null})}catch(e){return Promise.resolve(null)}}
 function setState(s){if(!s)return;var k=JSON.stringify([s.current_player_id,s.current_bid,s.current_bid_team_id,s.current_round,s.phase,s.countdown_target]);if(k===D.sKey&&D.state)return;D.sKey=k;
- var old=D.state;D.state=s;
+ var old=D.state;D.state=s;if(s.current_player_id&&!D.players[s.current_player_id])laterPlayers();
  if(!old||old.current_player_id!==s.current_player_id){D.openFor=null;D.going='';D.cdTo=0;D.inc=0;D.incFor=undefined}
  else if(old.current_bid!==s.current_bid||old.current_bid_team_id!==s.current_bid_team_id){D.going=''}
  sched()}
@@ -12815,6 +12817,7 @@ function sync(){
  var show=on&&!exited;R.classList.toggle('on',show);B.classList.toggle('xr-on',show);if(show){var hd=document.querySelector('header');if(hd)document.documentElement.style.setProperty('--xrh',hd.offsetHeight+'px')}EN.classList.toggle('on',on&&exited);
  if(!show||!D.state)return;
  var v=view(),s=v.s,pl=v.pl,has=!!pl,name=has?(pl.ign||pl.real_name||'—'):'',amt=v.cur,lead=up(s.current_bid_team_id);if(!NM[lead])lead='';
+ var TC={CSK:'#f5b800',MI:'#1c78dc',RCB:'#e0222f',DC:'#2f6fe4',SRH:'#ff7a1a',KKR:'#8a4fd8',RR:'#f0399a',PBKS:'#dc2a33'},HS=document.documentElement.style;HS.setProperty('--own',TC[me]);HS.setProperty('--lc',TC[lead||me]);
  var quiet=!D.ready||Date.now()-D.readyAt<1500,going=D.going,cd=cdOn(),un=s.phase==='unsold';
  if(me!==P.me){P.me=me;bids={};tlog=[];P.at=Date.now()}
  if(has&&name!==P.name){bids={};tlog=[];P.amt=null;P.leader='';P.name=name;}
@@ -13364,7 +13367,7 @@ window.addEventListener('xr:bid',function(ev){var d=ev.detail||{};if(!d.lead)ret
  if(d.name!==BWP){BWP=d.name;BW=[];HOT={}}
  var mine=d.lead===d.me,outbid=!mine&&d.prev===d.me,I=info(d.lead);
  if(BW[0]&&BW[0].a===d.amt&&BW[0].t===(mine?'YOU':d.lead))return;
- BW.unshift({t:mine?'YOU':d.lead,a:d.amt,col:mine?'#34d673':I.col});BW=BW.slice(0,3);drawWar();
+ BW.unshift({t:mine?'YOU':d.lead,a:d.amt,col:I.col});BW=BW.slice(0,3);drawWar();
  if(!mine){HOT[d.lead]=Date.now()+3500;setTimeout(hot,40);setTimeout(hot,3600)}
  window.__bidPop({team:d.lead,amount:d.amt,prevTeam:d.prev,prevAmount:d.prevAmt,player:d.name,mode:'captain',mine:mine,outbid:outbid})});
 var rl=document.getElementById('xrRl');if(rl&&window.MutationObserver)new MutationObserver(hot).observe(rl,{childList:true});
@@ -13563,16 +13566,24 @@ async function roundSeq(n){
  show('<div class="xd-sh xsp">'+bits+'</div><small>'+RSP[k][0]+'</small><h1 class="rv-t">'+(k===5?'Final ':'')+'Round <em>'+n+'</em></h1><p class="rv-p">'+RSP[k][1]+'</p>');
  var f=document.createElement('div');f.className='xd-flash';document.body.appendChild(f);setTimeout(function(){f.remove()},1300);await sl(3600);await hide();delete ov.dataset.r;
 }
-async function announceSeq(p){if(!document.querySelector('.role-tab[data-role="admin"],.fa-role-tab[data-role="admin"]'))return;snd('slide');setTimeout(function(){fx('boom');snd('bid')},650);
+async function announceSeq(p){var key=String(p.name).trim().toUpperCase();if(window.__annKey===key&&Date.now()-window.__annAt<20000)return;window.__annKey=key;window.__annAt=Date.now();
+ /* wait for the stage + photo to be ready so the card appears complete, with no pop-in */
+ for(var w=0;w<12&&(!$('stageName')||$('stageName').textContent.trim()!==String(p.name).trim());w++)await sl(100);
+ var sp=$('stagePhoto'),um=sp&&$('stageName').textContent.trim()===String(p.name).trim()&&/url\(["']?(.*?)["']?\)/.exec(sp.style.backgroundImage);
+ if(um){var im=new Image();im.src=um[1];if(im.decode)await Promise.race([im.decode().catch(function(){}),sl(700)])}
+ snd('slide');setTimeout(function(){fx('boom');snd('bid')},650);
  var o=$('xdPop');if(o)o.remove();var d=document.createElement('div');d.id='xdPop';d.className='xd-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','Now on the block: '+p.name);
  d.innerHTML='<div class="xd-pbox"><div class="xd-pt">Now on the block</div><div class="xd-pph" id="xdPh">'+esc((p.name||'?')[0])+'</div><div class="xd-pname">'+esc(p.name)+'</div><div class="xd-psub">'+esc(p.tier||'')+'</div><div class="xd-pbase" hidden><small>Base price</small><b></b></div></div>';
- document.body.appendChild(d);
- var gone=false,done;function close(){if(gone)return;gone=true;d.classList.add('out');setTimeout(function(){d.remove();if(done)done()},380)}
- d.onclick=function(e){e.stopPropagation()};
+ if(um){var ph=d.querySelector('.xd-pph');ph.textContent='';ph.style.backgroundImage=sp.style.backgroundImage}
+ var op=$('stageOpen');if(um&&op&&/\d/.test(op.textContent)){var pb=d.querySelector('.xd-pbase');pb.hidden=false;pb.querySelector('b').textContent=op.textContent.trim()}
+ document.body.appendChild(d);H.classList.add('ac-pop-on');
+ var gone=false,done;function close(){if(gone)return;gone=true;H.classList.remove('ac-pop-on');d.classList.add('out');setTimeout(function(){d.remove();if(done)done()},380)}
+ d.onclick=function(e){e.stopPropagation();close()};
  [500,1400].forEach(function(t){setTimeout(function(){var st=$('stagePhoto'),x=d.querySelector('.xd-pph'),nmEl=$('stageName'),price=$('stageOpen');if(!nmEl||nmEl.textContent.trim()!==String(p.name).trim())return;
   var bg=st&&st.style.backgroundImage;if(bg&&bg!=='none'){x.textContent='';x.style.backgroundImage=bg}
   var v=price&&price.textContent.trim();if(v&&/\d/.test(v)){var w=d.querySelector('.xd-pbase');w.hidden=false;w.querySelector('b').textContent=v}},t)});
  await new Promise(function(res){done=res;setTimeout(close,4300)})}
+window.__announce=function(p){if(!S.admin)announceSeq(p)};
 /* ---------- TV: while a round is live and the stage is empty, the whole TV shows only "ROUND N" in big letters ---------- */
 var IDLE='No player on the block yet';
 function tvRound(){try{var f=$('tvFrame'),n=$('stageName');if(!f||!n)return;
@@ -13621,7 +13632,7 @@ function one(e){
  if(dark===null)dark=true;if(dark)e.classList.add('xd-lt')}
 function theme(){if(busy||!H.classList.contains('xd-live'))return;var P=$('content');if(!P)return;
  if(Date.now()-LS<500){themeSoon();return}
- var all=[].slice.call(P.querySelectorAll('*')).concat([].slice.call(document.querySelectorAll('footer *'))).filter(function(e){return !e.__xd&&!SKIP[e.tagName.toUpperCase()]&&!(D&&D.contains(e))});
+ var all=[].slice.call(P.querySelectorAll('*')).concat([].slice.call(document.querySelectorAll('footer *'))).filter(function(e){return !e.__xd&&!(e.closest&&e.closest('#xr,#hmr'))&&!SKIP[e.tagName.toUpperCase()]&&!(D&&D.contains(e))});
  if(!all.length)return;busy=true;var i=0;(function step(){var n=Math.min(i+40,all.length);for(;i<n;i++)one(all[i]);if(i<all.length)setTimeout(step,36);else busy=false})()}
 function themeSoon(){clearTimeout(TT);TT=setTimeout(theme,1200)}
 var BAR=document.createElement('div');BAR.id='xdTick';BAR.innerHTML='<div id="xdTickT"></div>';var HD=document.querySelector('header');if(HD)HD.appendChild(BAR);
@@ -14045,10 +14056,11 @@ function tick(){
  var n=$('stageName'),name=n?n.textContent.trim():'',bid=$('stageBid')?$('stageBid').textContent.trim():'';
  var on=!!name&&name!==IDLE;
  if(on){
-  var h=document.querySelector('header'),t=$('xdTick'),top=(h?h.getBoundingClientRect().bottom:0)+(t?t.offsetHeight:0)+8;pip.style.top=Math.max(8,top)+'px';
+  var h=document.querySelector('header'),t=$('xdTick'),top=(h?h.getBoundingClientRect().bottom:0)+(t?t.offsetHeight:0)+8;var tp=Math.max(8,top)+'px';if(pip.style.top!==tp)pip.style.top=tp;
+  var k=name+'|'+bid;if(pip._k!==k){pip._k=k;
   var av=pip.querySelector('i');
   av.textContent=name.slice(0,2).toUpperCase();
-  pip.querySelector('b').textContent=name;pip.querySelector('small').innerHTML='<u></u>'+(/\d/.test(bid)?'Bid '+bid:'On TV now');
+  pip.querySelector('b').textContent=name;pip.querySelector('small').innerHTML='<u></u>'+(/\d/.test(bid)?'Bid '+bid:'On TV now');}
  }
  pip.classList.toggle('on',on&&!tvSeen());
 }
@@ -14079,6 +14091,8 @@ window.__hammer=function(step,bidder,amt){
  if(!el){el=document.createElement('div');el.id='hmr';el.setAttribute('aria-hidden','true');
   el.innerHTML='<div class="hm-row"><div class="hm-word"><small></small><b></b></div><div class="hm-bid"><i></i><div><span></span><em></em></div></div></div><div class="hm-bars"><u></u><u></u><u></u></div>';
   document.body.appendChild(el);void el.offsetWidth}
+ var tc=({CSK:'#f5b800',MI:'#1c78dc',RCB:'#e0222f',DC:'#2f6fe4',SRH:'#ff7a1a',KKR:'#8a4fd8',RR:'#f0399a',PBKS:'#dc2a33'})[String(bidder||'').toUpperCase()];if(!tc&&bidder)try{tc=window.__ac.meta(bidder).color}catch(e){}
+ ['--k','--c','--team'].forEach(function(v){tc?el.style.setProperty(v,tc):el.style.removeProperty(v)});el.classList.toggle('tm',!!tc);
  var changed=el.dataset.step!==step;el.dataset.step=step;el.classList.remove('out');el.classList.toggle('twice',two);
  el.querySelector('small').textContent=two?'FINAL CALL':bidder?'ANY HIGHER BID?':'NO BIDS YET';
  var w=el.querySelector('.hm-word b');w.textContent=two?'Going twice':'Going once';
@@ -14517,4 +14531,69 @@ if(window.MutationObserver){var t=0;new MutationObserver(function(){if(t)return;
 addEventListener('error',function(e){try{console.warn('[auction]',e.message)}catch(_){}},true);
 addEventListener('unhandledrejection',function(e){try{console.warn('[auction]',e.reason)}catch(_){}});
 })();
-</script></body></html>
+</script><style id="ac-smooth">
+/* no live blur: the most expensive thing to repaint while scrolling */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* floating TV pill: slide in once, no endlessly repainting border */
+html body #tvPip.on{animation:pipSlide .35s ease-out!important}
+/* pause motion that nobody can see */
+.offscr,.offscr *,.offscr *::before,.offscr *::after,
+html.ac-pop-on body>*:not(#xdPop),html.ac-pop-on body>*:not(#xdPop) *{animation-play-state:paused!important}
+.xd-pop,.xd-pbox{will-change:transform,opacity}
+</style>
+<style id="ac-room-fix">html body.xr-on #xiplSndBtn{display:none!important}</style>
+<style id="ac-room-top">html.xd-live body.fa-on-c main#content #fzHero#fzHero#fzHero{display:block!important}
+/* nothing may be pulled up under the header, where it can't be scrolled to */
+html body.fa-on-c main #faPaneA#faPaneA #faAcTop#faAcTop{margin-top:0!important}
+/* if the banner isn't showing, leave room for the red ticker */
+html:not(.xd-live) body.fa-on-c #faPaneA#faPaneA{padding-top:36px!important}
+html.xd-live body.fa-on-c #crHeroText{display:none!important}
+html body.fa-on-c #faPaneA#faPaneA[hidden]{display:block!important}
+html body.fa-on-c #faPaneA#faPaneA#faPaneA#faPaneA#faPaneA#faPaneA .ac-cut.ac-cut{display:none!important}
+
+html body.fa-on-c #faPaneC{margin-top:0!important}</style>
+<script id="ac-room-top-js">(function(){
+/* Captain Room gets the same top section as the Auction screen, down to Franchise Captains.
+   The real elements are shown (not copies), so counts and online status stay live. */
+var A=document.getElementById('faPaneA'),C=document.getElementById('faPaneC');if(!A||!C)return;
+C.parentNode.insertBefore(A,C);
+function apply(){
+ A.querySelectorAll('.ac-cut').forEach(function(e){e.classList.remove('ac-cut')});
+ var t=document.getElementById('faAcTop');if(t)t.style.removeProperty('margin-top');
+ if(!document.body.classList.contains('fa-on-c'))return;
+ if(t)t.style.setProperty('margin-top','0','important');
+ var chips=document.getElementById('captainChips');
+ var keep=[document.getElementById('faAcTop'),chips&&(chips.closest('.rf-teams')||chips)].filter(Boolean);
+ (function walk(n){[].forEach.call(n.children,function(ch){
+  if(keep.indexOf(ch)>-1)return;
+  if(keep.some(function(k){return ch.contains(k)}))walk(ch);else ch.classList.add('ac-cut')})})(A)
+ /* stop right after Franchise Captains */
+ if(chips)for(var n=keep[keep.length-1];n&&n!==A;n=n.parentElement)for(var x=n.nextElementSibling;x;x=x.nextElementSibling)x.classList.add('ac-cut')}
+var was=null;new MutationObserver(function(){var on=document.body.classList.contains('fa-on-c');if(on!==was){was=on;apply()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(function(){if(was)apply()}).observe(A,{childList:true});
+var top=document.getElementById('faAcTop');if(top)new MutationObserver(function(){if(was)apply()}).observe(top,{childList:true});
+was=document.body.classList.contains('fa-on-c');apply()})();</script>
+<style id="ac-team-colors">
+/* call banner */
+html body #hmr#hmr.tm{background:linear-gradient(160deg,color-mix(in srgb,var(--team) 55%,#0b0906),color-mix(in srgb,var(--team) 22%,#070605));box-shadow:inset 0 0 0 2px var(--team),0 14px 30px -12px #000}
+html body #hmr#hmr.tm:before,html body #hmr#hmr.tm:after{display:none}
+html body #hmr#hmr.tm .hm-word small,html body #hmr#hmr.tm .hm-bid span{color:color-mix(in srgb,var(--team) 30%,#fff);text-shadow:none}
+html body #hmr#hmr.tm .hm-bars u:nth-child(n):before{color:#fff}
+html body #hmr#hmr.tm .hm-bars u:nth-child(n):after{background:var(--team);animation:none}
+html body #hmr#hmr.tm.twice .hm-bars u:nth-child(1):after{background:color-mix(in srgb,var(--team) 55%,#000)}
+html body #hmr#hmr.tm .hm-bars u:nth-child(3){background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px var(--team);animation:none}
+/* captain room: "leading" uses your own team colour, not green */
+html body #faPaneC#faPaneC #xr#xr.on[data-s="lead"] .xr-stat{background:color-mix(in srgb,var(--own) 24%,transparent);color:#fff;box-shadow:inset 3px 0 var(--own)}
+html body #faPaneC#faPaneC #xr#xr.on[data-s="lead"] .xr-chip{background:color-mix(in srgb,var(--own) 24%,#000);border-color:var(--own);box-shadow:inset 3px 0 var(--own)}
+html body #faPaneC#faPaneC #xr#xr.on[data-s="lead"] .xz-st{box-shadow:0 0 0 3px color-mix(in srgb,var(--own) 35%,transparent)}
+html body #faPaneC#faPaneC #xr#xr.on:not([data-s="lead"]) .xr-chip{border-color:var(--lc);box-shadow:inset 3px 0 var(--lc)}
+html body #faPaneC#faPaneC #xr#xr .xr-lv.win{border-color:var(--own);box-shadow:0 0 0 2px color-mix(in srgb,var(--own) 45%,transparent)}
+html body #faPaneC#faPaneC #xr#xr .xr-lv.win .xr-kn{background:var(--own);color:#fff}
+html body #xrPops .xr-p.m{border-left-color:var(--own,#ffb800)}
+/* lighter drawing: no glows, filters or endless effects on the live bidding screens */
+#xr,#xr *,#xr *::before,#xr *::after,#hmr *,#hmr *::before,#hmr *::after{text-shadow:none!important}
+#xr *:not(img):not(.xr-r),#hmr *:not(img){filter:none!important}
+#xr *,#xr *::before,#xr *::after,#hmr *,#hmr *::before,#hmr *::after{animation-iteration-count:1!important}
+#xr .xr-ov{will-change:auto}
+</style>
+</body></html>
