@@ -10304,8 +10304,8 @@ setTimeout(hideBoot,3000);
         async function boot() {
             loadSavedApp();
             const core = loadBids().then(loadTeamsState);
-            await Promise.all([core, loadCaptainCount(), checkAdmin()]);
-            await loadCelebState();
+            await Promise.all([core, loadCaptainCount(), checkAdmin()].map(pr => Promise.resolve(pr).catch(e => console.warn('boot step failed', e))));
+            try { await loadCelebState(); } catch (e) { console.warn(e); }
             subscribeRealtime();
             await refreshMyAppStatus();
             setInterval(() => { if (!document.hidden) refreshMyAppStatus(); }, 15000);
@@ -12315,9 +12315,11 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             const { data: { session } } = await sb.auth.getSession();
             if (session?.user) { currentUser = session.user; await resolveRole(); }
             sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') setTimeout(afterSignOut, 0); });
-            await loadTeams(); await loadPlayers(); await loadState();
-            await checkGlory();
+            /* every step is isolated: one failing load must never stop the live connection */
+            for (const f of [loadTeams, loadPlayers, loadState, checkGlory]) { try { await f(); } catch (e) { console.warn('boot step failed', e); } }
             subscribeRealtime();
+            /* safety net: if the live connection did not come up, try again */
+            setTimeout(() => { try { if (!presenceRoom || presenceRoom.state !== 'joined') subscribeRealtime(); } catch (e) { console.warn(e); } }, 6000);
         })();
 try{window.gloryOpenLightbox=gloryOpenLightbox}catch(e){}
 
@@ -13614,10 +13616,6 @@ function cue(p){
  else if(p.k==='quiet'){if(p.on){window.__xdQuiet=Date.now()+1800000;H.classList.add('xd-quiet')}else{window.__xdQuiet=Date.now()+20000;setTimeout(function(){if(Date.now()>=window.__xdQuiet)H.classList.remove('xd-quiet')},20500)}}
 }
 function send(p){ch.send({type:'broadcast',event:'cue',payload:p})}
-/* fallback for late joiners: if the shared auction state shows the auction is running, go gold even if the saved flag is missing */
-setInterval(function(){try{if(S.admin||window.__xdSeq)return;var st=(typeof stateCache!=='undefined')?stateCache:null;
- var run=!!(st&&(Number(st.current_round)>0||st.current_player_id||(st.phase&&st.phase!=='idle')));
- if(run){SEEN=Date.now();if(!H.classList.contains('xd-live')){S.live=true;S.bw=false;S.closed=false;themeOn(true);tvRound()}}}catch(e){}},2500);
 ch=sb.channel('xipl-director',{config:{broadcast:{self:true}}})
  .on('broadcast',{event:'cue'},function(m){cue(m.payload)})
  .on('broadcast',{event:'hello'},function(){if(S.admin)send({k:'state',live:S.live,round:S.round,bw:S.bw,closed:S.closed})})
