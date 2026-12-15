@@ -8569,7 +8569,7 @@ const u=()=>{const s=Math.max(0,(tt-Date.now())/1e3|0),p=n=>String(n).padStart(2
 /* Captain sync */
 addEventListener('load',()=>(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4';s.onload=sync;document.head.appendChild(s)},{timeout:3000}));
 function sync(){if(!window.supabase)return;
-const sb=supabase.createClient('https://ndioutmihxodqknvgfju.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaW91dG1paHhvZHFrbnZnZmp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNTg2NDMsImV4cCI6MjA5ODYzNDY0M30.KeSyXI6DFvYnKbBxICmrmQ8t8eFIoxPn9Ln1aBU0OUk');
+const sb=window.__faSb||supabase.createClient('https://ndioutmihxodqknvgfju.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5kaW91dG1paHhvZHFrbnZnZmp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwNTg2NDMsImV4cCI6MjA5ODYzNDY0M30.KeSyXI6DFvYnKbBxICmrmQ8t8eFIoxPn9Ln1aBU0OUk');
 async function run(){const{data,error}=await sb.from('ffxipl_s12_franchise_teams').select('team_id, sold_to_name, status').eq('status','sold');if(error||!data)return;
 data.forEach(r=>{if(!r.sold_to_name)return;const id=(r.team_id||'').trim().toUpperCase();const c=[...document.querySelectorAll('.team-card')].find(c=>c.querySelector('img').alt.toUpperCase().startsWith(id));if(c)c.querySelector('.cap-name').textContent=r.sold_to_name})}
 run();let t;sb.channel('cap').on('postgres_changes',{event:'*',schema:'public',table:'ffxipl_s12_franchise_teams'},()=>{clearTimeout(t);t=setTimeout(run,300)}).subscribe()}
@@ -11250,36 +11250,76 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         // sign-out, or role resolution changes myTeamId/isAdmin — otherwise
         // a captain who signs in after the room already loaded stays
         // invisible in everyone else's "Captains In" list until they refresh.
-        async function updatePresence() {
-            if (!presenceRoom) return;
-            await presenceRoom.track({ role: myTeamId ? 'captain' : (isAdmin ? 'admin' : 'viewer'), team: myTeamId, admin: meAdmin(), closed: meAdmin() && roundsClosed(), joined_at: Date.now() });
+        /* 'Watching' = people who are on the Auction (or Captain Room) screen right now, with the app open */
+        function inAuctionView() { return (document.body.classList.contains('fa-on-a') || document.body.classList.contains('fa-on-c')) && !document.hidden; }
+        try { new MutationObserver(() => { try { updatePresence(); } catch (e) {} }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+        /* Supabase allows 5 presence calls per phone per 30s; going over SHUTS the channel.
+           So: send only when something really changed, and keep to 4 per 30s. */
+        const joinedAt = Date.now();
+        let sentSig = '', sentTimes = [], presTimer = null;
+        function updatePresence() {
+            clearTimeout(presTimer);
+            presTimer = setTimeout(sendPresence, 400);   // merges bursts (tab switch, scroll, sign-in)
         }
-        function subscribeRealtime() {
+        async function sendPresence() {
+            const room = presenceRoom;
+            if (!room || room.state !== 'joined') return;
+            const data = { role: myTeamId ? 'captain' : (isAdmin ? 'admin' : 'viewer'), team: myTeamId, admin: meAdmin(), closed: meAdmin() && roundsClosed(), watching: inAuctionView() };
+            const sig = JSON.stringify(data);
+            if (sig === sentSig) return;
+            const now = Date.now();
+            sentTimes = sentTimes.filter(t => now - t < 31000);
+            if (sentTimes.length >= 4) { clearTimeout(presTimer); presTimer = setTimeout(sendPresence, 31000 - (now - sentTimes[0])); return; }
+            sentTimes.push(now); sentSig = sig;
+            try { if (await room.track({ ...data, joined_at: joinedAt }) !== 'ok') sentSig = ''; } catch (e) { sentSig = ''; }
+        }
+        function deviceKey() {
+            const make = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+            try { let k = localStorage.getItem('xiplDev'); if (!k) { k = make(); localStorage.setItem('xiplDev', k); } return k; } catch (e) { return make(); }
+        }
+        /* Fetch the truth again: after a locked screen, lost network or reconnect, missed events never replay. */
+        async function resync() {
+            try {
+                const before = JSON.stringify(stateCache);
+                const { data } = await sb.from('ffxipl_s12_auction_state').select('*').eq('id', 1).maybeSingle();
+                await loadPlayers(true); await loadTeams(true);
+                if (data && JSON.stringify(data) !== before) { stateCache = data; renderStage(); updateRoundProgress(); }
+            } catch (e) { console.warn('resync', e); }
+        }
+        let playersTimer = null;
+        function soonPlayers() { clearTimeout(playersTimer); playersTimer = setTimeout(() => loadPlayers(), 600); }
+        let subscribing = false;
+        async function subscribeRealtime() {
+            if (subscribing) return;
+            subscribing = true;
+            try { await openChannels(); } finally { subscribing = false; }
+        }
+        async function openChannels() {
             // Guard against double-subscribing (e.g. boot() +
             // both call this): leftover channels from a prior call would keep
             // a stale "ghost" presence entry alive even after sign-out.
-            if (stateChannel) sb.removeChannel(stateChannel);
-            if (presenceRoom) sb.removeChannel(presenceRoom);
-            if (broadcastChannel) sb.removeChannel(broadcastChannel);
+            const old = [stateChannel, presenceRoom, broadcastChannel].filter(Boolean);
+            presenceRoom = null; sentSig = '';
+            for (const c of old) { try { await sb.removeChannel(c); } catch (e) {} }
 
             stateChannel = sb.channel('auction-state-changes')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_auction_state' }, payload => { stateCache = payload.new; renderStage(); updateRoundProgress(); })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { teamsCache[payload.new.id] = payload.new; renderPurseGrid(); if (myTeamId) renderCaptainPanel(); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { teamsCache[payload.new.id] = payload.new; renderPurseGrid(); if (myTeamId) renderCaptainPanel(); soonPlayers(); })
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ffxipl_s12_bid_log' }, payload => { lastBidActivityAt = Date.now(); flashBid(); announceBid(payload.new); })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_registrations' }, () => loadPlayers())
-                .subscribe();
+                .subscribe(status => { if (status === 'SUBSCRIBED') resync(); });
 
             PN.arm();
-            const room = sb.channel('auction-room', { config: { presence: { key: crypto.randomUUID() } } });
+            const room = sb.channel('auction-room', { config: { presence: { key: deviceKey() } } });
             presenceRoom = room;
             room.on('presence', { event: 'sync' }, () => {
                 const all = Object.values(room.presenceState()).flat();
-                $('viewerCount').textContent = all.length;
+                $('viewerCount').textContent = Object.values(room.presenceState()).filter(tabs => tabs.some(p => p.watching !== false)).length;
                 setTv(meAdmin() || all.some(p => p.admin || p.role === 'admin'));
                 (function(){const live = meAdmin() || all.some(p => p.admin || p.role === 'admin'); const h=document.getElementById('aucHost'); if(h){h.classList.toggle('on',live);h.classList.toggle('off',!live);document.getElementById('aucHostState').textContent=live?'Live now':'Offline';}})();
                 const hosts = all.filter(p => p.admin || p.role === 'admin');
                 if (!meAdmin() && hosts.length) setRoundsClosed(hosts.some(p => p.closed));
-                const captainTeams = [...new Set(all.filter(p => p.role === 'captain' && p.team).map(p => p.team))];
+                const captainTeams = [...new Set(all.filter(p => p.role === 'captain' && p.team && p.watching !== false).map(p => p.team))];
                 $('captainCount').textContent = captainTeams.length;
                 renderCaptainChips(captainTeams);
             })
@@ -11288,7 +11328,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             // actually connects or drops, which is what makes it feel immediate.
             .on('presence', { event: 'join' }, ({ newPresences }) => newPresences.forEach(p => PN.join(p)))
             .on('presence', { event: 'leave' }, ({ leftPresences }) => leftPresences.forEach(p => PN.leave(p)))
-            .subscribe(async (status) => { if (status === 'SUBSCRIBED') await updatePresence(); });
+            .subscribe((status) => { if (status === 'SUBSCRIBED') { sentSig = ''; updatePresence(); } });
 
             broadcastChannel = sb.channel('auction-broadcast')
                 .on('broadcast', { event: 'round_summary' }, ({ payload }) => renderSummaryModal(payload))
@@ -11307,7 +11347,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                 .subscribe();
 
             clearInterval(pollTimer);
-            pollTimer = setInterval(() => { loadPlayers(true); loadTeams(true); }, 15000);
+            pollTimer = setInterval(() => { if (!document.hidden) resync(); }, 10000);
         }
         let pollTimer = null, stateChannel = null;
         // Explicitly drop presence the instant the tab is closed or the user
@@ -11321,7 +11361,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                 // Screen locked / app backgrounded / tab switched away —
                 // go offline instantly rather than staying "in the room"
                 // for other captains while nobody's actually watching.
-                if (!meAdmin()) presenceRoom.untrack();
+                updatePresence();
             } else {
                 updatePresence();
             }
@@ -12318,8 +12358,21 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             /* every step is isolated: one failing load must never stop the live connection */
             for (const f of [loadTeams, loadPlayers, loadState, checkGlory]) { try { await f(); } catch (e) { console.warn('boot step failed', e); } }
             subscribeRealtime();
-            /* safety net: if the live connection did not come up, try again */
-            setTimeout(() => { try { if (!presenceRoom || presenceRoom.state !== 'joined') subscribeRealtime(); } catch (e) { console.warn(e); } }, 6000);
+            /* watchdog: a closed channel never reopens by itself, so reopen it */
+            let badSince = 0;
+            const healthy = () => [stateChannel, presenceRoom, broadcastChannel].every(c => c && c.state === 'joined');
+            const check = () => {
+                if (document.hidden || subscribing) return;
+                if (healthy()) { badSince = 0; return; }
+                badSince = badSince || Date.now();
+                const closed = [stateChannel, presenceRoom, broadcastChannel].some(c => !c || c.state === 'closed');
+                if (closed || Date.now() - badSince > 15000) { badSince = 0; subscribeRealtime(); }
+            };
+            setInterval(check, 4000);
+            const wake = () => { if (!document.hidden) { resync(); check(); updatePresence(); } };
+            document.addEventListener('visibilitychange', wake);
+            addEventListener('online', wake);
+            window.__liveInfo = () => ({ bids: stateChannel?.state, viewers: presenceRoom?.state, popups: broadcastChannel?.state });
         })();
 try{window.gloryOpenLightbox=gloryOpenLightbox}catch(e){}
 
@@ -12772,7 +12825,7 @@ function loadMe(){if(!sb)return;try{sb.auth.getSession().then(function(r){var u=
  q(sb.from('ffxipl_s12_teams').select('id').eq('captain_user_id',u.id).maybeSingle()).then(function(t){D.me=t?up(t.id):'';sched()})})}catch(e){}}
 function photo(p){var v=p&&p.profile_screenshot_path;if(!v)return '';if(/^https?:\/\//i.test(v))return v;try{var r=sb.storage.from('ffxipl-profile-public').getPublicUrl(v);return(r&&r.data&&r.data.publicUrl)||''}catch(e){return ''}}
 var plT=0;function laterPlayers(){clearTimeout(plT);plT=setTimeout(loadPlayers,400)}
-function hookBroadcast(){var list=(sb.getChannels&&sb.getChannels())||[],ch=null;for(var i=0;i<list.length;i++)if(list[i].topic==='realtime:auction-broadcast')ch=list[i];if(!ch)return false;
+function hookBroadcast(){var list=(sb.getChannels&&sb.getChannels())||[],ch=null;for(var i=0;i<list.length;i++)if(list[i].topic==='realtime:auction-broadcast')ch=list[i];if(!ch)return false;if(ch.__xr)return true;ch.__xr=1;
  try{
  ch.on('broadcast',{event:'bidding_open'},function(m){var p=m&&m.payload;if(p&&D.state&&p.playerId===D.state.current_player_id){D.openFor=p.playerId;sched()}});
  ch.on('broadcast',{event:'gavel_step'},function(m){var p=m&&m.payload;D.going=(p&&(p.step==='once'||p.step==='twice'))?p.step:'';sched()});
@@ -12792,7 +12845,7 @@ function connect(){sb=window.__faSb;if(!sb){setTimeout(connect,500);return}
   .on('postgres_changes',{event:'*',schema:'public',table:'ffxipl_s12_teams'},function(p){if(p&&p.new&&p.new.id!=null){D.teams[up(p.new.id)]=p.new;sched()}})
   .on('postgres_changes',{event:'*',schema:'public',table:'ffxipl_s12_registrations'},laterPlayers)
   .subscribe()}catch(e){}
- var n=0,hk=setInterval(function(){if(hookBroadcast()||++n>60)clearInterval(hk)},1000);
+ setInterval(hookBroadcast,1000);
  setInterval(function(){loadState()},6000);setInterval(function(){loadTeams();loadPlayers()},15000)}
 
 /* ---------- bid builder (same rules as the page: start at 0 / +2, reserve ₹5Cr per open slot) ---------- */
@@ -14625,4 +14678,29 @@ html body.fa-on-c.ac-sticky #faPaneA#faPaneA#faPaneA{padding-bottom:0!important}
 html body.fa-on-c #faPaneA#faPaneA#faPaneA #faAcTop{padding-bottom:12px!important;margin-bottom:0!important}
 html body.fa-on-c #faPaneC#faPaneC{margin-top:0!important}
 </style>
+<script id="live-status-js">
+(function(){
+var pill=document.createElement('div');pill.setAttribute('role','status');
+pill.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483000;padding:7px 14px;border-radius:99px;background:#7a1020;color:#fff;font:600 12px system-ui,sans-serif;display:none;white-space:nowrap';
+document.body.appendChild(pill);
+var bad=0;
+setInterval(function(){
+  var i=window.__liveInfo&&window.__liveInfo();
+  var off=navigator.onLine===false,down=i&&Object.keys(i).some(function(k){return i[k]!=='joined'});
+  bad=(off||down)?bad+1:0;
+  pill.textContent=off?'No internet on this phone':'Reconnecting live updates…';
+  pill.style.display=(off||bad>2)?'block':'none';
+},2000);
+if(!/[?&]check\b/.test(location.search))return;
+var box=document.createElement('pre');
+box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483001;margin:0;padding:12px;border-radius:12px;background:#000e;color:#8f8;font:12px/1.6 monospace;white-space:pre-wrap';
+document.body.appendChild(box);
+var gold='checking…';
+function readGold(){var sb=window.__faSb;if(!sb)return;sb.from('ffxipl_s12_season_state').select('auction_live').eq('id',1).maybeSingle().then(function(r){
+  gold=r.error?'ERROR: '+r.error.message:!r.data?'ERROR: row id=1 missing or not readable':(r.data.auction_live?'ON':'off')})}
+function draw(){var i=(window.__liveInfo&&window.__liveInfo())||{},v=document.getElementById('viewerCount');
+  box.textContent='LIVE CHECK (open the Auction tab)\nbids channel    : '+(i.bids||'not started')+'\nviewer channel  : '+(i.viewers||'not started')+'\npop-up channel  : '+(i.popups||'not started')+'\nwatching now    : '+(v?v.textContent:'?')+'\ngold switch (db): '+gold}
+readGold();draw();setInterval(readGold,5000);setInterval(draw,1000);
+})();
+</script>
 </body></html>
