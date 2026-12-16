@@ -11310,9 +11310,9 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             for (const c of old) { try { await sb.removeChannel(c); } catch (e) {} }
 
             stateChannel = sb.channel('auction-state-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_auction_state' }, payload => { stateCache = payload.new; renderStage(); updateRoundProgress(); })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { teamsCache[payload.new.id] = payload.new; updateSaleStats(); renderPurseGrid(); if (myTeamId) renderCaptainPanel(); soonPlayers(); })
-                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ffxipl_s12_bid_log' }, payload => { lastBidActivityAt = Date.now(); flashBid(); announceBid(payload.new); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_auction_state' }, payload => { window.__pgAt = Date.now(); if (!payload.new || payload.new.id == null) return; stateCache = payload.new; renderStage(); updateRoundProgress(); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { window.__pgAt = Date.now(); if (!payload.new || payload.new.id == null) return; teamsCache[payload.new.id] = payload.new; updateSaleStats(); renderPurseGrid(); if (myTeamId) renderCaptainPanel(); soonPlayers(); })
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ffxipl_s12_bid_log' }, payload => { window.__pgAt = Date.now(); lastBidActivityAt = Date.now(); flashBid(); announceBid(payload.new); })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_registrations' }, () => loadPlayers())
                 .subscribe(status => { if (status === 'SUBSCRIBED') resync(); });
 
@@ -14879,7 +14879,7 @@ var gold='checking…';
 function readGold(){var sb=window.__faSb;if(!sb)return;sb.from('ffxipl_s12_season_state').select('auction_live').eq('id',1).maybeSingle().then(function(r){
   gold=r.error?'ERROR: '+r.error.message:!r.data?'ERROR: row id=1 missing or not readable':(r.data.auction_live?'ON':'off')})}
 function draw(){var i=(window.__liveInfo&&window.__liveInfo())||{},v=document.getElementById('viewerCount');
-  box.textContent='LIVE CHECK (open the Auction tab)\nbids channel    : '+(i.bids||'not started')+'\nviewer channel  : '+(i.viewers||'not started')+'\npop-up channel  : '+(i.popups||'not started')+'\nwatching now    : '+(v?v.textContent:'?')+'\ngold switch (db): '+gold}
+  box.textContent='LIVE CHECK (open the Auction tab)\nbids channel    : '+(i.bids||'not started')+'\nviewer channel  : '+(i.viewers||'not started')+'\npop-up channel  : '+(i.popups||'not started')+'\nwatching now    : '+(v?v.textContent:'?')+'\ngold switch (db): '+gold+'\nlast db push    : '+(window.__pgAt?Math.round((Date.now()-window.__pgAt)/1000)+'s ago':'NONE YET (run the SQL / make a bid)')}
 readGold();draw();setInterval(readGold,5000);setInterval(draw,1000);
 })();
 </script>
