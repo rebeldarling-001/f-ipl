@@ -10821,7 +10821,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         /* ---------- PLAYER PHOTO — tap any player's circle anywhere on the page to view the
            exact profile screenshot they uploaded at registration, full-size. Nothing else. ---------- */
         function openPlayerProfile(playerId) {
-            if (!isAdmin) return; // player pop-up is for admin login only
+            // screenshot pop-up is open to every viewer
             const p = playersCache[playerId]; if (!p) return;
             const photoUrl = publicUrlForProfile(p.profile_screenshot_path);
             if (photoUrl) { openLightbox(photoUrl); }
@@ -11061,13 +11061,13 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
         }
 
         /* ---------- DATA LOADING ---------- */
-        async function loadTeams(poll) { const { data, error } = await sb.from('ffxipl_s12_teams').select('*'); if (error) { console.error(error); return; } teamsCache = {}; (data || []).forEach(t => teamsCache[t.id] = t); if (pollSame('t', poll)) return; renderPurseGrid(); renderBigBuys(); updateSaleStats(); }
+        async function loadTeams(poll) { const { data, error } = await sb.from('ffxipl_s12_teams').select('*'); if (error) { console.error(error); return; } teamsCache = {}; (data || []).forEach(t => teamsCache[t.id] = t); if (pollSame('t', poll)) return; renderPurseGrid(); updateSaleStats(); renderBigBuys(); }
         async function loadPlayers(poll) {
             const { data, error } = await sb.from('ffxipl_s12_public_players').select('*');
             if (error) { console.error(error); return; }
             playersCache = {}; (data || []).forEach(p => playersCache[p.id] = p);
             if (pollSame('p', poll)) return;
-            renderFinderList(); updateSoldOverallCount(); updateRoundProgress(); renderBigBuys(); updateSaleStats();
+            renderFinderList(); updateSoldOverallCount(); updateRoundProgress(); updateSaleStats(); renderBigBuys();
         }
         async function loadState(poll) { const { data, error } = await sb.from('ffxipl_s12_auction_state').select('*').eq('id', 1).single(); if (error) { console.error(error); return; } stateCache = data; if (pollSame('s', poll)) return; renderStage(); }
         function updateSoldOverallCount() { $('soldOverallCount').textContent = Object.values(playersCache).filter(p => p.team_id).length; }
@@ -11079,12 +11079,15 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             // player row is missing its price — use whichever total is larger.
             const fromTeams = Object.values(teamsCache).reduce((s, t) => s + (Number(t.purse_spent) || 0), 0);
             const total = Math.max(fromPlayers, fromTeams);
-            const top = priced.reduce((m, p) => Math.max(m, Number(p.final_bid_price)), 0);
+            const oneBuy = Object.values(teamsCache).filter(t => Number(t.players_bought) === 1).map(t => Number(t.purse_spent) || 0);
+            const top = Math.max(0, ...priced.map(p => Number(p.final_bid_price)), ...oneBuy);
             const count = Math.max(soldAll.length, priced.length);
             $('statTotalSpent').textContent = fmtCr(total);
             $('statAvgPrice').textContent = count && total ? fmtCr(Math.round((total / count) * 10) / 10) : '₹0Cr';
             $('statTopSale').textContent = top ? fmtCr(top) : '₹0Cr';
         }
+
+        setInterval(updateSaleStats, 2000);
 
         /* ---------- OFFICIAL PLAYER CARD (Play-In record) ---------- */
         async function loadOfficialCard(playerId) {
@@ -11113,7 +11116,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                     const pct = Math.min(100, (decided / ROUND_SIZE) * 100);
                     const isDone = decided >= ROUND_SIZE; const isActive = !isDone && r === activeRound;
                     const cls = isDone ? 'done' : isActive ? 'active' : '';
-                    return `<div class="rpp-row ${cls}"><span class="rpp-label">R${r}</span><div class="rpp-track"><div class="rpp-fill" style="width:${pct}%"></div></div><span class="rpp-count">${decided}/${ROUND_SIZE}</span></div>`;
+                    return `<div class="rpp-row ${cls}"><span class="rpp-label">R${r}</span><div class="rpp-track"><div class="rpp-fill" style="width:${pct}%"></div></div><span class="rpp-count" style="white-space:nowrap;width:auto">${roundStats(r).sold} sold · ${roundStats(r).unsold} unsold</span></div>`;
                 }).join('');
             }
             updateRoundLocks();
@@ -11127,9 +11130,10 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             const activeRound = stateCache?.current_round, curId = stateCache?.current_player_id;
             if (!Object.values(playersCache).some(p => p.team_id)) return [];   // nobody sold = nothing decided (ignores leftovers from a reset)
             return Object.values(playersCache).filter(p => {
-                if (p.team_id) return p.auction_round === r || (r === activeRound && p.auction_round == null);
+                // a sold player with no valid round tag counts in the live round (Round 1 if none)
+                if (p.team_id) { const tag = Number(p.auction_round), live = Number(activeRound) || 1; return ([1, 2, 3, 4, 5].includes(tag) ? tag : live) === r; }
                 // unsold: tagged to this round and no longer the lot on the block
-                return p.auction_round === r && p.id !== curId;
+                return r <= (activeRound || 0) && p.auction_round === r && p.id !== curId;   // a round that has not started cannot have unsold players
             });
         }
         function decidedCountForRound(r) { return playersForRound(r).length; }
@@ -11307,7 +11311,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
 
             stateChannel = sb.channel('auction-state-changes')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_auction_state' }, payload => { stateCache = payload.new; renderStage(); updateRoundProgress(); })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { teamsCache[payload.new.id] = payload.new; renderPurseGrid(); if (myTeamId) renderCaptainPanel(); soonPlayers(); })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_teams' }, payload => { teamsCache[payload.new.id] = payload.new; updateSaleStats(); renderPurseGrid(); if (myTeamId) renderCaptainPanel(); soonPlayers(); })
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ffxipl_s12_bid_log' }, payload => { lastBidActivityAt = Date.now(); flashBid(); announceBid(payload.new); })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'ffxipl_s12_registrations' }, () => loadPlayers())
                 .subscribe(status => { if (status === 'SUBSCRIBED') resync(); });
@@ -11335,11 +11339,12 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
 
             broadcastChannel = sb.channel('auction-broadcast')
                 .on('broadcast', { event: 'round_summary' }, ({ payload }) => renderSummaryModal(payload))
+                .on('broadcast', { event: 'sync' }, () => syncAll())
                 .on('broadcast', { event: 'round_finished' }, ({ payload }) => markRoundFinished(+payload.round))
                 .on('broadcast', { event: 'final_summary' }, () => renderFinalSummaryModal())
                 .on('broadcast', { event: 'player_sold' }, ({ payload }) => handleSoldBroadcast(payload))
                 .on('broadcast', { event: 'player_unsold' }, ({ payload }) => handleUnsoldBroadcast(payload))
-                .on('broadcast', { event: 'bidding_open' }, ({ payload }) => { if (payload.playerId === stateCache?.current_player_id) { biddingLocked = false; refreshBiddingGate(playersCache[payload.playerId]); renderCaptainPanel(); showBidOpen(playersCache[payload.playerId]); } })
+                .on('broadcast', { event: 'bidding_open' }, ({ payload }) => { if (biddingLocked && payload.playerId === stateCache?.current_player_id) { biddingLocked = false; refreshBiddingGate(playersCache[payload.playerId]); renderCaptainPanel(); showBidOpen(playersCache[payload.playerId]); } })
                 .on('broadcast', { event: 'bid_open_countdown' }, ({ payload }) => { if (payload.playerId === stateCache?.current_player_id) showBidCountdown(playersCache[payload.playerId], payload.targetTs); })
                 .on('broadcast', { event: 'gavel_step' }, ({ payload }) => renderGavelBanner(payload.step, payload.bidder, true))
                 .on('broadcast', { event: 'auth_event' }, ({ payload }) => PN.auth(payload.type, payload.key, false))
@@ -11509,6 +11514,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             biddingLocked = false;
             lastBidActivityAt = Date.now(); // idle-FAB clock starts counting from here
             broadcastChannel?.send({ type: 'broadcast', event: 'bidding_open', payload: { playerId: player.id } });
+            sb.rpc('ffxipl_s12_open_bidding').then(({ error }) => { if (error) toast('Bidding not saved: ' + error.message, 'error'); });
             refreshBiddingGate(player); renderCaptainPanel();
             showBidOpen(player);
             pushWire(`Bidding opened for <b>${player.ign || player.real_name}</b>`);
@@ -11661,7 +11667,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                 const done = (t.players_bought ?? 0) >= 5;
                 const roster = Object.values(playersCache).filter(p => p.team_id === id);
                 const el = document.createElement('div'); el.className = 'tp-card' + (done ? ' full' : ''); el.id = 'tp-' + id; el.dataset.abbr = id; el.style.setProperty('--team-color', TEAM_META[id].color);
-                const rosterHtml = roster.length ? roster.map(p => `<div class="prow"><span>${p.ign || p.real_name}</span><span class="amt">${fmtCr(p.final_bid_price)}</span></div>`).join('') : '<div class="empty">No players purchased yet</div>';
+                const rosterHtml = roster.length ? roster.map(p => `<div class="prow" data-profile="${p.id}" style="cursor:pointer"><span>${p.ign || p.real_name}</span><span class="amt">${fmtCr(p.final_bid_price)}${window.__took(p.id)}</span></div>`).join('') : '<div class="empty">No players purchased yet</div>';
                 el.innerHTML = `<div class="tp-topstrip"></div>
                     ${done ? '<span class="tp-done">Squad Full</span>' : `<div class="tp-index">N°${String(idx + 1).padStart(2, '0')}</div>`}
                     <div class="tp-head"><span class="tp-abbr display">${teamBadgeHTML(id)}</span><span class="tp-cap">Captain<br>${t.captain_name || '—'}</span></div>
@@ -11689,7 +11695,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
                 return p ? { p, col: TEAM_META[p.team_id]?.color || '#ffb800', name: safe(p.ign || p.real_name), sub: safe(p.team_id) + (p.auction_round ? ', Round ' + p.auction_round : ''), amt: fmtCr(p.final_bid_price) }
                          : { p, col: '', name: 'Open', sub: 'Waiting', amt: '₹ —' };
             };
-            const step = i => { const d = info(i); return `<div class="pd pd${i+1}${d.p ? '' : ' pd-open'}"${d.p ? ` style="--tc:${d.col}"` : ''}><span class="pd-logo">${d.p ? badgeHTML(d.p.team_id, 40) : '?'}</span><b>${d.name}</b><small>${d.sub}</small><em>${d.amt}</em><i>${i+1}</i></div>`; };
+            const step = i => { const d = info(i); return `<div class="pd pd${i+1}${d.p ? '' : ' pd-open'}"${d.p ? ` style="--tc:${d.col}"` : ''}><span class="pd-logo">${d.p ? teamBadgeHTML(d.p.team_id, 40, true) : '?'}</span><b>${d.name}</b><small>${d.sub}</small><em>${d.amt}</em><i>${i+1}</i></div>`; };
             const line = i => { const d = info(i); return `<div class="pl5${d.p ? '' : ' pd-open'}"${d.p ? ` style="--tc:${d.col}"` : ''}><i>${i+1}</i><div><b>${d.p ? d.name : 'Open place'}</b><small>${d.p ? d.sub : 'Waiting for a sale'}</small></div><em>${d.amt}</em></div>`; };
             list.innerHTML = '<div class="podium">' + step(1) + step(0) + step(2) + '</div>' + line(3) + line(4);
         }
@@ -11959,6 +11965,61 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             const ok = await callAdminRpc('ffxipl_s12_put_player_on_block', { p_player_id: playerId });
             if (ok) toast('Player is now on the block.', 'success');
         }
+        document.addEventListener('click', e => {
+            const u = e.target.closest?.('[data-uq]'); if (!u) return;
+            e.preventDefault(); e.stopImmediatePropagation(); undoSale(u.dataset.uq);
+        }, true);
+
+        /* Sale time and the bidding lock are read from the database */
+        window.__took = id => { const n = playersCache[id]?.sold_seconds; return n ? ` · ⏱ ${n >= 60 ? Math.floor(n / 60) + 'm ' : ''}${n % 60}s` : ''; };
+        setInterval(() => {
+            const id = stateCache?.current_player_id, player = playersCache[id];
+            if (!player || stateCache.bidding_open === undefined) return;
+            const locked = !(stateCache.bidding_open || stateCache.current_bid != null);
+            if (locked === biddingLocked) return;
+            biddingLocked = locked; refreshBiddingGate(player); renderCaptainPanel();
+        }, 400);
+        document.addEventListener('click', e => {
+            const r = e.target.closest?.('.prow[data-profile]'); if (r) openPlayerProfile(r.dataset.profile);
+        });
+
+        /* Refresh everything as soon as a bid / sold / unsold / undo succeeds */
+        let syncTimer = null;
+        function syncAll() {
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(async () => {
+                await Promise.all([loadState(), loadPlayers(), loadTeams()]);
+                window.__xdRefresh?.();
+            }, 80);
+        }
+        const rawRpc = sb.rpc.bind(sb);
+        sb.rpc = async (...args) => {
+            const res = await rawRpc(...args);
+            if (!res.error && String(args[0]).startsWith('ffxipl_s12_')) {
+                syncAll();
+                broadcastChannel?.send({ type: 'broadcast', event: 'sync', payload: {} });
+            }
+            return res;
+        };
+        document.addEventListener('click', e => {
+            const h = e.target.closest?.('[data-untoggle]'); if (!h) return;
+            window.__unOpen = !window.__unOpen;
+            h.parentElement.classList.toggle('open', window.__unOpen);
+        });
+        document.addEventListener('click', async e => {
+            const b = e.target.closest?.('[data-reput]'); if (!b) return;
+            b.disabled = true;
+            await callAdminRpc('ffxipl_s12_put_player_on_block', { p_player_id: b.dataset.reput });
+            b.disabled = false;
+        });
+
+        /* Repeat "bidding open" so a captain who joined late or missed it still unlocks */
+        setInterval(() => {
+            const id = stateCache?.current_player_id;
+            if (!isAdmin || biddingLocked || !id || playersCache[id]?.team_id) return;
+            broadcastChannel?.send({ type: 'broadcast', event: 'bidding_open', payload: { playerId: id } });
+        }, 1500);
+
         async function undoSale(playerId) {
             const p = playersCache[playerId];
             if (!p) return;
@@ -12114,7 +12175,7 @@ window.__acUnsoldCard=function(p){renderUnsoldCard(p)};
             setTimeout(() => broadcastChannel.send({ type: 'broadcast', event: 'auction_complete', payload: {} }), 600);
         });
         function summaryTeamCard(id, roster) {
-            const rosterHtml = roster.length ? roster.map(p => `<div class="prow" data-profile="${p.id}" style="cursor:pointer;"><span>${p.ign || p.real_name}</span><span class="amt">${fmtCr(p.final_bid_price)}</span></div>`).join('') : '<div class="empty-slot">No player yet</div>';
+            const rosterHtml = roster.length ? roster.map(p => `<div class="prow" data-profile="${p.id}" style="cursor:pointer;"><span>${p.ign || p.real_name}</span><span class="amt">${fmtCr(p.final_bid_price)}${window.__took(p.id)}</span></div>`).join('') : '<div class="empty-slot">No player yet</div>';
             return `<div class="summary-team-card" style="--team-color:${TEAM_META[id].color}"><div class="h"><span class="abbr display">${teamBadgeHTML(id)}</span><span class="cap">${teamsCache[id]?.captain_name || 'No captain'}</span></div><div class="spent">Spent <b>${fmtCr(teamsCache[id]?.purse_spent ?? 0)}</b> · ${teamsCache[id]?.players_bought ?? 0}/5 players</div><div class="plist">${rosterHtml}</div></div>`;
         }
         function summaryStatChip(num, label) { return `<div class="stat-card"><div class="stat-num">${num}</div><div class="stat-label">${label}</div></div>`; }
@@ -12856,7 +12917,7 @@ function view(){
  var s=D.state||{},pl=D.players[s.current_player_id]||null,me=D.me,t=D.teams[me]||{purse_total:100,purse_spent:0,players_bought:0},
  purseLeft=(t.purse_total==null?100:t.purse_total)-(t.purse_spent||0),bought=t.players_bought||0,slotsAfter=Math.max(0,SLOTS-bought-1),reserve=slotsAfter*RESERVE,maxSp=Math.max(0,purseLeft-reserve),
  cur=(s.current_bid==null)?null:Number(s.current_bid),base=pl?(pl.auction_base_price!=null?pl.auction_base_price:TPRICE[pl.auction_tier]):null,floor=cur==null?base:cur,
- locked=!!pl&&!(cur!=null||D.openFor===pl.id);
+ locked=!!pl&&!(cur!=null||D.openFor===pl.id||(D.state&&D.state.bidding_open));
  if(pl&&D.incFor!==pl.id){D.inc=cur==null?0:STEP;D.incFor=pl.id}
  if(locked)D.inc=cur==null?0:STEP;
  var res=floor==null?null:floor+D.inc;
@@ -13835,7 +13896,8 @@ function axRow(p){var cur=ST&&ST.current_player_id,st=p.id===cur?'stage':(p.team
  return '<button type="button" class="ax-p '+st+(can?' can':'')+(sel?' sel':'')+'" data-p="'+esc(p.id)+'" data-q="'+esc((nm(p)+' '+(p.real_name||'')+' '+(p.team_id||'')).toLowerCase())+'"><span class="ax-pn"><b>'+esc(nm(p))+'</b><small>'+sub+'</small></span>'+r+'</button>'}
 function xtRow(p){var cur=ST&&ST.current_player_id,st=p.id===cur?'stage':(p.team_id?'sold':'avail'),sel=S.pick===p.id,
  sub=st==='stage'?'On stage':st==='sold'?esc(p.team_id)+(p.final_bid_price!=null?' \u00B7 '+crf(p.final_bid_price):''):(sel?'\u2713 Picked':'Level '+esc(p.level||'-'));
- return '<button type="button" class="xt-p '+st+(sel?' sel':'')+'" data-p="'+esc(p.id)+'"><i>'+esc(String(nm(p)||'?').slice(0,2).toUpperCase())+'</i><span><b>'+esc(nm(p))+'</b><small>'+sub+'</small></span></button>'}
+ if(st==='sold'&&window.__took)sub+=window.__took(p.id);
+ return '<button type="button" class="xt-p '+st+(sel?' sel':'')+'" data-p="'+esc(p.id)+'"><i>'+esc(String(nm(p)||'?').slice(0,2).toUpperCase())+'</i><span><b>'+esc(nm(p))+'</b><small>'+sub+'</small></span>'+(st==='sold'?'<em class="xt-undo" data-uq="'+esc(p.id)+'">\u21a9 Undo</em>':'')+'</button>'}
 function mmss(ms){var s=Math.max(0,Math.floor(ms/1000));return ('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2)}
 function tickClk(){if(!D)return;D.querySelectorAll('.ax-clk').forEach(function(e){var t=e.dataset.k==='r'?S.rs:S.bst;e.textContent=t?mmss(Date.now()-t):'00:00'})}
 setInterval(tickClk,1000);
@@ -13854,7 +13916,7 @@ function draw(){
   /* compact round card: title + sold, slim progress, 5 round chips, launch */
   h+='<div class="zc"><div class="zc-top"><div class="zc-l"><span class="zc-live"><u></u>Live</span><b class="zc-title">'+(rl?'Round '+S.round:'Choose a round')+'</b></div><div class="zc-sold"><b>'+sold.length+'<small>/'+tot+'</small></b><span>sold'+(sold.length?' \u00B7 '+crf(spent):'')+'</span></div></div><div class="zc-bar"><i style="width:'+pct+'%"></i></div>'+
    '<div class="zc-rds">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="zc-n'+(S.sel===n?' on':'')+(S.round===n?' lv':'')+(S.round>n?' dn':'')+'" data-r="'+n+'" aria-label="Round '+n+'"><b>'+(S.round>n?'\u2713':n)+'</b></button>'}).join('')+'</div>'+
-  (S.round!==S.sel?'<button type="button" class="zc-go" id="xdRound"'+(S.busy?' disabled':'')+'><span class="zc-gi">'+XI.play+'</span><b>Start round '+S.sel+'</b></button>':'<div class="zc-now"><u></u><span>Round '+S.round+' live</span><em class="ax-clk" data-k="r">00:00</em></div>')+'</div>';
+  (S.round!==S.sel?'<button type="button" class="zc-go" id="xdRound"'+(S.busy?' disabled':'')+'><span class="zc-gi">'+XI.play+'</span><b>Start round '+S.sel+'</b></button>':'<div class="zc-now"><u></u><span>Round '+S.round+' live</span></div>')+'</div>';
   /* stage */
   if(onSt){
    var step=($('gvSteps')&&$('gvSteps').dataset.step)||'',o=$('stepOpenBidding'),g=$('stepGavel'),opn=!!(o&&!o.disabled),gv=!!(g&&!g.disabled),
@@ -13870,6 +13932,8 @@ function draw(){
  if(op){var v=op.L.slice().sort(function(a,b){return (a.id===cur?-1:b.id===cur?1:0)||(a.team_id?1:0)-(b.team_id?1:0)||nm(a).localeCompare(nm(b))});
   var fresh=S.opSeen!==S.open;h+='<div class="xt-panel'+(fresh?' fresh':'')+'" style="--tc:'+op.c+'">'+(v.map(function(p,i){return xtRow(p).replace('<button ','<button style="--n:'+i+'" ')}).join('')||'<div class="xt-none">Nobody here</div>')+'</div>'}
  S.opSeen=S.open;
+ var un=all.filter(function(p){return !p.team_id&&p.auction_round!=null&&p.id!==cur});
+ h+='<div class="un-box'+(window.__unOpen?' open':'')+'"><button type="button" class="un-h" data-untoggle="1"><span>Unsold players ('+un.length+')</span><i>\u25BE</i></button>'+(un.map(function(p){return '<div class="un-r"><span><b>'+esc(nm(p))+'</b><small>Level '+esc(p.level||'-')+' \u00B7 Round '+esc(p.auction_round)+'</small></span><button type="button" data-reput="'+esc(p.id)+'">Put on stage</button></div>'}).join('')||'<div class="un-r"><small>No unsold players yet</small></div>')+'</div>';
  h+='</div>';
  /* dock: only when a player is picked */
  var pk=S.live&&PL.filter(function(p){return p.id===S.pick})[0];
@@ -14076,6 +14140,7 @@ async function xdResetData(sales){
  ttSet(2,errs.length?('Not completed: '+errs.filter(function(v,i){return errs.indexOf(v)===i}).slice(0,3).join(' | ')):(sales?('Removed '+cnt+' player(s) and restored all purses. You can undo this below.'+rmsg):'All purses restored.'),!!errs.length);
 }
 async function refresh(){try{await loadPL()}catch(e){}draw()}
+window.__xdRefresh=refresh;
 async function init(){
  try{var s=await sb.auth.getSession(),u=s.data&&s.data.session&&s.data.session.user;if(!u)return;
   var a=await sb.from('ffxipl_s12_admins').select('user_id').eq('user_id',u.id).maybeSingle();if(!a.data)return}catch(e){return}
@@ -14629,7 +14694,7 @@ function fzTick(){var rc=RC();if(!fz||!rc)return;var n=R.filter(function(r){retu
 if(RC())RC().refresh=cardTick;
 function tick(){var act=S().current_round||0,tot=all().filter(function(p){return p.team_id}).length;
  R.forEach(function(r){var b=bar.querySelector('[data-v="'+r+'"]'),x=rd(r),s=st(r);b.className=s==='done'?'done':s==='live'?'live':'';
-  var t=s==='done'?'✓ Finished':s==='live'?'● Live '+x.n+'/'+N:x.n?x.n+'/'+N+' decided':'Not started',sm=b.querySelector('small');if(sm.textContent!==t)sm.textContent=t;b.querySelector('u').style.width=Math.min(100,x.n/N*100)+'%'});
+  var sp=x.sold.length+' sold · '+x.uns.length+' unsold',t=s==='done'?'✓ '+sp:s==='live'?'● Live: '+sp:x.n?sp+(x.n<N?' · '+(N-x.n)+' left':''):'Not started',sm=b.querySelector('small');if(sm.textContent!==t)sm.textContent=t;b.querySelector('u').style.width=Math.min(100,x.n/N*100)+'%'});
  var fs=bar.querySelector('.f small'),ft=tot+' sold · tap for all teams';if(fs.textContent!==ft)fs.textContent=ft;
  cardTick();fzTick();if(el.classList.contains('on'))draw(false)}
 setInterval(tick,1000);tick();
@@ -14859,4 +14924,9 @@ var waiting=new WeakSet(),io=new IntersectionObserver(function(es){es.forEach(fu
  if(waiting.has(el))el.animate([{opacity:0,translate:'0 28px'},{opacity:1,translate:'0 0'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})})},{rootMargin:'0px 0px 40px 0px'});
 [].forEach.call(document.querySelectorAll('#content>section,#content>.fa-pane>section,footer'),function(el){if(!el.querySelector(':scope>.rv'))io.observe(el)});
 })();</script>
+<style>html body .xt-p.sold{opacity:1!important;pointer-events:auto!important;flex-wrap:wrap}html body .xt-p.sold>i,html body .xt-p.sold>span{opacity:.55}
+html body .xt-p .xt-undo{flex:1 0 100%;display:block;margin-top:8px;padding:8px;border-radius:9px;background:#d92d20;color:#fff!important;-webkit-text-fill-color:#fff;font:700 12px 'Chakra Petch',sans-serif;font-style:normal;text-align:center;pointer-events:auto;cursor:pointer}</style>
+<style>#lightboxOverlay{z-index:100000!important}</style>
+<style>.un-box{margin-top:12px;border:1px solid rgba(255,138,125,.4);border-radius:14px;padding:12px;color:#fff;font:600 13px 'Chakra Petch',sans-serif}.un-h{color:#ff8a7d;font-size:15px}.un-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:6px}.un-r small{display:block;opacity:.6}.un-r button{border:0;border-radius:9px;padding:9px 12px;background:#ffb800;color:#120d00;font:700 12px 'Chakra Petch',sans-serif}</style>
+<style>button.un-h{width:100%;display:flex;justify-content:space-between;padding:4px 0;background:none;border:0;font:700 15px 'Chakra Petch',sans-serif;cursor:pointer}.un-h i{font-style:normal;transition:transform .2s}.un-box.open .un-h i{transform:rotate(180deg)}.un-box:not(.open) .un-r{display:none}</style>
 </body></html>
