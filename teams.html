@@ -324,7 +324,7 @@ function card(t,i,d){
   var chev='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var clock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   var crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
-  if(rev)bd='<span class="sc-bd sc-dl'+(fc?' new':'')+'" style="--i:'+i+'"><span class="sc-dc"><span class="dn"><i class="cb">'+crown+'</i><b>'+esc(t.captain)+'</b></span><span class="dp">Bought for <b>\u20b9'+Number(t.amount||0).toLocaleString('en-IN')+' Cr</b></span></span></span>';
+  if(rev)bd='<span class="sc-bd sc-dl'+(fc?' new':'')+'" style="--i:'+i+'"><span class="sc-dc"><span class="dn"><i class="cb">'+crown+'</i><b>'+esc(t.captain)+'</b></span><span class="dp">Bought for <b>\u20b9'+(Number(t.amount||0)/10).toLocaleString('en-IN')+' Cr</b></span></span></span>';
   else bd='<span class="sc-bd"><span class="sc-lb">Captain</span><span class="sc-chip">'+clock+'Upcoming</span></span>';
   var pl='';
   if(false){var a=t.players||[];pl='<div class="sc-r"><ul>'+(a.length?a.map(function(p,j){return '<li style="--j:'+j+'"><span>'+esc(p.ign||'-')+'</span><small>'+esc(p.real_name||'')+'</small></li>'}).join(''):'<li class="nil">Players not announced yet</li>')+'</ul></div>'}
@@ -343,10 +343,10 @@ function pull(){
   if(busy)return Promise.resolve();busy=true;setTimeout(function(){busy=false},12000);
   var teams=META.map(function(m){return{id:m[0],name:m[1],color:m[2],logo:LOGOS[m[0]]||m[0].toLowerCase()+'.png'}});
   var jobs=[],all=false,sold=0;
-  if(FA.sb)jobs.push(FA.sb.from('ffxipl_s12_franchise_teams').select('team_id,sold_to_name,sold_amount,status').then(function(r){
-    var c={},n=0;(r.data||[]).forEach(function(x){if(x.status==='sold'){n++;c[String(x.team_id).trim().toUpperCase()]=x}});
+  if(FA.sb)jobs.push(FA.sb.from('ffxipl_s12_teams_final').select('team_id,captain_name,sold_amount').then(function(r){
+    var c={},n=0;(r.data||[]).forEach(function(x){if(x.captain_name){n++;c[String(x.team_id).trim().toUpperCase()]=x}});
     all=n>=META.length;sold=n;
-    teams.forEach(function(t){var x=c[t.id];t.captain=x?String(x.sold_to_name||'').trim():'';t.amount=x?x.sold_amount:0});
+    teams.forEach(function(t){var x=c[t.id];t.captain=x?String(x.captain_name||'').trim():'';t.amount=x?x.sold_amount:0});
   }));
   if(PLAYERS&&FA.sb)jobs.push(FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',12).then(function(r){
     var m={};(r.data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}
@@ -411,7 +411,7 @@ function tvHTML(t){
   var crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
   var clock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   var cap=rev
-    ?'<div class="tv-cd tv-ct sold tv-dl"><div class="tv-l"><p class="tv-bt">Bought <b>'+esc(t.id)+'</b> for</p><b class="tv-pr">\u20b9'+Number(t.amount||0).toLocaleString('en-IN')+'<em> Cr</em></b></div><div class="tv-cr"><span class="tv-lb">Captain</span><span class="tv-cp"><i class="cb">'+crown+'</i><span>'+esc(t.captain)+'</span></span></div></div>'
+    ?'<div class="tv-cd tv-ct sold tv-dl"><div class="tv-l"><p class="tv-bt">Bought <b>'+esc(t.id)+'</b> for</p><b class="tv-pr">\u20b9'+(Number(t.amount||0)/10).toLocaleString('en-IN')+'<em> Cr</em></b></div><div class="tv-cr"><span class="tv-lb">Captain</span><span class="tv-cp"><i class="cb">'+crown+'</i><span>'+esc(t.captain)+'</span></span></div></div>'
     :'<div class="tv-cd tv-ct"><span class="tv-lb">Captain</span><span class="tv-up">'+clock+'Upcoming</span><p>Captain and final price appear here as soon as this franchise is sold.</p></div>';
   var list=pl.length
     ?'<ul class="tv-ls">'+pl.map(function(p,j){return '<li style="--j:'+j+'"><i>'+(j+1)+'</i><b>'+esc(p.ign||'-')+'</b><small>'+esc(p.real_name||'')+'</small></li>'}).join('')+'</ul>'
