@@ -355,7 +355,7 @@ function pull(){
     return FA.sb.from('ffxipl_s12_public_players').select('*').not('team_id','is',null).then(function(p){
       (p.data||[]).forEach(function(x){var id=String(x.team_id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:x.ign,real_name:x.real_name})});return m});
   }).then(function(m){teams.forEach(function(t){t.players=(m[t.id]||[]).map(function(p){return{ign:p.ign,real_name:p.real_name}})})}));
-  return Promise.all(jobs).then(function(){busy=false;var d={all:all,sold:sold,players:PLAYERS,teams:teams},x=JSON.stringify(d);if(x===sig)return;sig=x;paint(d)},function(){busy=false;if(first){var d={all:false,sold:0,players:PLAYERS,teams:teams};sig='';paint(d)}pill(false,'Offline')});
+  return Promise.all(jobs).then(function(){busy=false;teams.forEach(function(t,i){t._i=i});teams.sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0)||a._i-b._i});var d={all:all,sold:sold,players:PLAYERS,teams:teams},x=JSON.stringify(d);if(x===sig)return;sig=x;paint(d)},function(){busy=false;if(first){var d={all:false,sold:0,players:PLAYERS,teams:teams};sig='';paint(d)}pill(false,'Offline')});
 }
 /* pause idle animation for cards that are far off-screen */
 var IO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('xoff',!e.isIntersecting)})},{rootMargin:'200px 0px',threshold:0}):null;
