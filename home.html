@@ -120,10 +120,10 @@ faq:[
 
 <section class="sec dk start" id="start">
 <div class="sbg" id="sbg" aria-hidden="true"><div class="hd"></div></div>
-<div class="sv d" role="heading" aria-level="2"><span>Season 12</span><b>Starts in</b></div>
+<div class="sv d" role="heading" aria-level="2"><span>Season 12</span><b style="font-size:.72em;line-height:1.1">Registrations<br>Open Now</b></div>
 <div class="fc" aria-live="off"><div class="u"><div class="dg" id="fd"></div><small>Days</small></div><div class="u"><div class="dg" id="fh"></div><small>Hours</small></div><div class="u"><div class="dg" id="fm"></div><small>Minutes</small></div><div class="u"><div class="dg" id="fs"></div><small>Seconds</small></div></div>
 <p class="fn" id="cdnote">Kick-off date will be announced soon.</p>
-<a class="btn" href="registration-center.html">Registration Center</a>
+<a class="btn" href="registration-center.html">Register Now</a>
 </section>
 
 <section class="sec l1 season" id="season"><h2 class="d">Season 12</h2><div class="trk rv"><div class="stages"><div class="ln"></div>
@@ -167,8 +167,7 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.2){if(!bg.c
 function setv(id,v){const el=q(id);while(el.children.length>v.length)el.lastChild.remove();while(el.children.length<v.length)el.appendChild(document.createElement('span'));
 [...el.children].forEach((c,i)=>{if(c.textContent!==v[i]){c.textContent=v[i];c.classList.remove('f');void c.offsetWidth;c.classList.add('f')}})}
 ['fd','fh','fm','fs'].forEach(id=>setv(id,'--'));
-if(COUNTDOWN_TARGET){const tt=new Date(COUNTDOWN_TARGET);q('cdnote').textContent='Group Stage begins soon. Be ready.';
-const u=()=>{const s=Math.max(0,(tt-Date.now())/1e3|0),p=n=>String(n).padStart(2,'0');setv('fd',p(s/86400|0));setv('fh',p(s/3600%24|0));setv('fm',p(s/60%60|0));setv('fs',p(s%60))};u();setInterval(u,1e3)}})();
+q('cdnote').textContent='Registrations have started.';['fd','fh','fm','fs'].forEach(i=>setv(i,'00'));})();
 /* Captain sync */
 addEventListener('load',()=>(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=sync;document.head.appendChild(s)},{timeout:3000}));
 function sync(){if(!window.supabase)return;
