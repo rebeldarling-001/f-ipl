@@ -3636,6 +3636,30 @@ el.addEventListener('click',function(){n++;clearTimeout(t);t=setTimeout(function
   var id=setInterval(paint,500);paint();
 })();
 </script>
+<!-- FAKE CRASH GAG (visual only; delete this whole block to remove) -->
+<div id="xfGag" aria-live="polite" style="display:none;position:fixed;inset:0;z-index:190;background:#000;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:700 16px 'Space Mono',monospace"></div>
+<script>
+(function(){
+  var el=document.getElementById('xfGag'),c=window.XIPL_CFG||{};
+  var open=c.TEST_SECONDS!=null?Date.now()+c.TEST_SECONDS*1000:Date.parse(String(c.GIFT_OPENS_AT||'2026-12-22 00:12').trim().replace(' ','T')+':00'+(c.TZ||'+05:30'));
+  function busy(){
+    var h=document.getElementById('howReg');
+    return document.hidden||(h&&h.style.display!=='none')||[].some.call(document.querySelectorAll('video'),function(v){return !v.paused&&!v.muted;});
+  }
+  function run(){
+    var gate=document.getElementById('surpriseGate');
+    if(!gate||open-Date.now()<180000)return;
+    try{if(sessionStorage.getItem('xfGag'))return;}catch(e){}
+    if(busy()){setTimeout(run,10000);return;}
+    try{sessionStorage.setItem('xfGag','1');}catch(e){}
+    el.style.display='flex';
+    el.innerHTML='<div style="font-size:42px">💥</div><div style="color:#ff4d4d;font-size:22px">SERVER CRASHED!</div><div>Too many players waiting…</div>';
+    setTimeout(function(){el.innerHTML='<div style="font-size:42px">😂</div><div style="color:#f7c440;font-size:22px">JUST KIDDING!</div><div>Server is fine. Your patience is not.</div>';},3000);
+    setTimeout(function(){el.style.display='none';},5500);
+  }
+  setTimeout(run,20000);
+})();
+</script>
 </body>
 
 </html>
