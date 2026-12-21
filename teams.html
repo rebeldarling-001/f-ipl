@@ -379,8 +379,9 @@ FA.checkConnection=function(){return Promise.resolve(true)};
 function teamImg(t){var a={SRH:'3c41a11c',RR:'ba174b92',RCB:'e1ffa943',PBKS:'0425ae6d',KKR:'652ad004',MI:'b09268d9',DC:'9d9a9e5a',CSK:'911fb885'}[t.id];
   var list=[t.id.toLowerCase()+'.png',t.logo,'images/ac-'+a+'.webp'];
   return '<img src="'+esc(list[0])+'" alt="'+esc(t.name)+' logo" data-next="'+esc(list.slice(1).join('|'))+'" data-t="'+esc(t.id)+'" onerror="var n=this.dataset.next.split(\'|\'),u=n.shift();if(u){this.dataset.next=n.join(\'|\');this.src=u}else{this.outerHTML=this.dataset.t}">'}
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tv-row')){e.preventDefault();e.target.click()}});
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('.tv-pf');if(!b)return;
+  var b=e.target.closest&&e.target.closest('.tv-row');if(!b)return;
   var v=b.dataset.ss,u=v;
   if(v&&!/^https?:/i.test(v))u=FA.sb.storage.from('ffxipl-profile-public').getPublicUrl(v).data.publicUrl;
   var o=document.createElement('div');o.className='tv-ss';o.setAttribute('role','dialog');
@@ -423,7 +424,7 @@ function pull(){
     FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',12).eq('is_finalized',true),
     FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',1012)
   ]).then(function(r){
-    var m={},ss={},add=function(id,p){id=String(id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:p.ign,real_name:p.real_name,ss:p.profile_screenshot_path||ss[p.id]||''})};
+    var m={},ss={},add=function(id,p){id=String(id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:p.ign,real_name:p.real_name,ss:p.profile_screenshot_path||ss[p.id]||'',price:Number(p.final_bid_price)||0})};
     (r[0].data||[]).forEach(function(x){ss[x.id]=x.profile_screenshot_path});
     /* sold players show at once; saved squads are the backup */
     (r[0].data||[]).forEach(function(x){if(x.team_id)add(x.team_id,x)});
@@ -500,7 +501,9 @@ function count(){root.querySelectorAll('.sc-stats b').forEach(function(b){var n=
 var TV=null,TVcard=null,TVi=0,TVbusy=false,TX=0,TY=0;
 function cardOf(id){return root.querySelector('.sc-t[data-id="'+id+'"]')}
 function rectClip(c){if(!c)return 'inset(50% 50% 50% 50% round 24px)';var r=c.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;return 'inset('+Math.max(r.top,0)+'px '+Math.max(w-r.right,0)+'px '+Math.max(h-r.bottom,0)+'px '+Math.max(r.left,0)+'px round 24px)'}
-function tvHTML(t){
+function topBuys(){var a=[];((LAST&&LAST.teams)||[]).forEach(function(t){(t.players||[]).forEach(function(p){if(Number(p.price)>0)a.push(p)})});a.sort(function(x,y){return y.price-x.price});return a.slice(0,5)}
+function tagOf(r){return r===1?'\uD83D\uDC51 #1 Top Buy':r===2?'\uD83E\uDD48 #2 Top Buy':r===3?'\uD83E\uDD49 #3 Top Buy':'#'+r+' Top Buy'}
+function tvHTML(t){var TOPB=topBuys();
   var rev=!!t.captain,top=isTop(t),tr=tier(t),pl=PLAYERS?(t.players||[]):[];
   var crown='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
   var clock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
@@ -508,7 +511,7 @@ function tvHTML(t){
     ?'<div class="tv-cd tv-ct sold tv-dl'+(top?' prem':'')+'"><div class="tv-l"><p class="tv-bt">Bought <b>'+esc(t.id)+'</b> for</p><b class="tv-pr">\u20b9'+(Number(t.amount||0)/10).toLocaleString('en-IN')+'<em> Cr</em></b></div><div class="tv-cr"><span class="tv-lb">Captain</span><span class="tv-cp"><i class="cb">'+crown+'</i><span>'+esc(t.captain)+'</span></span></div></div>'
     :'<div class="tv-cd tv-ct"><span class="tv-lb">Captain</span><span class="tv-up">'+clock+'Upcoming</span><p>Captain and final price appear here as soon as this franchise is sold.</p></div>';
   var list=pl.length
-    ?'<ul class="tv-ls">'+pl.map(function(p,j){return '<li style="--j:'+j+'"><button type="button" class="tv-pf" data-ss="'+esc(p.ss||'')+'" aria-label="Show FF ID screenshot of '+esc(p.ign||'player')+'">'+teamImg(t)+'</button><b>'+esc(p.ign||'-')+'</b><small>'+esc(p.real_name||'')+'</small></li>'}).join('')+'</ul>'
+    ?'<ul class="tv-ls">'+pl.map(function(p,j){var r=TOPB.indexOf(p)+1,pr=Number(p.price)||0;return '<li class="tv-row'+(r?' tv-r'+r:'')+'" role="button" tabindex="0" data-ss="'+esc(p.ss||'')+'" style="--j:'+j+'" aria-label="Show FF ID screenshot of '+esc(p.ign||'player')+'"><span class="tv-pf" data-ss="'+esc(p.ss||'')+'">'+teamImg(t)+'</span><span class="tv-nm"><b>'+esc(p.ign||'-')+'</b><small>'+esc(p.real_name||'')+'</small><span class="tv-hint">Tap for profile \u203a</span></span><span class="tv-pc">'+(pr>0?'<em>\u20b9'+pr.toLocaleString('en-IN')+' Cr</em>':'')+(r?'<span class="tv-bdg">'+tagOf(r)+'</span>':'')+'</span></li>'}).join('')+'</ul>'
     :'<div class="tv-nil"><b>Squad to be announced</b><span>Players appear here as soon as they are sold.</span></div>';
   return '<div class="tv-top"><div class="tv-hd"><i class="tv-rays"></i><span class="tv-wm">'+esc(t.id)+'</span><i class="tv-glow"></i><span class="tv-ey tv-ct">Season 12 \u00b7 Franchise</span></div>'
    +'<div class="tv-logo tv-ct">'+teamImg(t)+'</div></div>'
@@ -2194,4 +2197,35 @@ if(w.length&&window.MutationObserver){var mo=new MutationObserver(function(){h.c
 <script id="menu-fix-js">(function(){var e=document.getElementById("dr"),s=document.documentElement;if(!e)return;function r(){var t=document.querySelector("header");if(t){var n=t.getBoundingClientRect().bottom,o=t.querySelector(".tk");if(o&&o.offsetHeight){var i=o.getBoundingClientRect().bottom;i>n&&(n=i)}e.style.setProperty("--dt",Math.max(0,Math.round(n))+"px")}}new MutationObserver(function(){var t=e.classList.contains("open");t&&r(),s.classList.toggle("mo-h",t)}).observe(e,{attributes:!0,attributeFilter:["class"]}),addEventListener("resize",function(){e.classList.contains("open")&&r()})})();</script>
 <style id="smooth-menu">html.mo-h{overflow:visible!important;overscroll-behavior:auto!important}.ov{transition:opacity .22s ease!important;touch-action:none;will-change:opacity}#dr.drawer{transition:transform .32s cubic-bezier(.22,1,.36,1)!important;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:none}#dr .m8{touch-action:pan-y;overscroll-behavior:contain}</style>
 <style id="menu-here">html body #dr .m8 a.on,html body #dr .m8 a.on:hover,html body #dr .m8 a.on:active{background:#ffb800;color:#0b0b10;padding-right:3.2vw}html body #dr .m8 a.on:after{content:"You are here";display:inline-block;margin-left:12px;vertical-align:middle;font:700 clamp(8px,2.5vw,11px)/1 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#0b0b10}</style>
-<style id="tv-ss-css">html body .tv .tv-ls li button.tv-pf{flex:none;width:46px;height:46px;padding:3px;border:1.5px solid var(--c);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}html body .tv .tv-ls li button.tv-pf img{width:100%;height:100%;object-fit:contain}.tv-ss{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000e;color:#fff;text-align:center}.tv-ss img{max-width:100%;max-height:86vh;object-fit:contain}.tv-ss button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff30;color:#fff;font-size:18px}</style><style id="tv-gap-css">html body .tv .tv-ls li{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:16px!important}html body .tv .tv-ls li>b,html body .tv .tv-ls li>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .tv .tv-ls li>small{max-width:36vw}</style></body></html>
+<style id="tv-ss-css">html body .tv .tv-ls li button.tv-pf{flex:none;width:46px;height:46px;padding:3px;border:1.5px solid var(--c);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}html body .tv .tv-ls li button.tv-pf img{width:100%;height:100%;object-fit:contain}.tv-ss{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000e;color:#fff;text-align:center}.tv-ss img{max-width:100%;max-height:86vh;object-fit:contain}.tv-ss button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff30;color:#fff;font-size:18px}</style><style id="tv-gap-css">html body .tv .tv-ls li{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:16px!important}html body .tv .tv-ls li>b,html body .tv .tv-ls li>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .tv .tv-ls li>small{max-width:36vw}</style><style id="tv-row-css">
+/* ---- player rows: light, neutral cards (clearly different from the captain card) ---- */
+html body .tv .tv-ls li.tv-row{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s;grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:12px!important;padding:12px 12px 12px 16px;background:#f5f7fc;border:1px solid rgba(11,18,32,.07);box-shadow:none}
+html body .tv .tv-ls li.tv-row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+html body .tv .tv-ls li.tv-row:active{transform:scale(.98);background:#eceff8}
+html body .tv .tv-ls li.tv-row:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+html body .tv .tv-ls li.tv-r1,html body .tv .tv-ls li.tv-r2,html body .tv .tv-ls li.tv-r3{background:#f5f7fc;border-color:rgba(11,18,32,.07);box-shadow:none}
+html body .tv .tv-ls .tv-pf{flex:none;width:46px;height:46px;padding:3px;border:1.5px solid var(--c);border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:none}
+html body .tv .tv-ls .tv-pf img{width:100%;height:100%;object-fit:contain}
+html body .tv .tv-ls .tv-nm{min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .tv .tv-ls .tv-nm b{font:700 16px 'Chakra Petch',sans-serif;color:#0b1220;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .tv .tv-ls .tv-nm small{text-align:left;max-width:none;font:400 12px 'Exo 2',sans-serif;color:#6b7694;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .tv .tv-ls .tv-hint{display:block;margin-top:3px;font:400 10.5px 'Exo 2',sans-serif;letter-spacing:.04em;color:#a3abc0;white-space:nowrap}
+html body .tv .tv-ls .tv-pc{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none;min-width:0}
+html body .tv .tv-ls .tv-pc em{font:700 16px 'Chakra Petch',monospace;font-style:normal;font-variant-numeric:tabular-nums;color:#0b1220;white-space:nowrap}
+html body .tv .tv-ls .tv-bdg{display:inline-block;font:800 9px/1 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;padding:4px 8px;border-radius:99px;background:#fff;border:1px solid rgba(11,18,32,.15);color:#4a5570}
+html body .tv .tv-ls li.tv-r1 .tv-bdg{background:linear-gradient(180deg,#fbe7a6,#dcae45);border-color:#b08a35;color:#2c1f00}
+html body .tv .tv-ls li.tv-r2 .tv-bdg{background:linear-gradient(180deg,#f4f6fb,#c9cfdc);border-color:#9aa3b8;color:#2a3350}
+html body .tv .tv-ls li.tv-r3 .tv-bdg{background:linear-gradient(180deg,#f6dcc2,#d19a66);border-color:#b57a44;color:#3a2108}
+
+/* ---- captain card: dark, team-coloured "deal" card ---- */
+html body .tv .tv-cd.sold.tv-dl{background:radial-gradient(90% 140% at 100% 0,rgba(var(--rgb),.45),transparent 60%),linear-gradient(155deg,color-mix(in srgb,var(--c) 45%,#0a0d18),#070a14 85%);border:1px solid rgba(242,207,114,.55);box-shadow:0 18px 30px -18px rgba(var(--rgb),.9),0 1px 0 rgba(255,236,170,.25) inset;padding:18px 16px}
+html body .tv .tv-cd.sold.tv-dl:before{height:3px;background:linear-gradient(90deg,#fff2b8,#f2b83a 50%,rgba(var(--rgb),1))}
+html body .tv .tv-cd.sold.tv-dl .tv-bt{color:#b9c0d6;font-size:12px;letter-spacing:.04em}
+html body .tv .tv-cd.sold.tv-dl .tv-bt b{color:#fff}
+html body .tv .tv-cd.sold.tv-dl .tv-lb{color:#f2cf72;font-size:9.5px;letter-spacing:.24em}
+html body .tv .tv-cd.sold.tv-dl .tv-pr{font-size:36px;background:linear-gradient(180deg,#fff7cf,#f2b83a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html body .tv .tv-cd.sold.tv-dl .tv-pr em{color:#f2cf72;-webkit-text-fill-color:#f2cf72}
+html body .tv .tv-cd.sold.tv-dl .tv-cp{background:rgba(255,255,255,.08);border:1px solid rgba(242,207,114,.6);color:#fff;box-shadow:none}
+html body .tv .tv-cd.sold.tv-dl .tv-cp .cb{width:26px;height:26px;background:linear-gradient(145deg,#fff2b8,#e0a82e)}
+html body .tv .tv-cd.sold.tv-dl .tv-cp svg{fill:#4a3200;filter:none}
+</style></body></html>
