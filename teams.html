@@ -366,7 +366,7 @@ html.lite #teams .sc-st,html.lite #teams .sc-t.prem.lp .sc-st{opacity:.95;animat
 (function(){
 'use strict';
 /* ====== SWITCH: set to true when your player auction is over. Captains + prices show automatically once all 8 teams are sold. ====== */
-var PLAYERS=false,LAST=null;
+var PLAYERS=true,LAST=null;
 var LOGOS={"SRH": "images/teams-e7278166.webp", "RR": "images/teams-82c07dd1.webp", "RCB": "images/teams-35d128e7.webp", "PBKS": "images/teams-30ba341f.webp", "MI": "images/teams-2bf61882.webp", "KKR": "images/teams-3959fe42.webp", "DC": "images/teams-bcce59dd.webp", "CSK": "images/teams-8eec2f2b.webp"};
 (function(){var keep=window.__lg=[];try{for(var k in LOGOS){var u=LOGOS[k];if(u.indexOf('data:')!==0)continue;var b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(var n=0;n<b.length;n++)a[n]=b.charCodeAt(n);LOGOS[k]=URL.createObjectURL(new Blob([a],{type:'image/webp'}));var im=new Image();im.decoding='async';im.src=LOGOS[k];if(im.decode)im.decode().catch(function(){});keep.push(im)}}catch(e){}})();
 var FA=window.FA,$=FA.$,esc=FA.esc,root=$('sc'),sig='',first=true,wasAll=false,wasPl=false,known={},busy=false,open={};
@@ -376,6 +376,19 @@ function pill(ok,t){var p=$('faLive');if(!p)return;p.className='fa-live-pill '+(
 function tier(t){if(!t.captain)return 0;var a=Number(t.amount)||0;if(a<=0)return 0;var v=[];((LAST&&LAST.teams)||[]).forEach(function(x){var n=Number(x.amount)||0;if(x.captain&&n>0&&v.indexOf(n)<0)v.push(n)});v.sort(function(p,q){return q-p});var i=v.indexOf(a);return i>=0&&i<3?i+1:0}
 function isTop(t){return tier(t)===1}
 FA.checkConnection=function(){return Promise.resolve(true)};
+function teamImg(t){var a={SRH:'3c41a11c',RR:'ba174b92',RCB:'e1ffa943',PBKS:'0425ae6d',KKR:'652ad004',MI:'b09268d9',DC:'9d9a9e5a',CSK:'911fb885'}[t.id];
+  var list=[t.id.toLowerCase()+'.png',t.logo,'images/ac-'+a+'.webp'];
+  return '<img src="'+esc(list[0])+'" alt="'+esc(t.name)+' logo" data-next="'+esc(list.slice(1).join('|'))+'" data-t="'+esc(t.id)+'" onerror="var n=this.dataset.next.split(\'|\'),u=n.shift();if(u){this.dataset.next=n.join(\'|\');this.src=u}else{this.outerHTML=this.dataset.t}">'}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.tv-pf');if(!b)return;
+  var v=b.dataset.ss,u=v;
+  if(v&&!/^https?:/i.test(v))u=FA.sb.storage.from('ffxipl-profile-public').getPublicUrl(v).data.publicUrl;
+  var o=document.createElement('div');o.className='tv-ss';o.setAttribute('role','dialog');
+  o.innerHTML='<button type="button" aria-label="Close">\u2715</button>'+(u?'<img alt="FF ID screenshot">':'<p>No ID screenshot uploaded for this player.</p>');
+  if(u){var im=o.querySelector('img');im.onerror=function(){im.outerHTML='<p>Screenshot could not be loaded.</p>'};im.src=u}
+  var off=function(){o.remove();window.removeEventListener('popstate',off)};
+  o.addEventListener('click',off);window.addEventListener('popstate',off);document.body.appendChild(o);
+});
 function card(t,i,d){
   var rgb=FA.hexToRgb(t.color),tap=true,fc=d.newIds&&d.newIds[t.id],rev=!!t.captain,top=isTop(t),tr=tier(t),bd;
   var chev='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -405,14 +418,26 @@ function pull(){
     all=n>=META.length;sold=n;
     teams.forEach(function(t){var x=c[t.id];t.captain=x?String(x.captain_name||'').trim():'';t.amount=x?x.sold_amount:0});
   }));
-  if(PLAYERS&&FA.sb)jobs.push(FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',12).then(function(r){
-    var m={};(r.data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}
-      if(Array.isArray(a)&&a.length)m[String(x.team_id).trim().toUpperCase()]=a});
-    if(Object.keys(m).length)return m;
-    return FA.sb.from('ffxipl_s12_public_players').select('*').not('team_id','is',null).then(function(p){
-      (p.data||[]).forEach(function(x){var id=String(x.team_id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:x.ign,real_name:x.real_name})});return m});
-  }).then(function(m){teams.forEach(function(t){t.players=(m[t.id]||[]).map(function(p){return{ign:p.ign,real_name:p.real_name}})})}));
-  return Promise.all(jobs).then(function(){busy=false;teams.forEach(function(t,i){t._i=i});teams.sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0)||a._i-b._i});var d={all:all,sold:sold,players:PLAYERS,teams:teams},x=JSON.stringify(d);if(x===sig)return;sig=x;paint(d)},function(){busy=false;if(first){var d={all:false,sold:0,players:PLAYERS,teams:teams};sig='';paint(d)}pill(false,'Offline')});
+  if(PLAYERS&&FA.sb)jobs.push(Promise.all([
+    FA.sb.from('ffxipl_s12_public_players').select('*'),
+    FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',12).eq('is_finalized',true),
+    FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',1012)
+  ]).then(function(r){
+    var m={},ss={},add=function(id,p){id=String(id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:p.ign,real_name:p.real_name,ss:p.profile_screenshot_path||ss[p.id]||''})};
+    (r[0].data||[]).forEach(function(x){ss[x.id]=x.profile_screenshot_path});
+    /* sold players show at once; saved squads are the backup */
+    (r[0].data||[]).forEach(function(x){if(x.team_id)add(x.team_id,x)});
+    if(!Object.keys(m).length)(r[1].data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}
+      if(Array.isArray(a))a.forEach(function(p){add(x.team_id,p)})});
+    /* nothing new yet (reset or network error): keep the last squads on this device */
+    /* locked final squads win over everything, even after a reset */
+    var lk={},keep=m;m=lk;(r[2].data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}
+      if(Array.isArray(a))a.forEach(function(p){add(x.team_id,p)})});
+    var locked=Object.keys(lk).length;if(!locked)m=keep;
+    var undone=!locked&&!r[0].error&&(r[1].data||[]).length&&!(r[0].data||[]).some(function(x){return x.team_id})&&(r[1].data||[]).every(function(x){return String(x.players_json||'[]').length<3});
+    try{if(undone||Object.keys(m).length)localStorage.setItem('xipl_s12_squads',JSON.stringify(m));else m=JSON.parse(localStorage.getItem('xipl_s12_squads'))||{}}catch(e){}
+    teams.forEach(function(t){t.players=m[t.id]||[]})}));
+  return Promise.all(jobs).then(function(){busy=false;teams.forEach(function(t,i){t._i=i});teams.sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0)||a._i-b._i});var d={all:all,sold:sold,players:PLAYERS,teams:teams},x=JSON.stringify(d);if(x===sig)return;sig=x;paint(d);if(TV)fill()},function(){busy=false;if(first){var d={all:false,sold:0,players:PLAYERS,teams:teams};sig='';paint(d)}pill(false,'Offline')});
 }
 /* pause idle animation for cards that are far off-screen */
 var IO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('xoff',!e.isIntersecting)})},{rootMargin:'200px 0px',threshold:0}):null;
@@ -483,10 +508,10 @@ function tvHTML(t){
     ?'<div class="tv-cd tv-ct sold tv-dl'+(top?' prem':'')+'"><div class="tv-l"><p class="tv-bt">Bought <b>'+esc(t.id)+'</b> for</p><b class="tv-pr">\u20b9'+(Number(t.amount||0)/10).toLocaleString('en-IN')+'<em> Cr</em></b></div><div class="tv-cr"><span class="tv-lb">Captain</span><span class="tv-cp"><i class="cb">'+crown+'</i><span>'+esc(t.captain)+'</span></span></div></div>'
     :'<div class="tv-cd tv-ct"><span class="tv-lb">Captain</span><span class="tv-up">'+clock+'Upcoming</span><p>Captain and final price appear here as soon as this franchise is sold.</p></div>';
   var list=pl.length
-    ?'<ul class="tv-ls">'+pl.map(function(p,j){return '<li style="--j:'+j+'"><i>'+(j+1)+'</i><b>'+esc(p.ign||'-')+'</b><small>'+esc(p.real_name||'')+'</small></li>'}).join('')+'</ul>'
-    :'<div class="tv-nil"><b>Squad to be announced</b><span>Players appear here once the player auction is over.</span></div>';
+    ?'<ul class="tv-ls">'+pl.map(function(p,j){return '<li style="--j:'+j+'"><button type="button" class="tv-pf" data-ss="'+esc(p.ss||'')+'" aria-label="Show FF ID screenshot of '+esc(p.ign||'player')+'">'+teamImg(t)+'</button><b>'+esc(p.ign||'-')+'</b><small>'+esc(p.real_name||'')+'</small></li>'}).join('')+'</ul>'
+    :'<div class="tv-nil"><b>Squad to be announced</b><span>Players appear here as soon as they are sold.</span></div>';
   return '<div class="tv-top"><div class="tv-hd"><i class="tv-rays"></i><span class="tv-wm">'+esc(t.id)+'</span><i class="tv-glow"></i><span class="tv-ey tv-ct">Season 12 \u00b7 Franchise</span></div>'
-   +'<div class="tv-logo tv-ct"><img src="'+esc(t.logo)+'" alt="'+esc(t.name)+' logo" decoding="async" onerror="this.outerHTML=\''+esc(t.id)+'\'"></div></div>'
+   +'<div class="tv-logo tv-ct">'+teamImg(t)+'</div></div>'
    +'<div class="tv-bd"><div class="tv-id tv-ct"><div class="tv-code">'+esc(t.id)+'</div><div class="tv-fn">'+esc(t.name)+'</div>'+(top?'<div class="tv-tp">'+crown+'Premium \u00b7 #1 Highest Bid</div><p class="tv-tt">The one to beat \u2014 everyone is chasing this franchise.</p>':(tr?'<div class="tv-tp '+(tr===2?'tv-sv':'tv-bz')+'">'+(tr===2?'\uD83E\uDD48 #2 Highest Bid':'\uD83E\uDD49 #3 Highest Bid')+'</div>':''))+'<div class="tv-orn"><i></i><b></b><i></i></div></div>'
    +'<div class="tv-st tv-ct"><div><b>S12</b><span>Season</span></div><div><b>'+(rev?'Sold':'Open')+'</b><span>Status</span></div><div><b>'+(pl.length?pl.length:'Soon')+'</b><span>Squad</span></div></div>'
    +cap+'<div class="tv-sh tv-ct"><h3>Squad</h3><span>'+(pl.length?pl.length+' players':'Soon')+'</span></div><div class="tv-ct">'+list+'</div></div>';
@@ -2169,4 +2194,4 @@ if(w.length&&window.MutationObserver){var mo=new MutationObserver(function(){h.c
 <script id="menu-fix-js">(function(){var e=document.getElementById("dr"),s=document.documentElement;if(!e)return;function r(){var t=document.querySelector("header");if(t){var n=t.getBoundingClientRect().bottom,o=t.querySelector(".tk");if(o&&o.offsetHeight){var i=o.getBoundingClientRect().bottom;i>n&&(n=i)}e.style.setProperty("--dt",Math.max(0,Math.round(n))+"px")}}new MutationObserver(function(){var t=e.classList.contains("open");t&&r(),s.classList.toggle("mo-h",t)}).observe(e,{attributes:!0,attributeFilter:["class"]}),addEventListener("resize",function(){e.classList.contains("open")&&r()})})();</script>
 <style id="smooth-menu">html.mo-h{overflow:visible!important;overscroll-behavior:auto!important}.ov{transition:opacity .22s ease!important;touch-action:none;will-change:opacity}#dr.drawer{transition:transform .32s cubic-bezier(.22,1,.36,1)!important;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;touch-action:none}#dr .m8{touch-action:pan-y;overscroll-behavior:contain}</style>
 <style id="menu-here">html body #dr .m8 a.on,html body #dr .m8 a.on:hover,html body #dr .m8 a.on:active{background:#ffb800;color:#0b0b10;padding-right:3.2vw}html body #dr .m8 a.on:after{content:"You are here";display:inline-block;margin-left:12px;vertical-align:middle;font:700 clamp(8px,2.5vw,11px)/1 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#0b0b10}</style>
-</body></html>
+<style id="tv-ss-css">html body .tv .tv-ls li button.tv-pf{flex:none;width:46px;height:46px;padding:3px;border:1.5px solid var(--c);border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}html body .tv .tv-ls li button.tv-pf img{width:100%;height:100%;object-fit:contain}.tv-ss{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000e;color:#fff;text-align:center}.tv-ss img{max-width:100%;max-height:86vh;object-fit:contain}.tv-ss button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff30;color:#fff;font-size:18px}</style><style id="tv-gap-css">html body .tv .tv-ls li{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:16px!important}html body .tv .tv-ls li>b,html body .tv .tv-ls li>small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body .tv .tv-ls li>small{max-width:36vw}</style></body></html>
