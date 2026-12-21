@@ -2267,6 +2267,13 @@ window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-22 00:12',TZ:'+05:30',HUNT_HOURS:12,TEST
       }
     }
   
+    
+    /* ===== SIDE TEXT — "Registrations / Will go live" on left and right edges ===== */
+    /* side text lives inside .surprise-box so it is vertically centred on the box; pushed to the screen edges */
+    .side-text{position:absolute;top:50%;pointer-events:none;writing-mode:vertical-rl;display:flex;align-items:center;gap:12px;font-family:'Anton',sans-serif;text-transform:uppercase;white-space:nowrap;font-size:clamp(17px,5vw,26px);letter-spacing:.22em;line-height:1;color:var(--gold-pale);text-shadow:0 0 18px rgba(var(--gold-rgb),.35)}
+    .side-text.left{left:calc(75px - 50vw + 12px);transform:translateY(-50%) rotate(180deg)}
+    .side-text.right{right:calc(75px - 50vw + 12px);transform:translateY(-50%)}
+    .side-text::before,.side-text::after{content:'';flex:none;width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(var(--gold-rgb),.7),transparent)}
     </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script type="application/ld+json">
@@ -2312,6 +2319,8 @@ window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-22 00:12',TZ:'+05:30',HUNT_HOURS:12,TEST
     <div class="surprise-box locked" id="surpriseBox" role="button"
       aria-label="Surprise box, locked until the timer ends">
       <div class="box-glow"></div>
+      <span class="side-text left" aria-hidden="true">Registrations</span>
+      <span class="side-text right" aria-hidden="true">Will Go Live</span>
       <div class="box-lid"><span class="box-lock" id="boxLock">🔒</span></div>
       <div class="box-body"></div>
     </div>
