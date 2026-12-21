@@ -745,7 +745,7 @@ html.overlay-open{overflow:hidden}
 #standings .pi-breakdown-grid{padding:2px 0 14px;gap:5px}
 #standings .pi-mchip{background:#f3f5fa;border-bottom:2px solid #d6dbe8}#standings .pi-mchip.booyah{background:#ffc933;border-bottom-color:#0b1220}
 @media (hover:hover){#standings .tier-group-head:hover .tg-num{opacity:.42}#standings .pi-row-head:hover{background:#fafbfe}}
-@media (min-width:560px){#standings .pi-breakdown-grid{grid-template-columns:repeat(9,1fr)}}
+@media (min-width:560px){#standings .pi-breakdown-grid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){#standings .tier-groups{grid-template-columns:1fr 1fr}}
 @media (max-width:360px){.tg-num{font-size:104px;right:40px}.tg-price b{font-size:24px}#standings .tier-group-info>b{font-size:19px}.tg-slots{max-width:84px}}
 @media (prefers-reduced-motion:reduce){#standings *{transition:none!important}}
@@ -796,12 +796,12 @@ html.overlay-open{overflow:hidden}
 @keyframes piRule{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){#scoring .pi-rules li{animation:piRule .5s cubic-bezier(.2,.7,.2,1) both}#scoring .pi-rules li:nth-child(2){animation-delay:.06s}#scoring .pi-rules li:nth-child(3){animation-delay:.12s}#scoring .pi-rules li:nth-child(4){animation-delay:.18s}#scoring .pi-rules li:nth-child(5){animation-delay:.24s}#scoring .pi-rules li:nth-child(6){animation-delay:.3s}}</style>
 <ol class="pi-rules" aria-label="Play-Ins rules">
-<li><div><strong>3 days, 9 matches</strong><span>Open to all <b>40 approved players</b>.</span></div></li>
-<li><div><strong>Battle Royale mode</strong><span>All <b>9 matches</b> are played in Battle Royale.</span></div></li>
+<li><div><strong>1 day, 3 matches</strong><span>Open to all <b>40 approved players</b>.</span></div></li>
+<li><div><strong>Battle Royale mode</strong><span>All <b>3 matches</b> are played in Battle Royale.</span></div></li>
 <li><div><strong>Room ID &amp; password</strong><span>Posted on this page for every match.</span></div></li>
 <li><div><strong>1 kill = 1 point</strong><span>Booyah adds <b>+3 bonus points</b>.</span></div></li>
 <li><div><strong>Example: 10 points</strong><span>7 kills + a Booyah in one match.</span></div></li>
-<li><div><strong>Auction base price</strong><span>Your 9-match total sets your base bid.</span></div></li>
+<li><div><strong>Auction base price</strong><span>Your 3-match total sets your base bid.</span></div></li>
 </ol>
 <style id="hud-stats">.hud{margin:8px 0 14px;background:linear-gradient(120deg,#071a45 0%,#0f3a8a 45%,#2f86e0 80%,#8fd0ff 100%);border-left:4px solid #ffb800;padding:16px 16px 14px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);font-family:'Chakra Petch',sans-serif;color:#fff}
 .hud-t{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -823,14 +823,14 @@ html.overlay-open{overflow:hidden}
 
 </section>
 <section class="sec l2 pi-hide" id="matches">
-<div class="mx" role="group" aria-label="40 players, 9 matches over 3 days">
-<div class="mx-top"><div class="mx-pl"><b id="statPlayers">40</b></div><div class="mx-tx"><strong>Players enter</strong><span>Squad up for 3 days of Battle Royale</span></div><div class="mx-sum"><b>9</b><span>Matches</span></div></div>
-<div class="mx-lbl"><i></i><span>Pick a day</span><i></i></div>
-<div class="day-tabs mx-days" role="tablist" aria-label="Match days"><button class="day-tab active" data-day="1" role="tab"><i class="dt-lbl">DAY</i><b>1</b><span class="dt-date">Matches 1&ndash;3</span><div class="dt-pips" aria-hidden="true"><u></u><u></u><u></u></div><em class="dt-st">3 matches</em></button><button class="day-tab" data-day="2" role="tab"><i class="dt-lbl">DAY</i><b>2</b><span class="dt-date">Matches 4&ndash;6</span><div class="dt-pips" aria-hidden="true"><u></u><u></u><u></u></div><em class="dt-st">3 matches</em></button><button class="day-tab" data-day="3" role="tab"><i class="dt-lbl">DAY</i><b>3</b><span class="dt-date">Matches 7&ndash;9</span><div class="dt-pips" aria-hidden="true"><u></u><u></u><u></u></div><em class="dt-st">3 matches</em></button></div>
+<div class="mx" role="group" aria-label="40 players, 3 matches in 1 day">
+<div class="mx-top"><div class="mx-pl"><b id="statPlayers">40</b></div><div class="mx-tx"><strong>Players enter</strong><span>Squad up for 1 day of Battle Royale</span></div><div class="mx-sum"><b>3</b><span>Matches</span></div></div>
+<div class="mx-lbl"><i></i><span>Match day</span><i></i></div>
+<div class="day-tabs mx-days" role="tablist" aria-label="Match days"><button class="day-tab active" data-day="1" role="tab"><i class="dt-lbl">DAY</i><b>1</b><span class="dt-date">Matches 1&ndash;3</span><div class="dt-pips" aria-hidden="true"><u></u><u></u><u></u></div><em class="dt-st">3 matches</em></button></div>
 <div class="mx-pts"><div><b>+1</b><span>Per elimination</span></div><div class="g"><b>+3</b><span>Booyah win bonus</span></div></div>
 </div>
 <div class="match-list" id="matchList"><div class="loading-strip">Loading match data&hellip;</div></div></section>
-<section class="sec l1 pi-hide" id="standings"><div class="pi-ban"><h2 class="d">Leaderboard</h2></div><p class="pi-desc">Play-Ins match stats for all 40 players: total points, kills and Booyahs across the 9 matches, grouped into 4 tiers by rank. Tap a player to see their match-by-match breakdown.</p>
+<section class="sec l1 pi-hide" id="standings"><div class="pi-ban"><h2 class="d">Leaderboard</h2></div><p class="pi-desc">Play-Ins match stats for all 40 players: total points, kills and Booyahs across the 3 matches, grouped into 4 tiers by rank. Tap a player to see their match-by-match breakdown.</p>
 <div class="pi-lb-search"><span>&#128269;</span><input type="text" id="pi-search" placeholder="Search by name or IGN&hellip;"></div>
 <div class="tier-groups" id="piLbList"><div class="loading-strip">Loading standings&hellip;</div></div></section>
 </main>
@@ -907,12 +907,6 @@ html.overlay-open{overflow:hidden}
                                 <option value="1">Match 1 (Day 1)</option>
                                 <option value="2">Match 2 (Day 1)</option>
                                 <option value="3">Match 3 (Day 1)</option>
-                                <option value="4">Match 4 (Day 2)</option>
-                                <option value="5">Match 5 (Day 2)</option>
-                                <option value="6">Match 6 (Day 2)</option>
-                                <option value="7">Match 7 (Day 3)</option>
-                                <option value="8">Match 8 (Day 3)</option>
-                                <option value="9">Match 9 (Day 3)</option>
                             </select>
                         </div>
                         <div class="admin-field">
@@ -961,11 +955,11 @@ html.overlay-open{overflow:hidden}
                     <div class="admin-card" style="border-color: rgba(var(--live-rgb), 0.3);">
                         <h4 style="color: var(--live);">🎲 Dev: Fill All Matches With Test Data</h4>
                         <p style="font-size:10.45px; color:var(--ink-dim); margin-top:6px; line-height:1.5;">
-                            Generates random kills + exactly one Booyah winner for every one of the 9 matches,
+                            Generates random kills + exactly one Booyah winner for every one of the 3 matches,
                             for all approved players, and overwrites any results already saved. For testing the
                             standings/tiers/auction flow only — not for real match day.
                         </p>
-                        <button class="admin-save-btn secondary" id="seedAllBtn" style="margin-top:12px; border-color: var(--live); color: var(--live);">Randomly Fill All 9 Matches</button>
+                        <button class="admin-save-btn secondary" id="seedAllBtn" style="margin-top:12px; border-color: var(--live); color: var(--live);">Randomly Fill All 3 Matches</button>
                         <div class="admin-status-msg" id="seedAllMsg"></div>
                     </div>
                 </div>
@@ -976,7 +970,7 @@ html.overlay-open{overflow:hidden}
                         <div class="finalize-glow-bg"><span></span><span></span><span></span></div>
 
                         <h3 class="display fz-reveal" style="animation-delay:.02s; margin-top:10px; font-size:20.9px; color:var(--gold-pale); text-shadow: 0 0 30px rgba(var(--gold-rgb),0.4);">Lock In Tiers</h3>
-                        <p class="fz-reveal" style="animation-delay:.08s;">Every Play-In result feeds the tier gauge below — once all 9 matches are in, you're clear to finalize.</p>
+                        <p class="fz-reveal" style="animation-delay:.08s;">Every Play-In result feeds the tier gauge below — once all 3 matches are in, you're clear to finalize.</p>
 
                         <div class="finalize-progress incomplete" id="finalizeProgress">
                             <div class="finalize-gauge-wrap fz-reveal" style="animation-delay:.14s;">
@@ -993,7 +987,7 @@ html.overlay-open{overflow:hidden}
                                     </svg>
                                     <div class="finalize-gauge-center">
                                         <div class="fg-icon" id="fgIcon">⏳</div>
-                                        <div class="fg-num" id="fgNum">0/9</div>
+                                        <div class="fg-num" id="fgNum">0/3</div>
                                         <div class="fg-sub">Matches In</div>
                                     </div>
                                 </div>
@@ -1659,13 +1653,13 @@ setTimeout(go,7000);
                 if (resErr) throw resErr;
 
                 players = regData || [];
-                matches = matchData || [];
-                results = resData || [];
+                matches = (matchData || []).filter(m => m.match_number <= 3).map(m => ({ ...m, day_number: 1 }));
+                results = (resData || []).filter(r => r.match_number <= 3);
 
                 document.getElementById('statPlayers').textContent = players.length || 0;
 
                 if (!matches.length) {
-                    matchList.innerHTML = '<div class="loading-strip">No Play-In matches configured yet — the admin needs to run the setup SQL to seed the 9 matches.</div>';
+                    matchList.innerHTML = '<div class="loading-strip">No Play-In matches configured yet — the admin needs to run the setup SQL to seed the 3 matches.</div>';
                 } else {
                     renderMatches();
                 }
@@ -1844,7 +1838,7 @@ setTimeout(go,7000);
             const isChampion = rank === 1;
             const medal = rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
             let breakdownHtml = '';
-            for (let m = 1; m <= 9; m++) {
+            for (let m = 1; m <= 3; m++) {
                 const r = results.find(x => x.player_id === p.id && x.match_number === m);
                 const isBooyah = r && r.booyah;
                 const chipClass = isBooyah ? ' booyah' : (!r ? '' : (r.kills === 0 ? ' zero' : ''));
@@ -1930,7 +1924,7 @@ setTimeout(go,7000);
                     });
                 }
                 strip.innerHTML =
-                    `<div><b>${done}<small>/9</small></b><span>Matches</span></div>` +
+                    `<div><b>${done}<small>/3</small></b><span>Matches</span></div>` +
                     `<div><b>${kills}</b><span>Total kills</span></div>` +
                     `<div><b>${by}</b><span>Booyahs</span></div>` +
                     `<div class="lead"><span class="eb">Current leader</span><b>${top && top.totals.points ? escapeHtml(top.player.ign || top.player.real_name || '—') : '—'}</b><span class="lp">${top && top.totals.points ? '<em>' + top.totals.points + '</em> pts · ' + top.totals.kills + ' kills' : 'No results yet'}</span></div>`;
@@ -2042,8 +2036,8 @@ setTimeout(go,7000);
             const matchesWithData = new Set(validResults.map(r => r.match_number)).size;
             const playersWithAnyResult = new Set(validResults.map(r => r.player_id)).size;
             const totalPlayers = players.length;
-            const pct = Math.round((matchesWithData / 9) * 100);
-            const isComplete = matchesWithData >= 9;
+            const pct = Math.round((matchesWithData / 3) * 100);
+            const isComplete = matchesWithData >= 3;
 
             el.className = 'finalize-progress' + (isComplete ? ' complete' : ' incomplete');
 
@@ -2051,11 +2045,11 @@ setTimeout(go,7000);
             const ring = document.getElementById('fgFillRing');
             if (ring) {
                 const circumference = 402.12;
-                const offset = circumference - (Math.min(matchesWithData, 9) / 9) * circumference;
+                const offset = circumference - (Math.min(matchesWithData, 3) / 3) * circumference;
                 ring.style.strokeDashoffset = offset;
             }
             const fgNum = document.getElementById('fgNum');
-            if (fgNum) fgNum.textContent = matchesWithData + '/9';
+            if (fgNum) fgNum.textContent = matchesWithData + '/3';
             const fgIcon = document.getElementById('fgIcon');
             if (fgIcon) fgIcon.textContent = isComplete ? '🔓' : '⏳';
 
@@ -2067,7 +2061,7 @@ setTimeout(go,7000);
             const fpPlayersVal = document.getElementById('fpPlayersVal');
             const fpStatusVal = document.getElementById('fpStatusVal');
             const fpStatusIcon = document.getElementById('fpStatusIcon');
-            if (fpMatchesVal) fpMatchesVal.textContent = matchesWithData + '/9';
+            if (fpMatchesVal) fpMatchesVal.textContent = matchesWithData + '/3';
             if (fpPlayersVal) fpPlayersVal.textContent = playersWithAnyResult + '/' + totalPlayers;
             if (fpStatusVal) fpStatusVal.textContent = isComplete ? 'Ready' : 'Pending';
             if (fpStatusIcon) fpStatusIcon.textContent = isComplete ? '✅' : '⏳';
@@ -2242,7 +2236,7 @@ setTimeout(go,7000);
         function renderAdminMatchSetup() {
             const wrap = document.getElementById('adminMatchSetupList');
             if (!matches.length) {
-                wrap.innerHTML = '<div class="loading-strip" style="padding:14px 0;">No matches found — run the setup SQL to seed the 9 Play-In matches first.</div>';
+                wrap.innerHTML = '<div class="loading-strip" style="padding:14px 0;">No matches found — run the setup SQL to seed the 3 Play-In matches first.</div>';
                 return;
             }
             wrap.innerHTML = '';
@@ -2680,14 +2674,14 @@ setTimeout(go,7000);
             const playersWithAnyResult = new Set(validResults.map(r => r.player_id)).size;
 
             let confirmMsg;
-            if (matchesWithData < 9) {
+            if (matchesWithData < 3) {
                 confirmMsg =
-                    `⚠️ Only ${matchesWithData} of 9 matches have results entered ` +
+                    `⚠️ Only ${matchesWithData} of 3 matches have results entered ` +
                     `(${playersWithAnyResult} of ${players.length} players have at least one result).\n\n` +
                     `Finalizing now will rank players on INCOMPLETE data and write ` +
                     `auction_tier / auction_base_price for all ${players.length} approved players ` +
                     `based on that partial standing.\n\n` +
-                    `This is safe to undo — re-run Finalize later once all 9 matches are in and it ` +
+                    `This is safe to undo — re-run Finalize later once all 3 matches are in and it ` +
                     `will overwrite these values with the correct final ranking.\n\n` +
                     `Finalize anyway with incomplete data?`;
             } else {
@@ -2772,7 +2766,7 @@ setTimeout(go,7000);
             }
 
             const confirmMsg =
-                `This will OVERWRITE results for all 9 matches with random test data ` +
+                `This will OVERWRITE results for all 3 matches with random test data ` +
                 `for all ${players.length} approved players (random kills + exactly one Booyah ` +
                 `winner per match, kept under a realistic per-match kill total).\n\n` +
                 `For testing the standings/tiers/auction flow only. Continue?`;
@@ -2789,8 +2783,8 @@ setTimeout(go,7000);
             let firstError = null;
 
             try {
-                for (let m = 1; m <= 9; m++) {
-                    msgEl.textContent = `Generating Match ${m} of 9…`;
+                for (let m = 1; m <= 3; m++) {
+                    msgEl.textContent = `Generating Match ${m} of 3…`;
 
                     // Spread a random, realistic kill budget across all players —
                     // most get a handful, a few get a lot, several get zero —
@@ -2851,7 +2845,7 @@ setTimeout(go,7000);
 
                 msgEl.textContent = firstError
                     ? `Results generated, but some point syncs failed — ${describeError(firstError, 'sync error')}.`
-                    : `Done ✓ — random results generated for all 9 matches, ${players.length} players each.`;
+                    : `Done ✓ — random results generated for all 3 matches, ${players.length} players each.`;
                 msgEl.className = firstError ? 'admin-status-msg warn' : 'admin-status-msg ok';
             } catch (err) {
                 console.error(err);
@@ -3691,7 +3685,7 @@ main #standings .pi-mchip{padding:7px 4px 6px}
 main #standings .pi-mchip b{font-size:15px}
 main #standings .pi-mchip.booyah{box-shadow:0 0 0 1px #0b1220 inset}
 @media (min-width:420px){main #standings .pi-breakdown-grid{grid-template-columns:repeat(5,1fr)}}
-@media (min-width:640px){main #standings .pi-breakdown-grid{grid-template-columns:repeat(9,1fr)}main #standings .pi-lb-stats{grid-template-columns:repeat(4,1fr)}main #standings .pi-lb-stats .lead{grid-column:auto}}
+@media (min-width:640px){main #standings .pi-breakdown-grid{grid-template-columns:repeat(3,1fr)}main #standings .pi-lb-stats{grid-template-columns:repeat(4,1fr)}main #standings .pi-lb-stats .lead{grid-column:auto}}
 @media (max-width:370px){main #standings .tg-num{font-size:84px}main #standings .tier-group-info>b{font-size:25px}main #standings .tg-price b{font-size:25px}}
 @media (hover:hover){main #standings .pi-row-head:hover .pi-id b{color:#8a5a00}}
 @media (prefers-reduced-motion:reduce){main #standings .pi-bar u{animation:none}}
@@ -3985,4 +3979,4 @@ img,svg{max-width:100%}
 }
 
 </style>
-</body></html>
+<style>#matches .mx .day-tabs{grid-template-columns:1fr}</style></body></html>
