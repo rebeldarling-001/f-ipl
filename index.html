@@ -2868,7 +2868,7 @@ window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-22 00:12',TZ:'+05:30',HUNT_HOURS:12,TEST
       // main countdown already finished — skip the puzzle entirely, scroll stays unlocked
       puzzleGate.remove();
     } else {
-      document.body.style.overflow = 'hidden'; // lock scroll until solved
+      /* no overflow lock — it blocks pull-to-refresh on mobile; the full-screen gates cover the page instead */
 
       function shuffled(arr) {
         const a = arr.slice();
@@ -2932,6 +2932,7 @@ window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-22 00:12',TZ:'+05:30',HUNT_HOURS:12,TEST
             puzzleGate.classList.add('solved');
             document.body.classList.add('revealed');
             document.body.style.overflow = '';
+      window.scrollTo(0, 0);
             audioStarted = true;
             ensureAudio();
             startAmbient();
