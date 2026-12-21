@@ -16,7 +16,7 @@
    TZ            : time zone of that time (India = +05:30)
    HUNT_HOURS    : length of the website-live countdown, starts the moment the box unlocks
    TEST_SECONDS  : number of seconds to test the flow from page load; null for the real launch */
-window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-21 19:20',TZ:'+05:30',HUNT_HOURS:12,TEST_SECONDS:null};
+window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-22 00:12',TZ:'+05:30',HUNT_HOURS:12,TEST_SECONDS:null};
 </script>
   <meta name="description"
   content="FREEFIREXIPL Battle Up — the official FREEFIREXIPL tournament website. Battle up, follow tournaments, teams, players, schedules, leaderboards and registration.">
@@ -2529,7 +2529,7 @@ window.XIPL_CFG={GIFT_OPENS_AT:'2026-12-21 19:20',TZ:'+05:30',HUNT_HOURS:12,TEST
        it starts at HUNT_START, runs HUNT_HOURS hours, and every hunter who opens the
        vault (counted live from Supabase) pulls the end time 1 hour earlier. */
     const CFG = window.XIPL_CFG || {};
-    const GIFT_OPENS_AT = CFG.GIFT_OPENS_AT || '2026-12-21 19:20';
+    const GIFT_OPENS_AT = CFG.GIFT_OPENS_AT || '2026-12-22 00:12';
     const GIFT_TEST_SECONDS = (CFG.TEST_SECONDS === undefined) ? null : CFG.TEST_SECONDS;
     const GIFT_OPENS_MS = GIFT_TEST_SECONDS !== null
       ? Date.now() + GIFT_TEST_SECONDS * 1000
