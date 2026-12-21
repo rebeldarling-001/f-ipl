@@ -1842,7 +1842,7 @@ setTimeout(go,7000);
                 const r = results.find(x => x.player_id === p.id && x.match_number === m);
                 const isBooyah = r && r.booyah;
                 const chipClass = isBooyah ? ' booyah' : (!r ? '' : (r.kills === 0 ? ' zero' : ''));
-                const chipVal = r ? (r.kills + 'K' + (isBooyah ? ' ★' : '')) : '—';
+                const chipVal = r ? (r.kills + (r.kills === 1 ? ' kill' : ' kills') + (isBooyah ? ' ★' : '')) : '—';
                 breakdownHtml += `<div class="pi-mchip${chipClass}"><span>M${m}</span><b>${chipVal}</b></div>`;
             }
 
