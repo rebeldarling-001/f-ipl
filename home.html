@@ -47,7 +47,7 @@ faq:[
 <img class="s" decoding="async" alt="" style="object-position:50% 10%" fetchpriority="low" src="images/hero-11.webp">
 <img class="s" decoding="async" alt="" style="object-position:50% 10%" fetchpriority="low" src="images/hero-12.webp">
 <div class="hd"></div></div>
-<div class="lg big"><img src="images/i-3684c31f.webp" alt="Free Fire"><img class="xi" src="images/i-96e16f1f.webp" alt="XPL"></div>
+<div class="lg big"><img src="images/i-3684c31f.webp" alt="Free Fire"></div>
 <p class="tl"><span>Season 12</span> <em>Registrations open</em></p>
 <div><a class="btn" href="registration-center.html">Register now</a></div>
 </div>
@@ -2055,9 +2055,6 @@ function body(box){
   box.appendChild(el('span','spn-m',S.message));
   return a;
 }
-/* section under the top banner */
-var hero=D.querySelector('.hero');
-if(hero){var sec=el('section','spn-sec');sec.id='sponsor';body(sec);var sx=el('button','spn-x','×');sx.type='button';sx.setAttribute('aria-label','Close sponsor section');sx.onclick=function(){sec.remove()};sec.appendChild(sx);hero.parentNode.insertBefore(sec,hero.nextSibling)}
 /* popup on every open */
 var pop=el('div','spn-pop'),card=el('div','spn-card');
 pop.setAttribute('role','dialog');pop.setAttribute('aria-modal','true');pop.setAttribute('aria-label','Sponsor announcement');
