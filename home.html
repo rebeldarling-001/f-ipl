@@ -1999,11 +1999,13 @@ if(w.length&&window.MutationObserver){var mo=new MutationObserver(function(){h.c
 <style id="menu-here">html body #dr .m8 a.on,html body #dr .m8 a.on:hover,html body #dr .m8 a.on:active{background:#ffb800;color:#0b0b10;padding-right:3.2vw}html body #dr .m8 a.on:after{content:"You are here";display:inline-block;margin-left:12px;vertical-align:middle;font:700 clamp(8px,2.5vw,11px)/1 'Chakra Petch',sans-serif;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#0b0b10}</style>
 <!-- ===================== SPONSOR ANNOUNCEMENT ===================== -->
 <script>
-/* ★ EDIT ONLY THESE LINES ★   (amount:'' hides the popup and the section) */
+/* ★ EDIT ONLY THESE LINES ★   To add a sponsor, add one more { } line. list:[] hides everything. */
 window.SPONSOR = {
-  name:    'Chandu (Mouli)',
-  amount:  '300',                        /* numbers only, e.g. '2500' */
-  base:    1100,                          /* prize pool before this sponsor */
+  list: [
+    {name:'Chandu (Mouli)', amount:300},
+    {name:'Harsha Naradasu', amount:100}
+  ],
+  base:    1100,                          /* prize pool before sponsors */
   line:    'New Season 12 prize pool',
   message: 'Thank you for backing FREEFIREXPL!'
 };
@@ -2019,6 +2021,10 @@ window.SPONSOR = {
 .spn-l{display:block;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#d8d8de}
 .spn-s{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:8px 0 16px;font:700 22px 'Chakra Petch',sans-serif;color:#b9b9c2}
 .spn-s b{padding:4px 12px;background:#1f7d0c;color:#fff}
+.spn-row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:320px;margin:10px auto 0;padding:10px 14px;border:1px solid rgba(255,184,0,.4);background:rgba(255,184,0,.08);text-align:left}
+.spn-row .spn-n{margin:0;font-size:19px;min-width:0}
+.spn-row b{font:700 22px 'Chakra Petch',sans-serif;color:#ffc533}
+.spn-row+.spn-s{margin-top:16px}
 .spn-m{display:block;margin-top:16px;font-size:15px;color:#fff}
 .spn-ok{display:block;width:100%;margin-top:22px;padding:15px;border:0;cursor:pointer;background:linear-gradient(180deg,#ffe089,#ffb800 55%,#e89a00);color:#140d00;font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.2em;text-transform:uppercase}
 .spn-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#ffb800;font-size:28px;cursor:pointer;z-index:2}
@@ -2031,21 +2037,21 @@ window.SPONSOR = {
 <script>
 (function(){
 var S=window.SPONSOR||{},D=document;
-if(!S.amount)return;
-var num=/^[\d,]+$/.test(S.amount)?+String(S.amount).replace(/,/g,''):0;
+var L=S.list||[];
+if(!L.length)return;
+var num=L.reduce(function(t,x){return t+(+x.amount||0)},0);
 var money=function(v){return '₹'+v.toLocaleString('en-IN')};
-var base=+S.base||0,total=base+num;
-var full=num?money(total):money(base)+' + ₹'+S.amount;
+var base=+S.base||0,total=base+num,full=money(total);
 function el(tag,cls,text){var e=D.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
 function body(box){
-  box.appendChild(el('span','spn-k','Official sponsor'));
-  box.appendChild(el('span','spn-n',S.name));
+  box.appendChild(el('span','spn-k',L.length>1?'Official sponsors':'Official sponsor'));
+  L.forEach(function(x){var row=el('span','spn-row');row.appendChild(el('span','spn-n',x.name));row.appendChild(el('b','',money(+x.amount||0)));box.appendChild(row)});
   var sum=el('span','spn-s');
   sum.appendChild(el('span','',money(base)));
-  sum.appendChild(el('b','','+ '+(num?money(num):'₹'+S.amount)));
+  sum.appendChild(el('b','','+ '+money(num)));
   box.appendChild(sum);
   box.appendChild(el('span','spn-l',S.line));
-  var a=el('span','spn-a',num?full:'₹ ???');box.appendChild(a);
+  var a=el('span','spn-a',full);box.appendChild(a);
   box.appendChild(el('span','spn-m',S.message));
   return a;
 }
@@ -2067,7 +2073,6 @@ function open(){
   pop.classList.add('on');
   var cols=['#ffb800','#fff1a8','#f7931e','#3fae1a','#fff'];
   for(var i=0;i<36;i++){var c=el('i','spn-c');c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=Math.random()*.9+'s';card.appendChild(c);setTimeout(c.remove.bind(c),4000)}
-  if(!num)return;
   var t0=null;
   requestAnimationFrame(function step(t){t0=t0||t;var p=Math.min(1,(t-t0)/1400);amt.textContent=money(Math.round(base+num*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step)});
 }
