@@ -424,8 +424,10 @@ function pull(){
     FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',12).eq('is_finalized',true),
     FA.sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',1012)
   ]).then(function(r){
-    var m={},ss={},add=function(id,p){id=String(id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:p.ign,real_name:p.real_name,ss:p.profile_screenshot_path||ss[p.id]||'',price:Number(p.final_bid_price)||0})};
+    var m={},ss={},pm={},add=function(id,p){id=String(id).trim().toUpperCase();(m[id]=m[id]||[]).push({ign:p.ign,real_name:p.real_name,ss:p.profile_screenshot_path||ss[p.id]||'',price:Number(p.final_bid_price||p.price||pm[p.id])||0})};
     (r[0].data||[]).forEach(function(x){ss[x.id]=x.profile_screenshot_path});
+    (r[1].data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}if(Array.isArray(a))a.forEach(function(p){if(p.price)pm[p.id]=p.price})});
+    (r[0].data||[]).forEach(function(x){if(x.final_bid_price)pm[x.id]=x.final_bid_price});
     /* sold players show at once; saved squads are the backup */
     (r[0].data||[]).forEach(function(x){if(x.team_id)add(x.team_id,x)});
     if(!Object.keys(m).length)(r[1].data||[]).forEach(function(x){var a=x.players_json;try{if(typeof a==='string')a=JSON.parse(a)}catch(e){a=[]}
