@@ -2024,7 +2024,8 @@ window.SPONSOR = {
 .spn-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:#ffb800;font-size:28px;cursor:pointer;z-index:2}
 .spn-c{position:absolute;top:-12px;width:7px;height:12px;pointer-events:none;animation:spnf 2.8s linear forwards}
 @keyframes spnf{to{transform:translateY(560px) rotate(620deg);opacity:0}}
-.spn-sec{background:radial-gradient(100% 90% at 50% 0,#33250a,#0b0b0d 75%);color:#fff;text-align:center;padding:42px 6vw 48px;border-top:3px solid #ffb800;border-bottom:3px solid #ffb800;font-family:'Exo 2',system-ui,sans-serif}
+.spn-sec .spn-x{top:12px;right:12px;border:1px solid #ffb800;border-radius:50%;line-height:1}
+.spn-sec{position:relative;background:radial-gradient(100% 90% at 50% 0,#33250a,#0b0b0d 75%);color:#fff;text-align:center;padding:42px 6vw 48px;border-top:3px solid #ffb800;border-bottom:3px solid #ffb800;font-family:'Exo 2',system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.spn-c{display:none}.spn-pop,.spn-card{transition:none}}
 </style>
 <script>
@@ -2050,7 +2051,7 @@ function body(box){
 }
 /* section under the top banner */
 var hero=D.querySelector('.hero');
-if(hero){var sec=el('section','spn-sec');sec.id='sponsor';body(sec);hero.parentNode.insertBefore(sec,hero.nextSibling)}
+if(hero){var sec=el('section','spn-sec');sec.id='sponsor';body(sec);var sx=el('button','spn-x','×');sx.type='button';sx.setAttribute('aria-label','Close sponsor section');sx.onclick=function(){sec.remove()};sec.appendChild(sx);hero.parentNode.insertBefore(sec,hero.nextSibling)}
 /* popup on every open */
 var pop=el('div','spn-pop'),card=el('div','spn-card');
 pop.setAttribute('role','dialog');pop.setAttribute('aria-modal','true');pop.setAttribute('aria-label','Sponsor announcement');
