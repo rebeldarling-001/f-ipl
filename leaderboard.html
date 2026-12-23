@@ -1215,17 +1215,40 @@ async function loadMatchStats(){
 // ═══════════════════════════════════════════
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadLeaderboard(); });
 
+// Same squad source as the schedule page: locked squads (season 1012), else sold players.
+async function withScheduleSquads(rows){
+  try{
+    const lr=await sb.from('ffxipl_s12_season_rosters').select('team_id,players_json').eq('season',1012);
+    let m={};
+    (lr.data||[]).forEach(x=>{try{const a=JSON.parse(x.players_json||'[]');if(a.length)m[String(x.team_id).trim().toUpperCase()]=a;}catch(e){}});
+    if(!Object.keys(m).length){
+      const pp=await sb.from('ffxipl_s12_public_players').select('*').not('team_id','is',null);
+      (pp.data||[]).forEach(p=>{const k=String(p.team_id).trim().toUpperCase();(m[k]=m[k]||[]).push({ign:p.ign||p.real_name,real_name:p.real_name});});
+    }
+    if(!Object.keys(m).length) return rows;
+    const key=p=>String(p.ign||'').trim().toLowerCase();
+    return Object.keys(TEAM_META).map(k=>{
+      const row=rows.find(r=>String(r.team_id).toUpperCase()===k)||{};
+      let old=[];try{old=JSON.parse(row.players_json||'[]');}catch(e){}
+      const list=(m[k]||[]).map(p=>old.find(o=>key(o)===key(p))||p);
+      return {team_id:k,captain_name:row.captain_name,players_json:JSON.stringify(list)};
+    });
+  }catch(e){return rows;}
+}
+
 async function loadLeaderboard(){
   await loadLiveCaptains();
   const stats=await loadMatchStats();
   // Fetch all team rosters
-  const {data,error}=await sb
+  let {data,error}=await sb
     .from('ffxipl_s12_season_rosters')
     .select('team_id,players_json,captain_name')
     .eq('season',12)
     .eq('is_finalized',true);
 
   Object.keys(TEAM_META).forEach(t=>{ if(!(t in teamsRosters)) teamsRosters[t]=[]; });
+
+  if(!error) data=await withScheduleSquads(data||[]);
 
   if(error||!data||data.length===0){
     $('emptyState').style.display='block';
