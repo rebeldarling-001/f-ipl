@@ -1024,6 +1024,20 @@ html header .tk,html .tk{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(
 <label class="fl">Screenshot / Profile URL <em>(optional)</em></label><input class="fi" id="apPhotoUrl" type="text" placeholder="https://...">
 <label class="fl">Kills · Matches · MVPs</label><div class="fr3"><input class="fi" id="apKills" type="number" min="0" placeholder="0"><input class="fi" id="apMatches" type="number" min="0" placeholder="0"><input class="fi" id="apMvps" type="number" min="0" placeholder="0"></div>
 <div class="fa"><button class="btnx o" id="apCancel">Cancel</button><button class="btnx" id="apSave">Add Player</button></div></div></div>
+<style id="team-cards">
+#heroWrap .pc3,#heroWrap .pc3.p1,#heroWrap .tr2{background:#f5f7fc!important;color:#0b1220!important;border:1px solid rgba(11,18,32,.07)!important;border-left:4px solid var(--tc)!important;border-radius:14px;cursor:pointer;transition:transform .15s}
+#heroWrap .pc3:active,#heroWrap .tr2:active{transform:scale(.98)}
+#heroWrap .tr2{padding:12px 12px 12px 10px;margin-bottom:8px}
+#heroWrap .pc3 .nm,#heroWrap .pc3 .kk,#heroWrap .tr2 .in b,#heroWrap .tr2 .kr b{color:#0b1220!important}
+#heroWrap .pc3 .tm,#heroWrap .pc3 small,#heroWrap .pc3 .mm,#heroWrap .tr2 em,#heroWrap .tr2 .in span,#heroWrap .tr2 .kr small{color:#6b7694!important}
+#heroWrap .bd{box-sizing:border-box;padding:3px!important;border:1.5px solid var(--tc)!important;border-radius:50%!important;background:#fff!important;box-shadow:none!important;display:grid;place-items:center;overflow:hidden!important}
+#heroWrap .bd::before,#heroWrap .bd::after{display:none!important}
+#heroWrap .bd img{width:100%!important;height:100%!important;padding:0!important;background:none!important;object-fit:contain}
+#heroWrap .bd.ok b,#heroWrap .camb{display:none!important}
+#heroWrap .tr2 .bd{width:46px!important;height:46px!important}
+#heroWrap .nm::after,#heroWrap .tr2 .in::after{content:"Tap for profile ›";display:block;margin-top:3px;font:400 10.5px 'Exo 2',sans-serif;letter-spacing:.04em;text-transform:none;color:#a3abc0}
+#heroWrap .pc3 .nm::after{font-size:9px}
+</style>
 <div class="lbx" id="plLightbox"><img id="plLbImg" alt=""><button aria-label="Close">✕</button></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -1032,6 +1046,7 @@ html header .tk,html .tk{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(
 const $=id=>document.getElementById(id);
 function showToast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
 function openSheet(id){$(id).classList.add('show')}function closeSheet(id){$(id).classList.remove('show')}
+document.addEventListener('click',e=>{const c=e.target.closest('#heroWrap [data-ss]');if(!c||e.target.closest('.edb'))return;c.dataset.ss?openPlLightbox(c.dataset.ss):showToast('No screenshot added for this player yet')});
 function openPlLightbox(src){$('plLbImg').src=src;$('plLightbox').classList.add('show')}
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('sbg2'))e.target.classList.remove('show');if(e.target.id=='plLightbox'||e.target.closest('#plLightbox button'))$('plLightbox').classList.remove('show')});
 /* section tabs: <button data-sec="id"> in #stb shows <section id="id"> */
@@ -1053,16 +1068,16 @@ revealEls(document.body);
 
 function vm(p){var kills=parseInt(p.kills_total)||0,mp=parseInt(p.matches_played)||0,mvps=parseInt(p.mvp_count)||0;
 return{p:p,ign:(p.isCaptain?'👑 ':'')+esc(p.ign||p.real_name),real:esc(p.real_name||''),tid:esc(p.teamId),tname:esc(((p.teamMeta&&p.teamMeta.name)||'').split(' ').slice(0,2).join(' ')),
-col:(p.teamMeta&&p.teamMeta.color)||'#888',kills:kills,mp:mp,mvps:mvps,kpm:mp>0?(kills/mp).toFixed(1):'—',ss:p.profile_url||p.ss_url||p.screenshot_url||'',
+col:(p.teamMeta&&p.teamMeta.color)||'#888',kills:kills,mp:mp,mvps:mvps,kpm:mp>0?(kills/mp).toFixed(1):'—',ss:SHOTS['id:'+p.id]||SHOTS[String(p.ign||'').trim().toLowerCase()]||p.profile_url||p.ss_url||p.screenshot_url||'',
 logo:(TEAM_META[p.teamId]||{}).logo||'',idx:p.rosterIdx}}
 function bdg(v,cls){return '<span class="bd '+(cls||'')+'" style="--tc:'+v.col+'"><b>'+v.tid+'</b>'+(v.logo?'<img src="'+esc(v.logo)+'" alt="" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+(v.ss?'<s class="camb" onclick="event.stopPropagation();openPlLightbox(\''+esc(v.ss)+'\')">📷</s>':'')+'</span>'}
 function editBtn(v){return isAdmin?'<button class="edb" onclick="event.stopPropagation();openEditPlayer(\''+esc(v.p.teamId)+'\','+v.idx+')">✎ Edit</button>':''}
 
 function renderLB(top8){var h='',pod='',order=[1,0,2],cls=['p2','p1','p3'];
-order.forEach(function(ix,pos){var p=top8[ix];if(!p)return;var v=vm(p);pod+='<div class="pc3 '+cls[pos]+'" style="--tc:'+v.col+'"><span class="n">'+(ix+1)+'</span>'+(ix===0?'<span class="cr">👑</span>':'')+bdg(v)+'<span class="nm">'+v.ign+'</span><span class="tm">'+v.tid+'</span>'
+order.forEach(function(ix,pos){var p=top8[ix];if(!p)return;var v=vm(p);pod+='<div class="pc3 '+cls[pos]+'" data-ss="'+esc(v.ss)+'" style="--tc:'+v.col+'"><span class="n">'+(ix+1)+'</span>'+(ix===0?'<span class="cr">👑</span>':'')+bdg(v)+'<span class="nm">'+v.ign+'</span><span class="tm">'+v.tid+'</span>'
 +'<span class="kk">'+v.kills+'</span><small>Kills</small><span class="mm">'+v.mp+' matches'+(v.mvps>0?' · MVP×'+v.mvps:'')+'</span>'+editBtn(v)+'</div>'});
 h+='<div class="pod">'+pod+'</div><div class="tbl">';
-top8.slice(3).forEach(function(p,i){var v=vm(p);h+='<div class="tr2" style="--tc:'+v.col+'"><em>'+(i+4)+'</em>'+bdg(v)+'<div class="in"><b>'+v.ign+'</b><span>'+v.tid+(v.real?' · '+v.real:'')+'</span></div><div class="kr"><b>'+v.kills+'</b><small>'+v.mp+'M'+(v.mvps>0?' · MVP×'+v.mvps:'')+'</small></div>'+editBtn(v)+'</div>'});
+top8.slice(3).forEach(function(p,i){var v=vm(p);h+='<div class="tr2" data-ss="'+esc(v.ss)+'" style="--tc:'+v.col+'"><em>'+(i+4)+'</em>'+bdg(v)+'<div class="in"><b>'+v.ign+'</b><span>'+v.tid+(v.real?' · '+v.real:'')+'</span></div><div class="kr"><b>'+v.kills+'</b><small>'+v.mp+'M'+(v.mvps>0?' · MVP×'+v.mvps:'')+'</small></div>'+editBtn(v)+'</div>'});
 $('heroWrap').innerHTML=h+'</div>'}
 
 
@@ -1223,20 +1238,35 @@ async function withScheduleSquads(rows){
     (lr.data||[]).forEach(x=>{try{const a=JSON.parse(x.players_json||'[]');if(a.length)m[String(x.team_id).trim().toUpperCase()]=a;}catch(e){}});
     if(!Object.keys(m).length){
       const pp=await sb.from('ffxipl_s12_public_players').select('*').not('team_id','is',null);
-      (pp.data||[]).forEach(p=>{const k=String(p.team_id).trim().toUpperCase();(m[k]=m[k]||[]).push({ign:p.ign||p.real_name,real_name:p.real_name});});
+      (pp.data||[]).forEach(p=>{const k=String(p.team_id).trim().toUpperCase();(m[k]=m[k]||[]).push({...p,ign:p.ign||p.real_name});});
     }
     if(!Object.keys(m).length) return rows;
     const key=p=>String(p.ign||'').trim().toLowerCase();
     return Object.keys(TEAM_META).map(k=>{
       const row=rows.find(r=>String(r.team_id).toUpperCase()===k)||{};
       let old=[];try{old=JSON.parse(row.players_json||'[]');}catch(e){}
-      const list=(m[k]||[]).map(p=>old.find(o=>key(o)===key(p))||p);
+      const list=(m[k]||[]).map(p=>({...p,...(old.find(o=>key(o)===key(p))||{})}));
       return {team_id:k,captain_name:row.captain_name,players_json:JSON.stringify(list)};
     });
   }catch(e){return rows;}
 }
 
+// Player screenshots, from the same source as the teams page.
+let SHOTS={};
+async function loadShots(){
+  try{
+    const {data}=await sb.from('ffxipl_s12_public_players').select('*');
+    (data||[]).forEach(p=>{
+      const v=p.profile_screenshot_path;if(!v)return;
+      const u=/^https?:/i.test(v)?v:sb.storage.from('ffxipl-profile-public').getPublicUrl(v).data.publicUrl;
+      if(p.id!=null)SHOTS['id:'+p.id]=u;
+      const n=String(p.ign||p.real_name||'').trim().toLowerCase();if(n)SHOTS[n]=u;
+    });
+  }catch(e){}
+}
+
 async function loadLeaderboard(){
+  await loadShots();
   await loadLiveCaptains();
   const stats=await loadMatchStats();
   // Fetch all team rosters
