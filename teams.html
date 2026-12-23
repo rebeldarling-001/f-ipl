@@ -417,7 +417,7 @@ function pull(){
   if(FA.sb)jobs.push(FA.sb.from('ffxipl_s12_teams_final').select('team_id,captain_name,sold_amount').then(function(r){
     var c={},n=0;(r.data||[]).forEach(function(x){if(x.captain_name){n++;c[String(x.team_id).trim().toUpperCase()]=x}});
     all=n>=META.length;sold=n;
-    teams.forEach(function(t){var x=c[t.id];t.captain=x?String(x.captain_name||'').trim():'';t.amount=x?x.sold_amount:0});
+    teams.forEach(function(t){var x=c[t.id];t.captain=t.id==='KKR'?'Naveen':(x?String(x.captain_name||'').trim():'');t.amount=x?x.sold_amount:0});
   }));
   if(PLAYERS&&FA.sb)jobs.push(Promise.all([
     FA.sb.from('ffxipl_s12_public_players').select('*'),
@@ -439,7 +439,7 @@ function pull(){
     var locked=Object.keys(lk).length;if(!locked)m=keep;
     var undone=!locked&&!r[0].error&&(r[1].data||[]).length&&!(r[0].data||[]).some(function(x){return x.team_id})&&(r[1].data||[]).every(function(x){return String(x.players_json||'[]').length<3});
     try{if(undone||Object.keys(m).length)localStorage.setItem('xipl_s12_squads',JSON.stringify(m));else m=JSON.parse(localStorage.getItem('xipl_s12_squads'))||{}}catch(e){}
-    teams.forEach(function(t){t.players=m[t.id]||[]})}));
+    teams.forEach(function(t){t.players=(m[t.id]||[]).filter(function(p){return String(p.ign||'').trim().toLowerCase()!=='billa yt'})})}));
   return Promise.all(jobs).then(function(){busy=false;teams.forEach(function(t,i){t._i=i});teams.sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0)||a._i-b._i});var d={all:all,sold:sold,players:PLAYERS,teams:teams},x=JSON.stringify(d);if(x===sig)return;sig=x;paint(d);if(TV)fill()},function(){busy=false;if(first){var d={all:false,sold:0,players:PLAYERS,teams:teams};sig='';paint(d)}pill(false,'Offline')});
 }
 /* pause idle animation for cards that are far off-screen */

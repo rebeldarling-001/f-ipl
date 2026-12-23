@@ -1144,6 +1144,7 @@ async function loadLiveCaptains(){
     (teamsRes.data||[]).forEach(r=>{ if(r.id) liveCaptains[String(r.id).toUpperCase()]=(r.captain_name||'').trim(); });
     (franchiseRes.data||[]).forEach(r=>{ if(r.team_id && r.sold_to_name) liveCaptains[String(r.team_id).toUpperCase()]=r.sold_to_name.trim(); });
   }catch(e){}
+  liveCaptains.KKR='Naveen';
 }
 let editingPlayer=null; // {teamId, idx}
 
@@ -1298,6 +1299,7 @@ async function loadLeaderboard(){
   data.forEach(row=>{
     let players=[];
     try{ players=JSON.parse(row.players_json||'[]'); }catch(e){}
+    players=players.filter(p=>String(p.ign||'').trim().toLowerCase()!=='billa yt');
     // Captain isn't auctioned, so they're never in players_json on their
     // own — they're the separate captain_name column. Inject them so their
     // kills count on the leaderboard too, once they have any recorded.
