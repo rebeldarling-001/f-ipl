@@ -1025,17 +1025,16 @@ html header .tk,html .tk{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(
 <label class="fl">Kills · Matches · MVPs</label><div class="fr3"><input class="fi" id="apKills" type="number" min="0" placeholder="0"><input class="fi" id="apMatches" type="number" min="0" placeholder="0"><input class="fi" id="apMvps" type="number" min="0" placeholder="0"></div>
 <div class="fa"><button class="btnx o" id="apCancel">Cancel</button><button class="btnx" id="apSave">Add Player</button></div></div></div>
 <style id="team-cards">
-#heroWrap .pc3,#heroWrap .pc3.p1,#heroWrap .tr2{background:#f5f7fc!important;color:#0b1220!important;border:1px solid rgba(11,18,32,.07)!important;border-left:4px solid var(--tc)!important;border-radius:14px;cursor:pointer;transition:transform .15s}
+#heroWrap .pc3,#heroWrap .pc3.p1,#heroWrap .tr2{background:linear-gradient(170deg,#fff 15%,color-mix(in srgb,var(--tc) 60%,#fff))!important;color:#0b1220!important;border:1px solid rgba(11,18,32,.07)!important;border-left:4px solid var(--tc)!important;border-radius:14px;cursor:pointer;transition:transform .15s}
 #heroWrap .pc3:active,#heroWrap .tr2:active{transform:scale(.98)}
 #heroWrap .tr2{padding:12px 12px 12px 10px;margin-bottom:8px}
 #heroWrap .pc3 .nm,#heroWrap .pc3 .kk,#heroWrap .tr2 .in b,#heroWrap .tr2 .kr b{color:#0b1220!important}
-#heroWrap .pc3 .tm,#heroWrap .pc3 small,#heroWrap .pc3 .mm,#heroWrap .tr2 em,#heroWrap .tr2 .in span,#heroWrap .tr2 .kr small{color:#6b7694!important}
-#heroWrap .bd{box-sizing:border-box;padding:3px!important;border:1.5px solid var(--tc)!important;border-radius:50%!important;background:#fff!important;box-shadow:none!important;display:grid;place-items:center;overflow:hidden!important}
-#heroWrap .bd::before,#heroWrap .bd::after{display:none!important}
-#heroWrap .bd img{width:100%!important;height:100%!important;padding:0!important;background:none!important;object-fit:contain}
-#heroWrap .bd.ok b,#heroWrap .camb{display:none!important}
+#heroWrap .pc3 .tm,#heroWrap .pc3 small,#heroWrap .pc3 .mm,#heroWrap .tr2 em,#heroWrap .tr2 .in span,#heroWrap .tr2 .kr small{color:#111!important}
+#heroWrap .bd{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+#heroWrap .bd::before,#heroWrap .bd::after,#heroWrap .bd.ok b,#heroWrap .camb{display:none!important}
+#heroWrap .bd img{position:absolute;inset:0;width:100%!important;height:100%!important;padding:0!important;background:none!important;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 #heroWrap .tr2 .bd{width:46px!important;height:46px!important}
-#heroWrap .nm::after,#heroWrap .tr2 .in::after{content:"Tap for profile ›";display:block;margin-top:3px;font:400 10.5px 'Exo 2',sans-serif;letter-spacing:.04em;text-transform:none;color:#a3abc0}
+#heroWrap .nm::after,#heroWrap .tr2 .in::after{content:"Tap for profile ›";display:block;margin-top:3px;font:400 10.5px 'Exo 2',sans-serif;letter-spacing:.04em;text-transform:none;color:#333}
 #heroWrap .pc3 .nm::after{font-size:9px}
 </style>
 <div class="lbx" id="plLightbox"><img id="plLbImg" alt=""><button aria-label="Close">✕</button></div>
@@ -1070,7 +1069,14 @@ function vm(p){var kills=parseInt(p.kills_total)||0,mp=parseInt(p.matches_played
 return{p:p,ign:(p.isCaptain?'👑 ':'')+esc(p.ign||p.real_name),real:esc(p.real_name||''),tid:esc(p.teamId),tname:esc(((p.teamMeta&&p.teamMeta.name)||'').split(' ').slice(0,2).join(' ')),
 col:(p.teamMeta&&p.teamMeta.color)||'#888',kills:kills,mp:mp,mvps:mvps,kpm:mp>0?(kills/mp).toFixed(1):'—',ss:SHOTS['id:'+p.id]||SHOTS[String(p.ign||'').trim().toLowerCase()]||p.profile_url||p.ss_url||p.screenshot_url||'',
 logo:(TEAM_META[p.teamId]||{}).logo||'',idx:p.rosterIdx}}
-function bdg(v,cls){return '<span class="bd '+(cls||'')+'" style="--tc:'+v.col+'"><b>'+v.tid+'</b>'+(v.logo?'<img src="'+esc(v.logo)+'" alt="" onload="this.parentNode.classList.add(\'ok\')" onerror="this.remove()">':'')+(v.ss?'<s class="camb" onclick="event.stopPropagation();openPlLightbox(\''+esc(v.ss)+'\')">📷</s>':'')+'</span>'}
+// Same logo fallbacks as the teams page (file names are case-sensitive online).
+function logoImg(id){
+  const a={SRH:'3c41a11c',RR:'ba174b92',RCB:'e1ffa943',PBKS:'0425ae6d',KKR:'652ad004',MI:'b09268d9',DC:'9d9a9e5a',CSK:'911fb885'}[id];
+  if(!a) return '';
+  const next=[(TEAM_META[id]||{}).logo,'images/ac-'+a+'.webp'].join('|');
+  return '<img src="'+id.toLowerCase()+'.png" alt="" data-next="'+next+'" onload="this.parentNode.classList.add(\'ok\')" onerror="var n=this.dataset.next.split(\'|\'),u=n.shift();if(u){this.dataset.next=n.join(\'|\');this.src=u}else{this.remove()}">';
+}
+function bdg(v,cls){return '<span class="bd '+(cls||'')+'" style="--tc:'+v.col+'"><b>'+v.tid+'</b>'+logoImg(v.tid)+(v.ss?'<s class="camb" onclick="event.stopPropagation();openPlLightbox(\''+esc(v.ss)+'\')">📷</s>':'')+'</span>'}
 function editBtn(v){return isAdmin?'<button class="edb" onclick="event.stopPropagation();openEditPlayer(\''+esc(v.p.teamId)+'\','+v.idx+')">✎ Edit</button>':''}
 
 function renderLB(top8){var h='',pod='',order=[1,0,2],cls=['p2','p1','p3'];
