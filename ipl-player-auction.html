@@ -948,7 +948,7 @@ function bigArt(c,logo){
 
 ${num?t(1150,950,'fill="none" stroke="#ffe7a0" stroke-opacity=".35" stroke-width="6"',num):''}
 ${star(129,100,56)}${star(304,130,55)}${star(517,165,118)}${star(730,130,55)}${star(905,100,56)}
-${t(198,92,'fill="#0b1748" stroke="#fff6bf" stroke-width="5" paint-order="stroke"',+c.stars)}
+${t(198,92,'fill="#0b1748" stroke="#fff6bf" stroke-width="5" paint-order="stroke"',document.body.classList.contains('hidepts')?'?':+c.stars)}
 ${c.img?`<image class="ph" href="${esc(c.img)}" x="137" y="285" width="760" height="915" preserveAspectRatio="xMidYMax meet"/>`:''}
 <rect y="1140" width="1034" height="410" fill="url(#${k}p)"/><rect x="14" y="1171" width="1006" height="5" fill="#c99a2e"/>
 ${first?t(1258,48,'fill="#fff" font-style="italic" '+(first.length>14?'textLength="860" lengthAdjust="spacingAndGlyphs"':'letter-spacing="18"'),esc(first))+(first.length<8?'<path d="M98 1240H365M669 1240H935" stroke="#c99100" stroke-width="7"/>':''):''}
@@ -990,7 +990,7 @@ function render(){
   const panel=`<div class="nm">${words.length?`<div class="fn">${esc(words.join(' '))}${no?`<span class="no">${no}</span>`:''}</div>`:''}<div class="ln" style="font-size:${Math.min(14,110/(ln.length||1))}cqw">${esc(ln)}</div><img class="blg" src="${document.querySelector('.logo img').src}" alt="FREE FIRE X IPL"></div>`;
   const pic=live&&(live.img||null);
   const bg='<div class="bg"><span class="st s1"></span><span class="st s2"></span><span class="st s3"></span><span class="beam a"></span><span class="beam z"></span><span class="num">'+String(no).split('').map(d=>'<span>'+d+'</span>').join('')+'</span><span class="pod back"></span>'+Array.from({length:14},(_,n)=>`<span class="sp" style="left:${(n*37+5)%95}%;animation-delay:${(n%7)*.55+1.3}s"></span>`).join('')+'</div>';
-  const sv=live&&$('tv').classList.contains('on')?bg+'<s></s>'+star(12,6)+star(29,8)+star(50,10,+live.stars)+star(71,8)+star(88,6)+(pic?`<img src="${esc(pic)}" alt="${esc(live.name)}">`:'')+'<span class="pod front"></span>'+panel+'<div class="ready"><p>NEXT PLAYER</p><b>GET READY</b></div><u class="l"></u><u class="r"></u>':(!live&&$('tv').classList.contains('on')&&cards.some(c=>c.status!=='deck')?purseBoard():'');
+  const sv=live&&$('tv').classList.contains('on')?bg+'<s></s>'+star(12,6)+star(29,8)+star(50,10,document.body.classList.contains('hidepts')?'?':+live.stars)+star(71,8)+star(88,6)+(pic?`<img src="${esc(pic)}" alt="${esc(live.name)}">`:'')+'<span class="pod front"></span>'+panel+'<div class="ready"><p>NEXT PLAYER</p><b>GET READY</b></div><u class="l"></u><u class="r"></u>':(!live&&$('tv').classList.contains('on')&&cards.some(c=>c.status!=='deck')?purseBoard():'');
   sh.classList.toggle('instant',!!live&&instantId===live.id);
   if(sh._h!==sv)sh.innerHTML=sh._h=sv;
   const sold=cards.filter(c=>c.status==='sold'),prev=sold.length+' sold · '+left+' in deck';
@@ -1042,7 +1042,7 @@ function cerDraw(){const w=cerData[0],box=$('cer');if(!box||!w)return;
   <div class="stats">${[[sq.length,'Players'],[w.t,'Total stars'],['₹'+sq.reduce((n,k)=>n+ +k.bid,0)+' Cr','Spent'],['₹'+(+w.purse||0)+' Cr','Purse left']].map(x=>`<div><div>${x[0]}</div>${x[1]}</div>`).join('')}</div>
   <div class="list">${sq.map((k,i)=>`<div class="ban${i%2?' flip':''}" style="--i:${i}"><div class="ph">${k.img?`<img src="${esc(k.img)}" alt="">`:''}</div><div class="nm">${esc(noNo(k.name))}<div class="s">${esc(tc)} ★ ${+k.stars}${i===0?'<div class="tag">Most valuable</div>':+k.bid&&+k.bid===Math.max(...sq.map(x=>+x.bid))?'<div class="tag">Top buy</div>':''}</div></div><div class="side">${badge(w.id)}<div class="no">${esc(String(jno(k.name)||''))}</div><div class="pr_">₹${+k.bid} Cr</div></div></div>`).join('')}</div>
   <div class="foot" style="--i:${sq.length}">Team total <span>★ ${w.t}</span></div>
-  <div class="act">${admin?'<button id="again">Play again</button>':''}</div>`;
+  ${window.awards?.()||''}<div class="act">${admin?'<button id="again">Play again</button>':''}</div>`;
   box.querySelectorAll('.ban img').forEach(cerFit);
   cerLogo=null;const lg=box.querySelector('.crest>*'),u=lg&&getComputedStyle(lg).backgroundImage.match(/url\("?([^")]+)/);if(u){cerLogo=new Image();cerLogo.src=u[1]}}
 let cerLogo=null;
@@ -1656,10 +1656,15 @@ function fit(){ui.querySelectorAll('img.qface').forEach(el=>{const u=el.getAttri
 // in a room, the page reads and writes this local game instead of the admin auction
 function fake(){window.inRoom=true;skew=0;
   const res=d=>{const p=new Proxy({},{get:(_,k)=>k==='then'?f=>f({data:d(),error:null}):()=>p});return p};
-  sb.from=t=>t==='ipl_mode'?res(()=>[{squad:R.squad??5}]):t==='ipl_cards'?res(()=>R.cards.map(c=>({...c}))):t==='ipl_caps'?res(()=>R.caps.map(c=>({...c}))):from0(t);
+  sb.from=t=>t==='ipl_mode'?res(()=>[{squad:R.squad??5}]):t==='ipl_cards'?res(()=>R.cards.map(c=>hidden()?{...c,stars:0}:{...c})):t==='ipl_caps'?res(()=>R.caps.map(c=>({...c}))):from0(t);
+  const scrub=()=>{const on=hidden();document.body.classList.toggle('hidepts',on);if(!on)return;
+    const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const v=n.nodeValue;if(!/★|stars/i.test(v)||n.parentNode.closest('script,style'))continue;
+      const x=v.replace(/★\s*\d+/g,'★ ??').replace(/\b\d+(\s+stars)/gi,'??$1');if(x!==v)n.nodeValue=x}};
+  new MutationObserver(scrub).observe(document.body,{childList:true,subtree:true,characterData:true});
   sb.rpc=async(n,a)=>{if(n==='ipl_suggest_add')return rpc0(n,a);if(n==='ipl_bid'){host?bidAs(me.id,a.p_card,a.p_amt):ch.send({type:'broadcast',event:'bid',payload:{uid,card:a.p_card,amt:a.p_amt}})}return{data:n==='ipl_now'?new Date().toISOString():true,error:null}};
   show.send=()=>{};addWin=()=>{};nextUp=()=>{};
 }
+const hidden=()=>!!R&&!!R.hide&&R.phase!=='over'&&!(R.phase==='play'&&!liveC()&&(!R.cards.some(c=>c.status==='deck')||R.caps.every(p=>filled(p.id))));
 const sq=()=>R.squad??5,keep=id=>sq()?Math.max(0,sq()-1-count(id)):0,filled=id=>sq()>0&&count(id)>=sq();
 const liveC=()=>R.cards.find(c=>c.status==='live'),count=id=>R.cards.filter(c=>c.status==='sold'&&c.bidder===id).length;
 function bidAs(id,card,amt){const c=liveC(),p=R.caps.find(x=>x.id===id);
@@ -1681,7 +1686,7 @@ function takeOver(p){const d=Date.now()-p.now;
   p.cards.forEach(n=>{const o=R.cards.find(x=>x.id===n.id);if(o){Object.assign(o,n);if(n.ends)o.ends=new Date(Date.parse(n.ends)+d).toISOString()}});
   R.ep=(p.ep||0)+1;R.caps=p.caps;R.banned=p.banned;R.phase=p.phase;sent=p.sent;host=true;nextAt=0;botKey='';lim={};
   ch.send({type:'broadcast',event:'took',payload:{uid}});$q('#rbar')?.remove();$q('#rover')?.remove();
-  if(R.phase==='lobby')lobby();else if(R.phase==='over'){bar();over()}else{if(R.phase==='shuffle')play();R.phase='play';bar();clearInterval(loop);loop=setInterval(tick,700);load()}
+  if(R.phase==='lobby')lobby();else if(R.phase==='over'){load();bar();over()}else{if(R.phase==='shuffle')play();R.phase='play';bar();clearInterval(loop);loop=setInterval(tick,700);load()}
   announce();push();beat();say('You are the host now')}
 const banned=id=>!!(R&&R.banned&&R.banned.includes(id));
 async function kick(id){const x=people[id];if(!host||!x)return;sheet.hidden=true;
@@ -1700,13 +1705,13 @@ function paint(){if(!eye){eye=document.createElement('button');eye.id='eyeBtn';e
   if(!sheet.hidden)sheet.innerHTML=`<h4><span>In this room</span><em>${n} online · ${all.length} joined</em><button data-close aria-label="Close">✕</button></h4>`+all.map(x=>{const c=R&&R.caps.find(k=>k.id===x.uid);return `<div class="${x.on?'on':''}"><i>${esc([...String(x.name)][0]||'?').toUpperCase()}</i><b>${esc(x.name)}${x.uid===uid?' (you)':''}</b><small>${x.host?'Host · ':''}${c?esc(c.team):'Watching'}${x.on?'':' · offline'}</small>${host&&x.uid!==uid?`<button data-kick="${esc(x.uid)}">Remove</button>`:''}</div>`}).join('')}
 const wasOn={};
 setInterval(()=>{beat();const t=Date.now();Object.values(people).forEach(x=>{if(x.uid===uid)return;const on=t-x.at<12000;if(wasOn[x.uid]&&!on&&R&&R.phase!=='lobby')say(x.name+' is offline');wasOn[x.uid]=on})},4000);
-function push(){if(gone)return;save();if(host&&ch)ch.send({type:'broadcast',event:'state',payload:{ep:R.ep||0,hid:uid,sent,banned:R.banned||[],hn:myName,rn:rname,now:Date.now(),phase:R.phase,squad:sq(),caps:R.caps,cards:R.cards.map(({img,name,...c})=>c)}})}
-const RX=['👏','🔥','😂','😮','😢','❤️','😡','🏏'];let rxAt=0;
-function rxFly(e,name){if(!RX.includes(e)||document.querySelectorAll('.rxf').length>25)return;
-  const d=document.createElement('div');d.className='rxf';d.textContent=e;d.style.left=8+rnd(65)+'%';
+function push(){if(gone)return;save();if(host&&ch)ch.send({type:'broadcast',event:'state',payload:{ep:R.ep||0,hid:uid,sent,banned:R.banned||[],hn:myName,rn:rname,now:Date.now(),phase:R.phase,squad:sq(),hide:!!R.hide,caps:R.caps,cards:R.cards.map(({img,name,...c})=>c)}})}
+const RX=['👏','🔥','😂','😮','😢','❤️','😡','🏏'],QC=['Too costly! 💸','He’s mine! 😎','Nice buy 👏','Hurry up ⏱','Good luck 🤞','Well played 🤝'];let rxAt=0;
+function rxFly(e,name){if(!RX.includes(e)&&!QC.includes(e)||document.querySelectorAll('.rxf').length>25)return;
+  const d=document.createElement('div');d.className=QC.includes(e)?'rxf say':'rxf';d.textContent=e;d.style.left=8+rnd(65)+'%';
   const n=document.createElement('small');n.textContent=String(name||'').slice(0,14);d.append(n);document.body.append(d);setTimeout(()=>d.remove(),2600)}
 function rxShow(){if($q('#rx'))return;const d=document.createElement('div');d.id='rx';
-  d.innerHTML='<div hidden>'+RX.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')+'</div><button type="button" data-open aria-label="Reactions">😀</button>';
+  d.innerHTML='<div hidden>'+RX.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')+QC.map(e=>`<button type="button" class="qc" data-e="${e}">${e}</button>`).join('')+'</div><button type="button" data-open aria-label="Reactions">😀</button>';
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const tray=d.firstElementChild;
     if(!b.dataset.e){tray.hidden=!tray.hidden;return}
     if(Date.now()-rxAt<700||!ch)return;rxAt=Date.now();ch.send({type:'broadcast',event:'react',payload:{uid,name:myName,e:b.dataset.e}});rxFly(b.dataset.e,'You')};
@@ -1726,9 +1731,9 @@ function open(c,isHost,done){code=c;host=isHost;
    .on('broadcast',{event:'state'},({payload:s})=>{const ep=s.ep||0;if(ep<(R.ep||0))return;
      if(host){if(ep===(R.ep||0)&&uid<s.hid)return;host=false;clearInterval(loop);hname=s.hn;rname=s.rn||'';$q('#rbar')?.remove();if(R.phase!=='lobby')bar()}
      R.ep=ep;sent=s.sent;R.banned=s.banned;hseen=Date.now();setTimeout(save);if(!got){got=true;setTimeout(save)}if(hname&&hname!==s.hn&&$q('#rbar')){$q('#rbar').remove();hname=s.hn;rname=s.rn||'';bar()}hname=s.hn;rname=s.rn||'';const was=R.phase,d=Date.now()-s.now;
-     R.caps=s.caps;R.phase=s.phase;R.squad=s.squad;s.cards.forEach(n=>{const o=R.cards.find(x=>x.id===n.id);if(o){Object.assign(o,n);if(n.ends)o.ends=new Date(Date.parse(n.ends)+d).toISOString()}});
+     R.caps=s.caps;R.phase=s.phase;R.squad=s.squad;R.hide=s.hide;s.cards.forEach(n=>{const o=R.cards.find(x=>x.id===n.id);if(o){Object.assign(o,n);if(n.ends)o.ends=new Date(Date.parse(n.ends)+d).toISOString()}});
      if(s.phase==='lobby'){if(was!=='lobby'){reset();load()}lobby()}else if(s.phase==='over'){if(was!=='over'){load();bar();over()}}else if(was==='over'){reset();if(s.phase==='shuffle')shuffle();else play()}else if(was==='lobby'){if(s.phase==='shuffle')shuffle();else play()}else if(was==='shuffle'&&s.phase==='play')play();else if(s.phase==='play')load()})
-   .subscribe(st=>{if(st==='SUBSCRIBED'){done();done=()=>{if(!host&&ch)ch.send({type:'broadcast',event:'hello',payload:{}})};beat();rxShow()}})}
+   .subscribe(st=>{if(st==='SUBSCRIBED'){done();done=()=>{if(!host&&ch)ch.send({type:'broadcast',event:'hello',payload:{}})};beat();const w=setInterval(()=>{if(gone||host||got){clearInterval(w);if(!gone)rxShow()}},500)}})}
 const cap=(id,name,team,bot)=>({id,name,team,bot,status:'approved',purse:100});
 async function begin(join){
   myName=$q('#qn').value.trim();if(!myName)return say('Enter your name');
@@ -1740,7 +1745,9 @@ async function begin(join){
   pw=$q('#qpw').value;R={phase:'lobby',caps:[],cards:r.data.map(x=>({...x,status:'deck',bidder:null,bid:0,ends:null}))};
   me={id:uid,token:''};fake();box('<h2>Connecting…</h2>');
   open(c,!join,()=>{if(!join)return lobby();ch.send({type:'broadcast',event:'hello',payload:{}});
-    setTimeout(()=>{if(!got){say('Wrong password, or the room is closed');setTimeout(leave,2200)}},5000)})}
+    let n=0;const knock=setInterval(()=>{if(got||gone)return clearInterval(knock);
+      if(++n<8)return ch.send({type:'broadcast',event:'hello',payload:{}});
+      clearInterval(knock);say('Host not answering. Ask the host to keep the room open and check the password');setTimeout(leave,3500)},2000)})}
 let gone=false;const leave=()=>{if(gone)return;gone=true;clearInterval(loop);if(ch)ch.send({type:'broadcast',event:'bye',payload:{uid}});if(host&&ch){ch.send({type:'broadcast',event:'closed',payload:{}});hub.send({type:'broadcast',event:'gone',payload:{code}});rpc0('ipl_room_drop',{p_code:code}).then(()=>{})}try{sessionStorage.setItem('ipl_skip',1);sessionStorage.removeItem('ipl_room');localStorage.removeItem('ipl_room')}catch(e){}setTimeout(()=>location.reload(),900)};
 function save(){if(gone||!R||!code)return;const v=JSON.stringify({t:Date.now(),uid,code,pw,myName,rn:rname,host,sent,R:{ep:R.ep||0,banned:R.banned,squad:sq(),phase:R.phase,caps:R.caps,cards:R.cards.map(({img,name,...c})=>c)}});
   try{sessionStorage.setItem('ipl_room',v);localStorage.setItem('ipl_room',v)}catch(e){}}
@@ -1770,6 +1777,8 @@ function lobby(){
   box(`<div class="lb-head"><h2>${esc(title(rname,hn))}</h2><p>Hosted by ${esc(hn)}</p><div class="lb-meta"><div><small>Room code</small><b>${code}</b></div><div><small>Teams joined</small><b>${n} / 10</b></div></div></div>
   ${mine&&host?'':`<p class="lb-status">${mine?'Waiting for the host to start':'First, tap a team to make it yours'}</p>`}
   ${host?`<div class="modes">${[[5,'Mini Auction<br><small>5 cards</small>'],[10,'Mega Auction<br><small>10 cards</small>']].map(([v,t])=>`<button data-sq="${v}" class="${sq()===v?'on':'alt'}" aria-pressed="${sq()===v}">${t}</button>`).join('')}</div>`:`<p>${sq()===10?'Mega Auction · 10':'Mini Auction · 5'} cards</p>`}
+  ${host?`<div class="modes">${[[0,'Normal<br><small>points shown</small>'],[1,'Hidden Points<br><small>shown at end</small>']].map(([v,t])=>`<button data-hide="${v}" class="${!!R.hide===!!v?'on':'alt'}" aria-pressed="${!!R.hide===!!v}">${t}</button>`).join('')}</div>`:`<p>${R.hide?'🙈 Hidden Points mode':'Normal mode'}</p>`}
+  <button type="button" class="alt" data-how>❓ How Hidden Points works</button>
   <h3 class="lb-h">Teams</h3><div class="qt">${FR.map(f=>{const p=R.caps.find(x=>x.team===f[0]);return `<button data-qt="${f[0]}" class="${p?'on':''}"><tl-g class="tl" data-t="${f[0]}"></tl-g>${p?esc(p.bot?'Computer':p.name):'Open'}${p&&p.id===uid?'<span class="act me">You ✕ Undo</span>':!mine&&(!p||host&&p.bot)?'<span class="act">Pick</span>':!host&&mine&&(!p||p.bot)?'<span class="act">Switch</span>':host&&!p?'<span class="act">+ Add</span>':host&&p.bot?'<span class="act rm">✕ Remove</span>':''}</button>`}).join('')}</div>
   ${host?`<button id="qstart" ${n<2||!mine?'disabled':''}>${!mine?'Pick your team to start':n<2?'Add 1 more team to start':`Start auction (${n} teams)`}</button>`:''}
   <button data-sug class="alt">➕ Suggest players</button><button id="qinv" class="alt">Invite friends</button><button id="qx" class="alt">Leave room</button>
@@ -1803,8 +1812,13 @@ html body #qp #qz .end img{display:block!important;width:74%!important;height:au
 function bar(){if($q('#rbar'))return;const d=document.createElement('div');d.id='rbar';
   d.innerHTML=`<div><b>${esc(title(rname,host?myName:hname||'Host'))}</b><small>Code <em>${esc(code)}</em></small>${pw?`<small>Pass <em>${esc(pw)}</em></small>`:''}</div><button data-r="share">Share</button><button data-r="exit">Exit</button>`;
   $q('#winner').before(d);if(ch)paint()}
+window.awards=()=>{if(!R||!window.inRoom)return'';const sold=R.cards.filter(c=>c.status==='sold'&&!c.auto&&+c.bid>0),who=id=>R.caps.find(p=>p.id===id);
+  if(!sold.length)return'';const top=(a,f)=>a.reduce((x,y)=>f(y)>f(x)?y:x),row=(t,p,d)=>p?`<div><b>${t}</b><span>${esc(p.name)}</span><small>${esc(d)}</small></div>`:'';
+  const deal=top(sold,c=>c.stars/c.bid),big=top(sold,c=>+c.bid);
+  const men=R.caps.map(p=>{const m=R.cards.filter(c=>c.bidder===p.id&&c.status==='sold'&&!c.auto);return{p,n:m.length,v:m.reduce((a,c)=>a+c.stars,0)/Math.max(1,m.reduce((a,c)=>a+ +c.bid,0))}}).filter(x=>x.n);
+  return'<section class="awards"><h4>🏆 Awards</h4>'+row('Best Bargain',who(deal.bidder),`${deal.name} for ₹${deal.bid} Cr`)+row('Most Expensive Buy',who(big.bidder),`${big.name} for ₹${big.bid} Cr`)+(men.length?row('Smartest Captain',top(men,x=>x.v).p,'Most stars for the money'):'')+'</section>'};
 function over(){if($q('#rover'))return;sfx('win');window.vo?.('over','now');window.vo?.('winner');const d=document.createElement('div');d.id='rover';
-  d.innerHTML=`<h3>Enjoyed the auction game?</h3>
+  d.innerHTML=`${window.awards()}<h3>Enjoyed the auction game?</h3>
   <div class="fb"><p>Rate it</p><div class="fbs">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
   <textarea maxlength="300" rows="3" placeholder="Your feedback (optional)" aria-label="Your feedback"></textarea><button type="button" class="alt" data-send>Send feedback</button></div>
   ${host?'<button data-r="same">Play again</button>':'<p>Waiting for the host to start again</p>'}<button data-sug class="alt">➕ Suggest players</button>`;
@@ -1817,7 +1831,11 @@ function over(){if($q('#rover'))return;sfx('win');window.vo?.('over','now');wind
   $q('#tv').before(d)}
 function reset(){$q('#rover')?.remove();$q('#rbar')?.remove();$('end').hidden=true;ended=false;summary='';last='';shown=null;was=false;
   const sh=$q('#show');if(sh){sh._h=null;sh.innerHTML=''}$('tv').classList.remove('on')}
-function begin_(){R.cards.forEach(c=>c.stars=ptsFor(c));
+const hidePts=c=>{const[a,z]=/virat|kohli|dhoni|rohit|sachin|tendulkar/i.test(c.name)?[85,99]:CRAZE.some(x=>x[0].test(c.name))?[78,97]:[65,92];return a+rnd(z-a+1)};
+function howHidden(){if($q('#hm'))return;const d=document.createElement('div');d.id='hm';
+  d.innerHTML='<div><h4>🙈 Hidden Points</h4><ol><li>You cannot see player points during the auction.</li><li>Bid using your own cricket knowledge.</li><li>Big stars usually score high, but there can be surprises.</li><li>At the end, all points are shown.</li><li>The highest team total wins.</li></ol><button type="button">Got it</button></div>';
+  d.onclick=e=>{if(e.target===d||e.target.closest('button'))d.remove()};document.body.append(d)}
+function begin_(){R.cards.forEach(c=>c.stars=R.hide?hidePts(c):ptsFor(c));
   R.phase='shuffle';push();shuffle();clearInterval(loop);loop=setInterval(tick,700);setTimeout(()=>{play();push()},8500)}
 function again(same){clearInterval(loop);reset();R.cards.forEach(c=>Object.assign(c,{status:'deck',bidder:null,bid:0,ends:null}));R.caps.forEach(p=>p.purse=100);
   nextAt=0;sent=0;botKey='';lim={};if(same){begin_();load()}else{R.phase='lobby';push();load();lobby()}}
@@ -1837,11 +1855,11 @@ function botsFinish(){const men=R.caps.filter(p=>!p.bot);if(!men.length||!men.ev
   const d=R.cards.filter(c=>c.status==='deck');let more=true;
   while(more&&d.length){more=false;R.caps.forEach(p=>{if(!p.bot||!d.length||filled(p.id)||p.purse<1)return;
     const c=d.splice(rnd(d.length),1)[0],amt=Math.max(1,Math.min(p.purse-keep(p.id),Math.round((c.stars-65)*.4)));
-    Object.assign(c,{status:'sold',bidder:p.id,bid:amt,ends:null});p.purse-=amt;more=true})}
+    Object.assign(c,{status:'sold',bidder:p.id,bid:amt,ends:null,auto:true});p.purse-=amt;more=true})}
   R.phase='over'}
 function next(){botsFinish();if(R.phase==='over'){push();load();over();return}
   const d=R.cards.filter(c=>c.status==='deck');if(!d.length||R.caps.every(p=>filled(p.id)||p.purse<1)){R.phase='over';push();load();over();return}
-  const c=d[rnd(d.length)];c.status='live';c.armed=0;sent++;c.ends=new Date(Date.now()+60000).toISOString();lim={};push();load()}
+  const c=d[rnd(d.length)];c.status='live';c.armed=0;c.auto=false;sent++;c.ends=new Date(Date.now()+60000).toISOString();lim={};push();load()}
 window.roomWaiting=()=>{if(!R||host||R.phase!=='play')return false;const c=liveC();return !!c&&!c.armed&&!c.bidder};
 window.armClock=id=>{if(!host||!R||R.phase!=='play')return;const c=liveC();if(!c||c.id!==id||c.bidder||c.armed)return;
   c.armed=1;c.ends=new Date(Date.now()+10000).toISOString();push();load()};
@@ -1850,7 +1868,7 @@ function tick(){if(R.phase!=='play')return push();const c=liveC(),t=Date.now();
   if(Date.parse(c.ends)+1500<=t){c.status=c.bidder?'sold':'unsold';if(c.bidder)R.caps.find(p=>p.id===c.bidder).purse-=c.bid;push();load();return}
   const k=c.id+'|'+c.bid+'|'+c.armed;if(k!==botKey){botKey=k;botAt=t+(+c.bid?1500+rnd(3500):3000+rnd(4000))}
   if((c.armed||+c.bid)&&t>botAt&&Date.parse(c.ends)>t){botAt=t+2000;const b=R.caps.filter(p=>{if(!p.bot||p.id===c.bidder||filled(p.id))return false;
-      lim[p.id]??=Math.max(1,Math.round((c.stars-65)*.6)+rnd(9)-3);return +c.bid<Math.min(lim[p.id],p.purse-keep(p.id))});
+      lim[p.id]??=Math.max(1,Math.round(((R.hide?hidePts(c):c.stars)-65)*.6)+rnd(9)-3);return +c.bid<Math.min(lim[p.id],p.purse-keep(p.id))});
     if(b.length)bidAs(b[rnd(b.length)].id,c.id,+c.bid+(+c.bid<10?1:2))}
   push()}
 document.addEventListener('click',e=>{const b=e.target.closest('#qp button');if(!b)return;const id=b.id,t=b.dataset.qt;
@@ -1862,6 +1880,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#qp button');if(
     else if(host){if(!p)R.caps.push(bot(t));else if(p.bot)R.caps=R.caps.filter(x=>x!==p)}
     push();lobby()}
   if(host&&b.dataset.sq!==undefined){R.squad=+b.dataset.sq;push();lobby()}
+  if(b.dataset.how!==undefined)howHidden();
+  if(host&&b.dataset.hide!==undefined){R.hide=b.dataset.hide==='1';push();lobby()}
   if(id==='qall'){FR.forEach(f=>{if(!R.caps.some(x=>x.team===f[0]))R.caps.push(bot(f[0]))});push();lobby()}
   if(id==='qclr'){R.caps=R.caps.filter(x=>!x.bot);push();lobby()}
   if(id==='qinv')shareRoom();   if(id==='qstart')begin_();
@@ -2201,6 +2221,20 @@ setInterval(()=>{const tv=document.getElementById('tv');if(!tv||document.hidden|
     last='';shown=live?live.id:null;render()}catch(e){console.warn('stage repair',e)}},1000)})();
 </script>
 <style id="rx-look">
+html body>#hm#hm{display:flex!important;position:fixed;inset:0;z-index:9700;align-items:center;justify-content:center;background:#000c;padding:20px}
+#hm>div{max-width:340px;width:100%;padding:20px;border-radius:18px;border:1.5px solid #ffd45c;background:#0b1745;color:#fff;font:600 15px/1.5 'Exo 2',sans-serif}
+#hm h4{margin:0 0 10px;color:#ffd45c;font-size:20px;text-align:center}#hm ol{margin:0 0 14px;padding-left:20px}#hm li{margin-bottom:6px}#hm button{width:100%}
+body.hidepts .tc-rate{display:none!important}
+body.hidepts .lead,body.hidepts .tm-h em{display:none!important}
+html body #rx#rx button.qc{grid-column:span 2;width:100%!important;border-radius:12px!important;font:600 12px 'Exo 2',sans-serif!important;color:#fff!important;text-transform:none!important;letter-spacing:0!important}
+html body>.rxf.rxf.say{font:700 17px 'Exo 2',sans-serif;color:#fff}
+.awards{margin:14px 12px;padding:12px;border-radius:16px;border:1.5px solid #ffd45c;background:#081033e6;color:#fff;text-align:center;position:relative;z-index:1}
+.awards h4{margin:0 0 6px;color:#ffd45c;font-size:18px}
+.awards div{padding:8px 0;border-top:1px solid #ffffff22}
+.awards b,.awards span,.awards small{display:block}
+.awards b{font-size:12px;color:#ffd45c}.awards span{font-size:18px;font-weight:700}.awards small{font-size:12px;opacity:.8}
+html body #msg#msg{top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;z-index:9600}
+
 html body>#rx#rx{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9100}
 html body #rx#rx>div{display:grid;grid-template-columns:repeat(4,46px);gap:6px;padding:8px;border-radius:18px;border:1.5px solid #ffd45c;background:#081033f2}
 html body #rx#rx>div[hidden]{display:none}
