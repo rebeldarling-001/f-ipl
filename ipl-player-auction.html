@@ -1095,7 +1095,7 @@ $('joinBtn').onclick=async()=>{if(teamDb&&!pick)return say('Choose a team first'
 
 // 10 second clock, bid pop-ups, sold moments
 let skew=0,prev=null,called=0,popT,fxT,ticking=false,ac;
-sb.rpc('ipl_now').then(r=>{if(r.data)skew=Date.parse(r.data)-Date.now();else say('Run ipl-auction-timer.sql to start the 10s clock')});
+sb.rpc('ipl_now').then(r=>{if(window.inRoom)return;if(r.data)skew=Date.parse(r.data)-Date.now();else say('Run ipl-auction-timer.sql to start the 10s clock')});
 function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}navigator.vibrate&&navigator.vibrate(80)}
 // pointerup/click count as a user tap on phones; pointerdown does not
 const soundTap=()=>{const p=document.getElementById('sndTap');if(p)p.hidden=mute||!ac||ac.state==='running'};
@@ -1654,7 +1654,7 @@ const cache={};
 function fit(){ui.querySelectorAll('img.qface').forEach(el=>{const u=el.getAttribute('src');if(cache[u]){el.src=cache[u];return}
   el.addEventListener('load',()=>{const n=el.getAttribute('src');if(n!==u)cache[u]=n});cerFit(el)})}
 // in a room, the page reads and writes this local game instead of the admin auction
-function fake(){
+function fake(){window.inRoom=true;skew=0;
   const res=d=>{const p=new Proxy({},{get:(_,k)=>k==='then'?f=>f({data:d(),error:null}):()=>p});return p};
   sb.from=t=>t==='ipl_mode'?res(()=>[{squad:R.squad??5}]):t==='ipl_cards'?res(()=>R.cards.map(c=>({...c}))):t==='ipl_caps'?res(()=>R.caps.map(c=>({...c}))):from0(t);
   sb.rpc=async(n,a)=>{if(n==='ipl_suggest_add')return rpc0(n,a);if(n==='ipl_bid'){host?bidAs(me.id,a.p_card,a.p_amt):ch.send({type:'broadcast',event:'bid',payload:{uid,card:a.p_card,amt:a.p_amt}})}return{data:n==='ipl_now'?new Date().toISOString():true,error:null}};
@@ -1663,7 +1663,7 @@ function fake(){
 const sq=()=>R.squad??5,keep=id=>sq()?Math.max(0,sq()-1-count(id)):0,filled=id=>sq()>0&&count(id)>=sq();
 const liveC=()=>R.cards.find(c=>c.status==='live'),count=id=>R.cards.filter(c=>c.status==='sold'&&c.bidder===id).length;
 function bidAs(id,card,amt){const c=liveC(),p=R.caps.find(x=>x.id===id);
-  if(!c||!p||c.id!==card||(!c.armed&&!c.bidder)||c.bidder===id||!(amt>+c.bid)||amt>p.purse-keep(id)||filled(id)||Date.parse(c.ends)<=Date.now())return;
+  if(!c||!p||c.id!==card||(!c.armed&&!c.bidder)||c.bidder===id||!(amt>+c.bid)||amt>p.purse-keep(id)||filled(id)||Date.parse(c.ends)+1500<=Date.now())return;
   c.bid=amt;c.bidder=id;c.ends=new Date(Date.now()+10000).toISOString();push();load()}
 const people={};let eye,sheet,took=null,hseen=0;
 document.addEventListener('click',e=>{if(sheet&&!sheet.hidden&&(e.target.closest('#eyeSheet [data-close]')||!e.target.closest('#eyeSheet,#eyeBtn,[data-kick],#ask')))sheet.hidden=true},true);
@@ -1701,6 +1701,16 @@ function paint(){if(!eye){eye=document.createElement('button');eye.id='eyeBtn';e
 const wasOn={};
 setInterval(()=>{beat();const t=Date.now();Object.values(people).forEach(x=>{if(x.uid===uid)return;const on=t-x.at<12000;if(wasOn[x.uid]&&!on&&R&&R.phase!=='lobby')say(x.name+' is offline');wasOn[x.uid]=on})},4000);
 function push(){if(gone)return;save();if(host&&ch)ch.send({type:'broadcast',event:'state',payload:{ep:R.ep||0,hid:uid,sent,banned:R.banned||[],hn:myName,rn:rname,now:Date.now(),phase:R.phase,squad:sq(),caps:R.caps,cards:R.cards.map(({img,name,...c})=>c)}})}
+const RX=['👏','🔥','😂','😮','😢','❤️','😡','🏏'];let rxAt=0;
+function rxFly(e,name){if(!RX.includes(e)||document.querySelectorAll('.rxf').length>25)return;
+  const d=document.createElement('div');d.className='rxf';d.textContent=e;d.style.left=8+rnd(65)+'%';
+  const n=document.createElement('small');n.textContent=String(name||'').slice(0,14);d.append(n);document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function rxShow(){if($q('#rx'))return;const d=document.createElement('div');d.id='rx';
+  d.innerHTML='<div hidden>'+RX.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')+'</div><button type="button" data-open aria-label="Reactions">😀</button>';
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const tray=d.firstElementChild;
+    if(!b.dataset.e){tray.hidden=!tray.hidden;return}
+    if(Date.now()-rxAt<700||!ch)return;rxAt=Date.now();ch.send({type:'broadcast',event:'react',payload:{uid,name:myName,e:b.dataset.e}});rxFly(b.dataset.e,'You')};
+  document.body.append(d)}
 function open(c,isHost,done){code=c;host=isHost;
   ch=sb.channel('ipl-room-'+code+'-'+hsh(code+pw),{config:{broadcast:{self:false}}});
   ch.on('broadcast',{event:'here'},({payload:p})=>{if(banned(p.uid)){if(host)ch.send({type:'broadcast',event:'kick',payload:{uid:p.uid}});return}const fresh=!people[p.uid]||Date.now()-people[p.uid].at>12000;people[p.uid]={...p,at:Date.now()};if(fresh)beat();paint()})
@@ -1708,6 +1718,7 @@ function open(c,isHost,done){code=c;host=isHost;
    .on('broadcast',{event:'kick'},({payload:p})=>{if(!host&&p.uid===uid){say('The host removed you from this room');leave()}else{delete people[p.uid];paint()}})
    .on('broadcast',{event:'host'},({payload:p})=>{if(!host&&p.to===uid)takeOver(p)})
    .on('broadcast',{event:'took'},({payload:p})=>{if(took)took(p.uid)})
+   .on('broadcast',{event:'react'},({payload:p})=>{if(!banned(p.uid))rxFly(p.e,p.name)})
    .on('broadcast',{event:'hello'},()=>push())
    .on('broadcast',{event:'closed'},()=>{if(!host){say('The host closed the room');leave()}})
    .on('broadcast',{event:'join'},({payload:p})=>{if(!host||R.phase!=='lobby'||banned(p.uid))return;R.caps=R.caps.filter(x=>x.id!==p.uid&&!(x.team===p.team&&x.bot));if(p.team&&!R.caps.some(x=>x.team===p.team))R.caps.push(cap(p.uid,p.name,p.team));push();lobby()})
@@ -1717,7 +1728,7 @@ function open(c,isHost,done){code=c;host=isHost;
      R.ep=ep;sent=s.sent;R.banned=s.banned;hseen=Date.now();setTimeout(save);if(!got){got=true;setTimeout(save)}if(hname&&hname!==s.hn&&$q('#rbar')){$q('#rbar').remove();hname=s.hn;rname=s.rn||'';bar()}hname=s.hn;rname=s.rn||'';const was=R.phase,d=Date.now()-s.now;
      R.caps=s.caps;R.phase=s.phase;R.squad=s.squad;s.cards.forEach(n=>{const o=R.cards.find(x=>x.id===n.id);if(o){Object.assign(o,n);if(n.ends)o.ends=new Date(Date.parse(n.ends)+d).toISOString()}});
      if(s.phase==='lobby'){if(was!=='lobby'){reset();load()}lobby()}else if(s.phase==='over'){if(was!=='over'){load();bar();over()}}else if(was==='over'){reset();if(s.phase==='shuffle')shuffle();else play()}else if(was==='lobby'){if(s.phase==='shuffle')shuffle();else play()}else if(was==='shuffle'&&s.phase==='play')play();else if(s.phase==='play')load()})
-   .subscribe(st=>{if(st==='SUBSCRIBED'){done();done=()=>{if(!host&&ch)ch.send({type:'broadcast',event:'hello',payload:{}})};beat()}})}
+   .subscribe(st=>{if(st==='SUBSCRIBED'){done();done=()=>{if(!host&&ch)ch.send({type:'broadcast',event:'hello',payload:{}})};beat();rxShow()}})}
 const cap=(id,name,team,bot)=>({id,name,team,bot,status:'approved',purse:100});
 async function begin(join){
   myName=$q('#qn').value.trim();if(!myName)return say('Enter your name');
@@ -1836,9 +1847,9 @@ window.armClock=id=>{if(!host||!R||R.phase!=='play')return;const c=liveC();if(!c
   c.armed=1;c.ends=new Date(Date.now()+10000).toISOString();push();load()};
 function tick(){if(R.phase!=='play')return push();const c=liveC(),t=Date.now();
   if(!c){if(!nextAt)nextAt=t+5000;else if(t>nextAt){nextAt=0;next()}return push()}
-  if(Date.parse(c.ends)<=t){c.status=c.bidder?'sold':'unsold';if(c.bidder)R.caps.find(p=>p.id===c.bidder).purse-=c.bid;push();load();return}
+  if(Date.parse(c.ends)+1500<=t){c.status=c.bidder?'sold':'unsold';if(c.bidder)R.caps.find(p=>p.id===c.bidder).purse-=c.bid;push();load();return}
   const k=c.id+'|'+c.bid+'|'+c.armed;if(k!==botKey){botKey=k;botAt=t+(+c.bid?1500+rnd(3500):3000+rnd(4000))}
-  if((c.armed||+c.bid)&&t>botAt){botAt=t+2000;const b=R.caps.filter(p=>{if(!p.bot||p.id===c.bidder||filled(p.id))return false;
+  if((c.armed||+c.bid)&&t>botAt&&Date.parse(c.ends)>t){botAt=t+2000;const b=R.caps.filter(p=>{if(!p.bot||p.id===c.bidder||filled(p.id))return false;
       lim[p.id]??=Math.max(1,Math.round((c.stars-65)*.6)+rnd(9)-3);return +c.bid<Math.min(lim[p.id],p.purse-keep(p.id))});
     if(b.length)bidAs(b[rnd(b.length)].id,c.id,+c.bid+(+c.bid<10?1:2))}
   push()}
@@ -2189,4 +2200,14 @@ setInterval(()=>{const tv=document.getElementById('tv');if(!tv||document.hidden|
   try{clearTimeout(zoomT);zooming=false;tv.classList.remove('on');const sh=document.getElementById('show');if(sh){sh.innerHTML='';sh._h=''}
     last='';shown=live?live.id:null;render()}catch(e){console.warn('stage repair',e)}},1000)})();
 </script>
+<style id="rx-look">
+html body>#rx#rx{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9100}
+html body #rx#rx>div{display:grid;grid-template-columns:repeat(4,46px);gap:6px;padding:8px;border-radius:18px;border:1.5px solid #ffd45c;background:#081033f2}
+html body #rx#rx>div[hidden]{display:none}
+html body #rx#rx button{display:block!important;width:46px!important;height:46px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #ffd45c88!important;background:#040a1e!important;box-shadow:none!important;font-size:24px!important;line-height:1!important}
+html body #rx#rx button::before,html body #rx#rx button::after{display:none!important}
+html body>.rxf.rxf{display:block!important;position:fixed;bottom:80px;z-index:9100;pointer-events:none;font-size:40px;text-align:center;animation:rxup 2.5s ease-out forwards}
+.rxf small{display:block;font:600 11px 'Exo 2',sans-serif;color:#fff;background:#000a;border-radius:99px;padding:1px 7px}
+@keyframes rxup{from{opacity:0;transform:translateY(20px) scale(.6)}15%{opacity:1}to{opacity:0;transform:translateY(-55vh) scale(1.15)}}
+</style>
 </body></html>
