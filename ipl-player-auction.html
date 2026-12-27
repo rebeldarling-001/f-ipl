@@ -1052,7 +1052,7 @@ function cerShare(){const w=cerData[0],box=$('cer'),v=n=>box.style.getPropertyVa
   const font=(n,it='italic ')=>g.font=`${it}900 ${n}px Poppins,sans-serif`;
   const text=(s,x,y,n,col,al='center',max=W-60)=>{font(n);g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y,max)};
   const grad=(x0,y0,x1,y1,st)=>{const q=g.createLinearGradient(x0,y0,x1,y1);st.forEach(z=>q.addColorStop(z[0],z[1]));return q};
-  const ready=im=>im&&im.complete&&im.naturalWidth&&im.src.startsWith('data:');
+  const ready=im=>im&&im.complete&&im.naturalWidth&&(im.src.startsWith('data:')||(location.protocol.startsWith('http')&&new URL(im.src,location.href).origin===location.origin));
   const fit=(im,x,y,mw,mh)=>{if(!ready(im))return;const k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight);g.drawImage(im,x+(mw-im.naturalWidth*k)/2,y+(mh-im.naturalHeight*k),im.naturalWidth*k,im.naturalHeight*k)};
   g.fillStyle=grad(0,0,0,H,[[0,td],[.6,td],[1,t1]]);g.fillRect(0,0,W,H);g.fillStyle=grad(0,H*.6,0,H,[[0,'#0000'],[1,'#0006']]);g.fillRect(0,H*.6,W,H*.4);
   const glow=g.createRadialGradient(W/2,200,0,W/2,200,700);glow.addColorStop(0,t1);glow.addColorStop(1,t1.length===7?t1+'00':'#0000');g.fillStyle=glow;g.fillRect(0,0,W,900);
@@ -1617,8 +1617,10 @@ home.innerHTML=`<div class="tabs"><button data-tab="c">＋ Create room</button><
 <h3 id="rhead">Rooms</h3><div id="rlist"></div>`;
 document.querySelector('h1.hero').after(home);
 function tab(j){$q('#qcode').hidden=!j;$q('#qjoin').hidden=!j;$q('#qnew').hidden=j;$q('#qpw').placeholder=j?'Room password (if locked)':'Lock password (optional)';
-  home.querySelectorAll('[data-tab]').forEach(x=>x.className=(x.dataset.tab==='j')===j?'':'alt')}
-function list(){const on=open_.filter(r=>r.live).length;
+  home.querySelectorAll('[data-tab]').forEach(x=>x.className=(x.dataset.tab==='j')===j?'':'alt');pwShow()}
+function pwShow(){const box=$q('#qpw'),r=!$q('#qjoin').hidden&&open_.find(x=>x.code===$q('#qcode').value.trim().toUpperCase()),free=!!r&&!r.lock;
+  if(free)box.value='';box.style.setProperty('display',free?'none':'','important')}
+function list(){setTimeout(pwShow);const on=open_.filter(r=>r.live).length;
   $q('#rhead').innerHTML=`<span>Rooms</span><em class="o">${open_.length-on} open</em><em class="l${on?' on':''}">${on} live</em>`;
   const lk='<svg viewBox="0 0 24 24" aria-label="Locked"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10H7zm2.2 0h5.6V7a2.8 2.8 0 0 0-5.6 0z" fill="currentColor"/></svg>';
   $q('#rlist').innerHTML=[...open_].sort((a,b)=>!!a.live-!!b.live).map(x=>{const[n,h]=split(x.host);return{...x,host:h,name:title(n,h)}}).map(r=>`<div class="room${r.live?' live':''}"><div class="av">${esc([...r.name][0]||'?').toUpperCase()}${r.lock?`<i>${lk}</i>`:''}</div><div class="in"><b>${esc(r.name)}</b><small>${r.live?'<u>Live</u>':''}${+r.teams} of 10 teams · ${esc(r.host)}</small><span class="pips">${Array.from({length:10},(_,i)=>`<s${i<+r.teams?' class="f"':''}></s>`).join('')}</span></div><button data-join="${esc(r.code)}">${r.live?'Watch':'Join'}</button></div>`).join('')||'<div class="room none"><b>No rooms yet</b><small>Create one and invite your friends.</small></div>'}
@@ -1638,11 +1640,15 @@ setInterval(()=>{announce();pull();refresh()},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){announce();if(host&&R)push()}});
 home.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab)tab(b.dataset.tab==='j');
-  if(b.dataset.join){tab(true);$q('#qcode').value=b.dataset.join;const r=open_.find(x=>x.code===b.dataset.join);
-    if(!$q('#qn').value.trim()){$q('#qn').focus();return say('Enter your name, then tap Join room')}
+  if(b.dataset.join){tab(true);$q('#qcode').value=b.dataset.join;pwShow();const r=open_.find(x=>x.code===b.dataset.join);
+    if(!$q('#qn').value.trim()){$q('#qn').focus();return say('Type your name and press Enter')}
     if(r&&r.lock&&!$q('#qpw').value){$q('#qpw').focus();return say('Enter the password, then tap Join room')}
     begin(true)}
   if(b.id==='qnew')begin(false);if(b.id==='qjoin')begin(true)});
+$q('#qcode').addEventListener('input',pwShow);
+// remember the name, so next time one tap on Join goes straight in
+try{if(!$q('#qn').value)$q('#qn').value=localStorage.getItem('ipl_name')||''}catch(e){}
+$q('#qn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$q('#qjoin').hidden&&$q('#qcode').value)$q('#qjoin').click()});
 const box=h=>{if(!ui){ui=document.createElement('div');ui.id='qp';document.body.append(ui)}ui.innerHTML=`<div class="qhead"><img class="qlogo" src="${$q('.logo img').src}" alt="FREE FIRE X IPL"></div>`+h;ui.hidden=false;ui.style.setProperty('--logo',`url("${$q('.logo img').src}")`);fit()};
 const cache={};
 function fit(){ui.querySelectorAll('img.qface').forEach(el=>{const u=el.getAttribute('src');if(cache[u]){el.src=cache[u];return}
@@ -1715,6 +1721,7 @@ function open(c,isHost,done){code=c;host=isHost;
 const cap=(id,name,team,bot)=>({id,name,team,bot,status:'approved',purse:100});
 async function begin(join){
   myName=$q('#qn').value.trim();if(!myName)return say('Enter your name');
+  try{localStorage.setItem('ipl_name',myName)}catch(e){}
   rname='';
   const c=join?$q('#qcode').value.trim().toUpperCase():Math.random().toString(36).slice(2,7).toUpperCase();
   if(join&&c.length!==5)return say('Enter the 5 letter room code');
@@ -1752,7 +1759,7 @@ function lobby(){
   box(`<div class="lb-head"><h2>${esc(title(rname,hn))}</h2><p>Hosted by ${esc(hn)}</p><div class="lb-meta"><div><small>Room code</small><b>${code}</b></div><div><small>Teams joined</small><b>${n} / 10</b></div></div></div>
   ${mine&&host?'':`<p class="lb-status">${mine?'Waiting for the host to start':'First, tap a team to make it yours'}</p>`}
   ${host?`<div class="modes">${[[5,'Mini Auction<br><small>5 cards</small>'],[10,'Mega Auction<br><small>10 cards</small>']].map(([v,t])=>`<button data-sq="${v}" class="${sq()===v?'on':'alt'}" aria-pressed="${sq()===v}">${t}</button>`).join('')}</div>`:`<p>${sq()===10?'Mega Auction · 10':'Mini Auction · 5'} cards</p>`}
-  <h3 class="lb-h">Teams</h3><div class="qt">${FR.map(f=>{const p=R.caps.find(x=>x.team===f[0]);return `<button data-qt="${f[0]}" class="${p?'on':''}"><tl-g class="tl" data-t="${f[0]}"></tl-g>${p?esc(p.bot?'Computer':p.name):'Open'}${p&&p.id===uid?'<span class="act me">You ✕ Undo</span>':!mine&&(!p||host&&p.bot)?'<span class="act">Pick</span>':host&&!p?'<span class="act">+ Add</span>':host&&p.bot?'<span class="act rm">✕ Remove</span>':''}</button>`}).join('')}</div>
+  <h3 class="lb-h">Teams</h3><div class="qt">${FR.map(f=>{const p=R.caps.find(x=>x.team===f[0]);return `<button data-qt="${f[0]}" class="${p?'on':''}"><tl-g class="tl" data-t="${f[0]}"></tl-g>${p?esc(p.bot?'Computer':p.name):'Open'}${p&&p.id===uid?'<span class="act me">You ✕ Undo</span>':!mine&&(!p||host&&p.bot)?'<span class="act">Pick</span>':!host&&mine&&(!p||p.bot)?'<span class="act">Switch</span>':host&&!p?'<span class="act">+ Add</span>':host&&p.bot?'<span class="act rm">✕ Remove</span>':''}</button>`}).join('')}</div>
   ${host?`<button id="qstart" ${n<2||!mine?'disabled':''}>${!mine?'Pick your team to start':n<2?'Add 1 more team to start':`Start auction (${n} teams)`}</button>`:''}
   <button data-sug class="alt">➕ Suggest players</button><button id="qinv" class="alt">Invite friends</button><button id="qx" class="alt">Leave room</button>
   <h3 class="lb-h">Players in this auction (${R.cards.length})</h3><div class="qc pics">${R.cards.map(c=>`<div data-n="${esc(c.name.replace(/\s*#\d+\s*$/,'').trim().split(/\s+/).pop())}">${face(c)}</div>`).join('')}</div>`);if(ch)paint()}
@@ -1814,7 +1821,15 @@ function shareRoom(){const web=location.protocol.startsWith('http'),url=web?loca
 function play(){bar();document.body.classList.remove('rooms');ui.hidden=true;go.hidden=true;R.phase='play';was=false;last='';$('tv').classList.remove('on');$('stage').innerHTML=standby();
   const cur=document.createElement('div');cur.id='qcur';cur.innerHTML='<i></i><i></i>';$('tv').append(cur);setTimeout(()=>cur.remove(),2300);
   $('tv').scrollIntoView({block:'center'});setTimeout(load,2000)}
-function next(){const d=R.cards.filter(c=>c.status==='deck');if(!d.length||R.caps.every(p=>filled(p.id)||p.purse<1)){R.phase='over';push();load();over();return}
+// real players are done: give computer teams their remaining cards at once
+function botsFinish(){const men=R.caps.filter(p=>!p.bot);if(!men.length||!men.every(p=>filled(p.id)||p.purse<1))return;
+  const d=R.cards.filter(c=>c.status==='deck');let more=true;
+  while(more&&d.length){more=false;R.caps.forEach(p=>{if(!p.bot||!d.length||filled(p.id)||p.purse<1)return;
+    const c=d.splice(rnd(d.length),1)[0],amt=Math.max(1,Math.min(p.purse-keep(p.id),Math.round((c.stars-65)*.4)));
+    Object.assign(c,{status:'sold',bidder:p.id,bid:amt,ends:null});p.purse-=amt;more=true})}
+  R.phase='over'}
+function next(){botsFinish();if(R.phase==='over'){push();load();over();return}
+  const d=R.cards.filter(c=>c.status==='deck');if(!d.length||R.caps.every(p=>filled(p.id)||p.purse<1)){R.phase='over';push();load();over();return}
   const c=d[rnd(d.length)];c.status='live';c.armed=0;sent++;c.ends=new Date(Date.now()+60000).toISOString();lim={};push();load()}
 window.roomWaiting=()=>{if(!R||host||R.phase!=='play')return false;const c=liveC();return !!c&&!c.armed&&!c.bidder};
 window.armClock=id=>{if(!host||!R||R.phase!=='play')return;const c=liveC();if(!c||c.id!==id||c.bidder||c.armed)return;
@@ -1832,6 +1847,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#qp button');if(
   if(t){const p=R.caps.find(x=>x.team===t),mine=R.caps.find(x=>x.id===uid);
     if(!mine){if(p&&!p.bot)return say('Team taken');if(host){R.caps=R.caps.filter(x=>x!==p);R.caps.push(cap(uid,myName,t))}else ch.send({type:'broadcast',event:'join',payload:{uid,name:myName,team:t}})}
     else if(p&&p.id===uid){if(host)R.caps=R.caps.filter(x=>x!==p);else ch.send({type:'broadcast',event:'join',payload:{uid,name:myName,team:''}})}
+    else if(!host){if(!p||p.bot)ch.send({type:'broadcast',event:'join',payload:{uid,name:myName,team:t}})}
     else if(host){if(!p)R.caps.push(bot(t));else if(p.bot)R.caps=R.caps.filter(x=>x!==p)}
     push();lobby()}
   if(host&&b.dataset.sq!==undefined){R.squad=+b.dataset.sq;push();lobby()}
@@ -1840,6 +1856,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('#qp button');if(
   if(id==='qinv')shareRoom();   if(id==='qstart')begin_();
 });
 addEventListener('pagehide',save);
+if(invite&&!tabSave&&oldSave?.code!==invite){const n=$q('#qn');
+  if(!n.value.trim()){n.focus();say('Type your name and tap Join room')}
+  else rpc0('ipl_room_list').then(r=>{const x=r.data?.find(x=>x.code===invite);if(!x||x.lock||ch)return;
+    try{if(sessionStorage.getItem('ipl_auto')===invite)return;sessionStorage.setItem('ipl_auto',invite)}catch(e){return}begin(true)})}
 if(tabSave)resume(tabSave);else if(oldSave){const b=document.createElement('button');b.id='qresume';b.textContent='↻ Back to your room '+oldSave.code;b.onclick=()=>{b.remove();resume(oldSave)};home.prepend(b)}
 })();
 </script>
