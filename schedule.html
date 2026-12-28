@@ -234,4 +234,73 @@ html.sum-lock,html.sum-lock body{overflow:hidden!important;overscroll-behavior:n
 <script id="sum-lock-js">(function(){var g=document.getElementById('sumBg');if(!g)return;var was=false;
 new MutationObserver(function(){var on=g.classList.contains('show');if(on===was)return;was=on;document.documentElement.classList.toggle('sum-lock',on);if(on)document.getElementById('sumBody').scrollTop=0}).observe(g,{attributes:true,attributeFilter:['class']});
 g.addEventListener('touchmove',function(e){if(e.target===g)e.preventDefault()},{passive:false});})();</script>
+<style id="ks-css">
+html body #matchModal#matchModal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#000c!important}
+html body #matchModal#matchModal .modal-sheet{transform:none!important;transition:opacity .15s!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html body #matchModal#matchModal .pl-score-entry{grid-template-columns:30px minmax(0,1fr) auto 20px!important;gap:6px;transition:none!important;animation:none!important}
+#matchModal .ks{display:flex;align-items:stretch}
+#matchModal .ks button{width:44px;height:44px;border:0;background:#111;color:#fff;font:700 24px/1 sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#matchModal .ks button.up{background:var(--g,#ffb800);color:#111}
+#matchModal .ks button:active{filter:brightness(1.5)}
+html body #matchModal#matchModal .ks input{width:48px;height:44px;padding:0;font-size:20px;-moz-appearance:textfield;appearance:textfield}
+#matchModal .ks input::-webkit-inner-spin-button{-webkit-appearance:none}
+#matchModal .ks-total{margin-left:auto;margin-right:8px;font-weight:700}
+#matchModal .ks-bar{position:sticky;bottom:-26px;z-index:5;background:#faf9f6;padding-top:8px;padding-bottom:10px}
+</style>
+<script id="ks-js">
+/* Easier kill entry. Only changes the input controls; saving works exactly as before. */
+(function(){
+var grid=document.getElementById("plScoresGrid"),save=document.getElementById("mSave");
+if(!grid)return;
+function kills(){return Array.prototype.slice.call(grid.querySelectorAll('input[data-field="kills"]'))}
+function totals(){
+  var teams=[],sum={};
+  kills().forEach(function(i){var t=i.closest(".pl-score-entry").dataset.team;if(!(t in sum)){sum[t]=0;teams.push(t)}if(!i.disabled)sum[t]+=parseInt(i.value)||0});
+  grid.querySelectorAll(".ks-total").forEach(function(el,n){var v=(sum[teams[n]]||0)+" kills";if(el.textContent!==v)el.textContent=v});
+}
+function fire(i){i.dispatchEvent(new Event("input",{bubbles:true}))}
+function btn(label,step,input){
+  var b=document.createElement("button");b.type="button";b.textContent=label;
+  b.className=step>0?"up":"down";
+  b.setAttribute("aria-label",(step>0?"Add a kill for ":"Remove a kill from ")+input.dataset.pl);
+  b.onclick=function(){
+    if(input.disabled){
+      if(step<0)return;
+      var row=input.closest(".pl-score-entry"),team=row.dataset.team,on=0;
+      grid.querySelectorAll(".pl-score-entry").forEach(function(r){if(r.dataset.team===team&&r.querySelector('[data-field="played"]').checked)on++});
+      if(on>=4)return;
+      row.querySelector('[data-field="played"]').click();
+    }
+    input.value=Math.max(0,(parseInt(input.value)||0)+step);fire(input);
+    if(navigator.vibrate)navigator.vibrate(8);
+  };
+  return b;
+}
+function build(){
+  kills().forEach(function(i){
+    if(i.parentNode.className==="ks")return;
+    var w=document.createElement("div");w.className="ks";i.parentNode.insertBefore(w,i);
+    i.inputMode="numeric";i.enterKeyHint="next";
+    w.append(btn("\u2212",-1,i),i,btn("+",1,i));
+  });
+  grid.querySelectorAll(".pl-team-header").forEach(function(h){
+    if(h.querySelector(".ks-total"))return;
+    var t=document.createElement("span");t.className="ks-total";h.insertBefore(t,h.querySelector(".pl-count-badge"));
+  });
+  totals();
+}
+new MutationObserver(build).observe(grid,{childList:true});
+grid.addEventListener("input",totals);
+grid.addEventListener("change",totals);
+grid.addEventListener("focusin",function(e){if(e.target.dataset.field==="kills")e.target.select()});
+grid.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.target.dataset.field!=="kills")return;
+  e.preventDefault();
+  var l=kills().filter(function(i){return !i.disabled}),n=l[l.indexOf(e.target)+1];
+  if(n)n.focus();else e.target.blur();
+});
+if(save){var p=save.parentElement;(p.classList.contains("modal-sheet")?save:p).classList.add("ks-bar")}
+build();
+})();
+</script>
 </body></html>
