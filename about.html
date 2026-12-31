@@ -1007,4 +1007,5 @@ html header .tk,html .tk{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(
 <script id="pgx-js">(function(){var els=[].slice.call(document.querySelectorAll('.pgx-c,.pgx-s'));if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('seen')});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);setTimeout(function(){e.target.classList.remove('in');e.target.classList.add('seen')},1400)})},{threshold:.08,rootMargin:'0px 0px -4% 0px'});
 els.forEach(function(e,i){io.observe(e)});setTimeout(function(){els.forEach(function(e){if(!e.classList.contains('in')&&!e.classList.contains('seen'))e.classList.add('seen')})},6000)})();</script>
+<script src="newyear.js" defer></script>
 </body></html>
